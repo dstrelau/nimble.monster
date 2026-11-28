@@ -1,11 +1,9 @@
 "use client";
 
-import { ClassicCollectionCard } from "@/components/collection/CollectionCard";
 import { EncounterCard } from "@/components/encounter/EncounterCard";
 import { Card as SpellSchoolCard } from "@/components/school/Card";
 import { Card as SubclassCard } from "@/components/subclass/Card";
 import type {
-  CollectionOverview,
   EncounterOverview,
   SpellSchool,
   Subclass,
@@ -62,27 +60,6 @@ const spellSchool: SpellSchool = {
   updatedAt: DEMO_DATE,
 };
 
-const collection: CollectionOverview = {
-  id: "",
-  name: "Compact Collection Preview",
-  description: COMPACT_TEXT,
-  visibility: "public",
-  creator,
-  legendaryCount: 0,
-  standardCount: 0,
-  itemCount: 0,
-  monsters: [],
-  items: [],
-  companions: [],
-  ancestries: [],
-  backgrounds: [],
-  subclasses: [],
-  spellSchools: [],
-  classes: [],
-  customRules: [],
-  randomTables: [],
-};
-
 const encounter: EncounterOverview = {
   id: "",
   name: "Compact Encounter Preview",
@@ -116,9 +93,6 @@ export function CompactComponentDemos() {
         </div>
         <div data-compact-component="spell-description">
           <SpellSchoolCard spellSchool={spellSchool} link={false} />
-        </div>
-        <div data-compact-component="collection-preview">
-          <ClassicCollectionCard collection={collection} />
         </div>
         <div data-compact-component="encounter-preview">
           <EncounterCard encounter={encounter} />

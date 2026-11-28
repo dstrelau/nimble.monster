@@ -94,13 +94,6 @@ export const FORMATTED_TEXT_ENTITY_CATALOG: CatalogEntity[] = [
     ],
   },
   {
-    entity: "Collection",
-    fields: [
-      { name: "Detail description", mode: "block" },
-      { name: "Card-preview description", mode: "compact" },
-    ],
-  },
-  {
     entity: "Encounter",
     fields: [
       { name: "Detail description", mode: "block" },

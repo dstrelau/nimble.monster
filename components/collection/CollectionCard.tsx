@@ -278,7 +278,7 @@ const ClassRow = ({
   />
 );
 
-export const ClassicCollectionCard = ({
+const ClassicCollectionCard = ({
   collection,
   limit = 7,
   onRemoveMonsterAction,

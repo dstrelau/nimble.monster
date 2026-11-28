@@ -45,6 +45,7 @@
 - Public API changes must remain backwards compatible, including shared serializers; follow `app/api/AGENTS.md`. Document API changes in `docs/API.md`.
 - Reuse `parseInclude`, `jsonApiError`, and `jsonApiHeaders` from `lib/api.ts`; follow `app/api/monsters/route.ts`. Include tokens are relationship names (`creator`, not `creators`). Reuse `collectCreators`/`toJsonApiUser` from `lib/services/users/converters.ts`.
 - Add changelog entries only when the user explicitly asks for one.
+- Do not add tests for `/dev` lab pages (`app/dev/**`), including their fixtures. Verify them in the browser instead.
 
 # Browser QA
 
