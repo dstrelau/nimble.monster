@@ -38,6 +38,12 @@ const DEV_PAGES = [
     description: "Reference table card states.",
   },
   {
+    href: "/dev/collection-plate-card",
+    name: "Collection plate card",
+    description:
+      "Collection plate card across every entity type and edge case.",
+  },
+  {
     href: "/dev/entities/items",
     name: "Items",
     description: "Item entity lab.",

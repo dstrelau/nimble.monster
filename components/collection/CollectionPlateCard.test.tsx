@@ -108,6 +108,189 @@ describe("CollectionPlateCard", () => {
     expect(screen.getByText("10 spells")).toBeTruthy();
   });
 
+  it("shows a legendary monster's level with a crown", () => {
+    render(
+      <CollectionPlateCard
+        collection={collection("Monstery Monday Week 95 - Contrast", {
+          monsters: [{ ...monster("1", "Dragon", 4), legendary: true }],
+        })}
+      />
+    );
+
+    const row = screen.getByText("Dragon").closest("li");
+    expect(row?.textContent).toContain("Lvl 4");
+    expect(within(row as HTMLElement).getByLabelText("Legendary")).toBeTruthy();
+    expect(screen.queryByText("Legendary")).toBeNull();
+  });
+
+  it("shows a team's level with the team icon instead of a crown", () => {
+    render(
+      <CollectionPlateCard
+        collection={collection("Monstery Monday Week 95 - Contrast", {
+          monsters: [
+            { ...monster("1", "Duo", 5), legendary: true, team: true },
+          ],
+        })}
+      />
+    );
+
+    const row = screen.getByText("Duo").closest("li") as HTMLElement;
+    expect(row.textContent).toContain("Lvl 5");
+    expect(within(row).getByLabelText("Team")).toBeTruthy();
+    expect(within(row).queryByLabelText("Legendary")).toBeNull();
+  });
+
+  it.each<[string, string, Partial<CollectionOverview>, string]>([
+    [
+      "monster",
+      "Goblin",
+      { monsters: [monster("1", "Goblin", 1)] },
+      "/monsters/goblin-",
+    ],
+    [
+      "item",
+      "Ring",
+      {
+        items: [
+          {
+            id: "00000000-0000-4000-8000-000000000101",
+            name: "Ring",
+            rarity: "rare",
+            visibility: "public",
+            createdAt,
+            updatedAt: createdAt,
+          },
+        ],
+      },
+      "/items/ring-",
+    ],
+    [
+      "class",
+      "Oathsworn",
+      {
+        classes: [
+          {
+            id: "00000000-0000-4000-8000-000000000102",
+            name: "Oathsworn",
+            subclassNamePreface: "",
+            visibility: "public",
+            createdAt,
+          },
+        ],
+      },
+      "/classes/oathsworn-",
+    ],
+    [
+      "subclass",
+      "Luminary of the Coin Shepherd",
+      {
+        subclasses: [
+          {
+            id: "00000000-0000-4000-8000-000000000103",
+            name: "the Coin Shepherd",
+            namePreface: "Luminary of",
+            className: "Oathsworn",
+            visibility: "public",
+            createdAt,
+          },
+        ],
+      },
+      "/subclasses/luminary-of-the-coin-shepherd-",
+    ],
+    [
+      "ancestry",
+      "Skyfolk",
+      {
+        ancestries: [
+          {
+            id: "00000000-0000-4000-8000-000000000104",
+            name: "Skyfolk",
+            visibility: "public",
+            size: ["medium"],
+            rarity: "common",
+            createdAt,
+            updatedAt: createdAt,
+          },
+        ],
+      },
+      "/ancestries/skyfolk-",
+    ],
+    [
+      "background",
+      "Cartographer",
+      {
+        backgrounds: [
+          {
+            id: "00000000-0000-4000-8000-000000000105",
+            name: "Cartographer",
+            createdAt,
+            updatedAt: createdAt,
+          },
+        ],
+      },
+      "/backgrounds/cartographer-",
+    ],
+    [
+      "spell school",
+      "Acid",
+      { spellSchools: [school] },
+      "/spell-schools/acid-",
+    ],
+    [
+      "companion",
+      "Loyal Hound",
+      {
+        companions: [
+          {
+            id: "00000000-0000-4000-8000-000000000106",
+            name: "Loyal Hound",
+            hp_per_level: "5",
+            wounds: 3,
+            visibility: "public",
+          },
+        ],
+      },
+      "/companions/loyal-hound-",
+    ],
+    [
+      "rule",
+      "Chase Rules",
+      {
+        customRules: [
+          {
+            id: "00000000-0000-4000-8000-000000000107",
+            name: "Chase Rules",
+            visibility: "public",
+            creator: collection("x").creator,
+          },
+        ],
+      },
+      "/custom-rules/chase-rules-",
+    ],
+    [
+      "reference table",
+      "Weather",
+      {
+        randomTables: [
+          {
+            id: "00000000-0000-4000-8000-000000000108",
+            name: "Weather",
+            visibility: "public",
+            creator: collection("x").creator,
+          },
+        ],
+      },
+      "/tables/weather-",
+    ],
+  ])("links a %s row to its detail page", (_type, name, overrides, prefix) => {
+    render(<CollectionPlateCard collection={collection("Links", overrides)} />);
+
+    const link = screen.getByRole("link", { name });
+    expect(link.getAttribute("href")).toMatch(
+      new RegExp(`^${prefix}[0-9a-z]+$`)
+    );
+  });
+
   it("shows contributors instead of the curator, capping the stack", () => {
     const contributors = Array.from({ length: 12 }, (_, i) => ({
       id: `c${i}`,

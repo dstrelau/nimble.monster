@@ -25,6 +25,7 @@ import { findCompanionsByIds } from "@/lib/services/companions/repository";
 import { findItemsByIds } from "@/lib/services/items";
 import type { ItemMini } from "@/lib/services/items/types";
 import { findBestiaryEntriesByIds } from "@/lib/services/monsters";
+import { parseMembers } from "@/lib/services/monsters/members";
 import type { BestiaryEntryMini } from "@/lib/services/monsters/types";
 import type { Collection, CollectionOverview, User } from "@/lib/types";
 import { isValidUUID } from "@/lib/utils/validation";
@@ -93,6 +94,7 @@ const toMonsterMini = (m: MonsterRow): BestiaryEntryMini =>
         hazard: false,
         hp: m.hp,
         legendary: m.legendary || false,
+        team: parseMembers(m.members).length > 0,
         minion: m.minion,
         level: m.level,
         levelInt: m.levelInt,

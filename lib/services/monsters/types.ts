@@ -132,6 +132,8 @@ export interface MonsterMini extends BestiaryEntryMiniBase {
   hpPerHero?: number | null;
   kind?: string;
   legendary: boolean;
+  /** True for a team ("legendary duo") stat block, which has members. */
+  team?: boolean;
   minion: boolean;
   size: MonsterSize;
   armor: MonsterArmor;

@@ -1,6 +1,6 @@
 "use client";
 import type { LucideIcon } from "lucide-react";
-import { TriangleAlert } from "lucide-react";
+import { Crown, TriangleAlert, Users } from "lucide-react";
 import NextLink from "next/link";
 import { EntityReactions } from "@/components/EntityReactions";
 import {
@@ -20,9 +20,17 @@ import type { CollectionOverview, User } from "@/lib/types";
 import { ENTITY_TYPE_ICONS } from "@/lib/types/entity-links";
 import { cn, itemsSortedByName, monstersSortedByLevelInt } from "@/lib/utils";
 import {
+  getAncestryUrl,
+  getBackgroundUrl,
+  getClassUrl,
   getCollectionUrl,
+  getCompanionUrl,
+  getCustomRuleUrl,
   getItemUrl,
   getMonsterUrl,
+  getRandomTableUrl,
+  getSpellSchoolUrl,
+  getSubclassUrl,
   getUserUrl,
 } from "@/lib/utils/url";
 
@@ -136,6 +144,8 @@ export const CollectionPlateCard = ({
     },
   ];
 
+  const shownCounts = counts.filter(({ count }) => count > 0);
+
   const lineup = [
     ...creatures
       .filter((m) => m.paperforgeId || m.customArtwork)
@@ -176,11 +186,18 @@ export const CollectionPlateCard = ({
       href: getMonsterUrl(m),
       detail: m.hazard ? (
         "Hazard"
-      ) : m.legendary ? (
-        "Legendary"
-      ) : m.levelInt !== 0 ? (
-        <span className="font-medium small-caps">
-          Lvl <Level level={m.level} />
+      ) : m.legendary || m.team || m.levelInt !== 0 ? (
+        <span className="inline-flex items-center gap-1 font-medium small-caps">
+          {m.team ? (
+            <Users aria-label="Team" className="size-4 stroke-flame" />
+          ) : (
+            m.legendary && (
+              <Crown aria-label="Legendary" className="size-4 stroke-flame" />
+            )
+          )}
+          <span>
+            Lvl <Level level={m.level} />
+          </span>
         </span>
       ) : m.minion ? (
         "Minion"
@@ -195,41 +212,53 @@ export const CollectionPlateCard = ({
           ? RARITIES.find((r) => r.value === i.rarity)?.label
           : undefined,
     })),
-    ...classes.map((c) => ({ key: c.id, name: c.name, detail: "Class" })),
+    ...classes.map((c) => ({
+      key: c.id,
+      name: c.name,
+      href: getClassUrl(c),
+      detail: "Class",
+    })),
     ...collection.subclasses.map((s) => ({
       key: s.id,
       name: `${s.namePreface ? `${s.namePreface} ` : ""}${s.name}`,
+      href: getSubclassUrl(s),
       detail: s.className,
     })),
     ...collection.ancestries.map((a) => ({
       key: a.id,
       name: a.name,
+      href: getAncestryUrl(a),
       detail: "Ancestry",
     })),
     ...collection.backgrounds.map((b) => ({
       key: b.id,
       name: b.name,
+      href: getBackgroundUrl(b),
       detail: "Background",
     })),
     ...collection.spellSchools.map((s) => ({
       key: s.id,
       name: s.name,
+      href: getSpellSchoolUrl(s),
       detail:
         s.spellCount != null ? plural(s.spellCount, "spell") : "Spell school",
     })),
     ...collection.companions.map((c) => ({
       key: c.id,
       name: c.name,
+      href: getCompanionUrl(c),
       detail: "Companion",
     })),
     ...collection.customRules.map((r) => ({
       key: r.id,
       name: r.name,
+      href: getCustomRuleUrl(r),
       detail: "Rule",
     })),
     ...collection.randomTables.map((t) => ({
       key: t.id,
       name: t.name,
+      href: getRandomTableUrl(t),
       detail: "Reference table",
     })),
   ];
@@ -239,45 +268,46 @@ export const CollectionPlateCard = ({
       <div
         className={cn(
           "px-5 pt-4 text-[#fffdf8]",
-          lineup.length ? "pb-9" : "pb-5",
+          lineup.length ? "pb-9" : "pb-4",
           INKS[inkIndex(collection.id, week)]
         )}
       >
-        <div className="flex min-h-5 items-center justify-between gap-3">
-          {week ? (
-            <span className="font-condensed text-sm leading-none font-bold tracking-[0.2em] uppercase opacity-80">
-              Week {week}
-            </span>
-          ) : (
-            <span />
+        {week && (
+          <span className="block font-condensed text-sm leading-5 font-bold tracking-[0.2em] uppercase opacity-80">
+            Week {week}
+          </span>
+        )}
+        <h3
+          className={cn(
+            "font-slab text-3xl leading-[1.05] font-bold tracking-tight text-balance",
+            week && "mt-1"
           )}
-          <ul
-            aria-label="Contents"
-            className="flex flex-wrap justify-end gap-x-3 gap-y-1"
-          >
-            {counts
-              .filter(({ count }) => count > 0)
-              .map(({ label, count, Icon }) => (
-                <li
-                  key={label}
-                  title={plural(count, label)}
-                  className="flex items-center gap-1 font-semibold tabular-nums"
-                >
-                  <Icon aria-hidden className="size-4 opacity-80" />
-                  {count}
-                  <span className="sr-only">
-                    {" "}
-                    {count === 1 ? label : `${label}s`}
-                  </span>
-                </li>
-              ))}
-          </ul>
-        </div>
-        <h3 className="mt-1 font-slab text-3xl leading-[1.05] font-bold tracking-tight text-balance">
+        >
           <Link href={href} className="text-inherit hover:underline">
             {title}
           </Link>
         </h3>
+        {shownCounts.length > 0 && (
+          <ul
+            aria-label="Contents"
+            className="mt-2 flex flex-wrap gap-x-3 gap-y-1 leading-5"
+          >
+            {shownCounts.map(({ label, count, Icon }) => (
+              <li
+                key={label}
+                title={plural(count, label)}
+                className="flex items-center gap-1 font-semibold tabular-nums"
+              >
+                <Icon aria-hidden className="size-4 opacity-80" />
+                {count}
+                <span className="sr-only">
+                  {" "}
+                  {count === 1 ? label : `${label}s`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       {lineup.length > 0 && (
         <div className="-mt-7 flex px-5" aria-hidden>

@@ -131,6 +131,7 @@ export const toMonsterMini = (m: MonsterRow): MonsterMini => ({
   hp: m.hp,
   hpPerHero: m.hpPerHero ?? null,
   legendary: m.legendary || false,
+  team: parseMembers(m.members).length > 0,
   minion: m.minion,
   hazard: false,
   level: m.level,
