@@ -1,6 +1,6 @@
 "use client";
 
-import { CollectionCard } from "@/components/collection/CollectionCard";
+import { ClassicCollectionCard } from "@/components/collection/CollectionCard";
 import { EncounterCard } from "@/components/encounter/EncounterCard";
 import { Card as SpellSchoolCard } from "@/components/school/Card";
 import { Card as SubclassCard } from "@/components/subclass/Card";
@@ -118,7 +118,7 @@ export function CompactComponentDemos() {
           <SpellSchoolCard spellSchool={spellSchool} link={false} />
         </div>
         <div data-compact-component="collection-preview">
-          <CollectionCard collection={collection} />
+          <ClassicCollectionCard collection={collection} />
         </div>
         <div data-compact-component="encounter-preview">
           <EncounterCard encounter={encounter} />

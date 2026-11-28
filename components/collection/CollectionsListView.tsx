@@ -10,7 +10,6 @@ import {
   publicCollectionsInfiniteQueryOptions,
 } from "@/app/collections/actions";
 import { CollectionCard } from "@/components/collection/CollectionCard";
-import { CollectionPlateCard } from "@/components/collection/CollectionPlateCard";
 import { ReactionsBatch } from "@/components/ReactionsBatch";
 import {
   EmptyState,
@@ -22,7 +21,6 @@ import { CollectionFilterBar } from "./CollectionFilterBar";
 
 interface CollectionsListViewProps {
   featuredCollection?: string;
-  cardVariant?: "default" | "plate";
   limit?: number;
   // Shown below the grid once every page has loaded.
   endMessage?: React.ReactNode;
@@ -30,7 +28,6 @@ interface CollectionsListViewProps {
 
 export const CollectionsListView: React.FC<CollectionsListViewProps> = ({
   featuredCollection,
-  cardVariant = "default",
   limit,
   endMessage,
 }) => {
@@ -91,16 +88,9 @@ export const CollectionsListView: React.FC<CollectionsListViewProps> = ({
             }))}
           >
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 items-start">
-              {filteredCollections.map((collection) =>
-                cardVariant === "plate" ? (
-                  <CollectionPlateCard
-                    key={collection.id}
-                    collection={collection}
-                  />
-                ) : (
-                  <CollectionCard key={collection.id} collection={collection} />
-                )
-              )}
+              {filteredCollections.map((collection) => (
+                <CollectionCard key={collection.id} collection={collection} />
+              ))}
             </div>
           </ReactionsBatch>
           {hasNextPage ? (

@@ -12,7 +12,6 @@ vi.mock("@/lib/hooks/useConditions", () => ({
   useConditions: () => ({ allConditions: [] }),
 }));
 
-import { FeatureFlagsProvider } from "@/lib/contexts/FeatureFlagsContext";
 import { CollectionCard } from "./CollectionCard";
 import { CollectionPlateCard } from "./CollectionPlateCard";
 
@@ -331,26 +330,17 @@ describe("CollectionPlateCard", () => {
 describe("CollectionCard", () => {
   const weekly = collection("Monstery Monday Week 95 - Contrast");
 
-  it("uses the plate card when collection-plate-card is enabled", () => {
-    render(
-      <FeatureFlagsProvider enabledFeatures={["collection-plate-card"]}>
-        <CollectionCard collection={weekly} />
-      </FeatureFlagsProvider>
-    );
+  it("uses the plate card", () => {
+    render(<CollectionCard collection={weekly} />);
     expect(screen.getByText("Week 95")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Contrast" })).toBeTruthy();
   });
 
-  it("keeps the classic card without the flag or in the editor preview", () => {
-    render(<CollectionCard collection={weekly} />);
+  it("keeps the classic card in the editor preview", () => {
     render(
-      <FeatureFlagsProvider enabledFeatures={["collection-plate-card"]}>
-        <CollectionCard collection={weekly} onRemoveMonsterAction={() => {}} />
-      </FeatureFlagsProvider>
+      <CollectionCard collection={weekly} onRemoveMonsterAction={() => {}} />
     );
     expect(screen.queryByText("Week 95")).toBeNull();
-    expect(
-      screen.getAllByText("Monstery Monday Week 95 - Contrast")
-    ).toHaveLength(2);
+    expect(screen.getByText("Monstery Monday Week 95 - Contrast")).toBeTruthy();
   });
 });

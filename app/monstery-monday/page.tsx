@@ -215,7 +215,6 @@ export default async function MonsteryMondayPage() {
         <HydrationBoundary state={dehydrate(queryClient)}>
           <CollectionsListView
             featuredCollection={MONSTERY_MONDAY}
-            cardVariant="plate"
             limit={PAGE_SIZE}
             endMessage={
               <p className="text-center text-muted-foreground">

@@ -27,7 +27,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useFeatureFlag } from "@/lib/contexts/FeatureFlagsContext";
 import type { CustomRuleMini } from "@/lib/db/custom-rule";
 import { useConditions } from "@/lib/hooks/useConditions";
 import type { AncestryMini } from "@/lib/services/ancestries/types";
@@ -279,7 +278,7 @@ const ClassRow = ({
   />
 );
 
-const ClassicCollectionCard = ({
+export const ClassicCollectionCard = ({
   collection,
   limit = 7,
   onRemoveMonsterAction,
@@ -518,9 +517,8 @@ const ClassicCollectionCard = ({
 export const CollectionCard = (
   props: React.ComponentProps<typeof ClassicCollectionCard>
 ) => {
-  const plate = useFeatureFlag("collection-plate-card");
   // The editor preview passes remove actions, which only the classic card has.
-  if (plate && !props.onRemoveMonsterAction) {
+  if (!props.onRemoveMonsterAction) {
     return <CollectionPlateCard collection={props.collection} />;
   }
   return <ClassicCollectionCard {...props} />;
