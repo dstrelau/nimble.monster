@@ -26,7 +26,7 @@ const rendererDirectory = "/home/sprite/nimble-image-renderer";
 
 try {
   await sprite.execFile("test", ["-x", "/usr/bin/google-chrome"], {
-    timeout: 10_000,
+    timeout: 60_000,
   });
 } catch {
   await sprite.execFile(
@@ -57,11 +57,11 @@ try {
   await sprite.execFile(
     "rm",
     ["/tmp/google-chrome-stable_current_amd64.deb"],
-    { timeout: 10_000 }
+    { timeout: 60_000 }
   );
 }
 
-await sprite.execFile("mkdir", ["-p", rendererDirectory], { timeout: 10_000 });
+await sprite.execFile("mkdir", ["-p", rendererDirectory], { timeout: 60_000 });
 const filesystem = sprite.filesystem(rendererDirectory);
 await filesystem.writeFile(
   "package.json",
@@ -86,7 +86,7 @@ await sprite.execFile(
     `${rendererDirectory}/render.mjs.next`,
     `${rendererDirectory}/render.mjs`,
   ],
-  { timeout: 10_000 }
+  { timeout: 60_000 }
 );
 
 try {
