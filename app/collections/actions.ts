@@ -8,7 +8,8 @@ export type CollectionSortOption =
   | "name"
   | "-name"
   | "createdAt"
-  | "-createdAt";
+  | "-createdAt"
+  | "-likes";
 
 export type PaginatedCollectionResponse = PublicCollectionPageResponse;
 

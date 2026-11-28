@@ -19,6 +19,7 @@ const sortOptions: { value: CollectionSortOption; label: string }[] = [
   { value: "-name", label: "Name (Z-A)" },
   { value: "-createdAt", label: "Newest first" },
   { value: "createdAt", label: "Oldest first" },
+  { value: "-likes", label: "Most Liked" },
 ];
 
 export const CollectionSortSelect: React.FC<CollectionSortSelectProps> = ({

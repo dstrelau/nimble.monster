@@ -6,7 +6,7 @@ export const PublicCollectionPageSchema = z.object({
   search: z.string().nullish(),
   featuredCollection: z.string().trim().min(1).max(100).optional(),
   sort: z
-    .enum(["name", "-name", "createdAt", "-createdAt"])
+    .enum(["name", "-name", "createdAt", "-createdAt", "-likes"])
     .default("-createdAt"),
   limit: z.number().int().min(1).max(100).default(12),
   pageParam: z
@@ -38,7 +38,7 @@ export async function publicCollectionPage(
     excludeFeaturedCollection: parsed.featuredCollection
       ? undefined
       : MONSTERY_MONDAY,
-    sortBy: field === "name" ? "name" : "createdAt",
+    sortBy: field === "name" || field === "likes" ? field : "createdAt",
     sortDirection: descending ? "desc" : "asc",
     limit: parsed.limit + 1,
     offset: parsed.pageParam * parsed.limit,

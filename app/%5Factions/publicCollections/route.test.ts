@@ -37,6 +37,7 @@ beforeAll(async () => {
       creatorId: "owner",
       name: "Alpha & Sun",
       description: "Moon notes Page",
+      likeCount: 5,
       createdAt: date,
     },
     {
@@ -44,6 +45,7 @@ beforeAll(async () => {
       creatorId: "other",
       name: "Bravo",
       description: "Page",
+      likeCount: 5,
       createdAt: "2026-09-03T12:00:00.000Z",
     },
     {
@@ -51,6 +53,7 @@ beforeAll(async () => {
       creatorId: "owner",
       name: "Zulu",
       description: "Page",
+      likeCount: 9,
       createdAt: "2026-09-02T12:00:00.000Z",
     },
     {
@@ -228,6 +231,7 @@ it.each([
   ["-name", ["c", "b", "a"]],
   ["createdAt", ["a", "c", "b"]],
   ["-createdAt", ["b", "c", "a"]],
+  ["-likes", ["c", "a", "b"]],
 ])("retains %s ordering, offsets and lookahead", async (sort, ids) => {
   const query = `sort=${sort}&limit=2&search=Page`;
   const first = await (await request(query)).json();

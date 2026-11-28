@@ -16,7 +16,7 @@ import { publicCollectionsInfiniteQueryOptions } from "./actions";
 
 const searchParamsSchema = z.object({
   sort: z
-    .enum(["createdAt", "-createdAt", "name", "-name"])
+    .enum(["createdAt", "-createdAt", "name", "-name", "-likes"])
     .default("-createdAt"),
   search: z.string().optional(),
 });

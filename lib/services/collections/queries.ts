@@ -111,7 +111,7 @@ import type {
   MonsterRole,
 } from "../monsters/types";
 
-export type CollectionSortBy = "name" | "createdAt";
+export type CollectionSortBy = "name" | "createdAt" | "likes";
 export type CollectionSortDirection = "asc" | "desc";
 
 export interface SearchCollectionsParams {
@@ -996,14 +996,13 @@ export const searchPublicCollections = async ({
   }
 
   // Build order by
-  const orderBy =
+  const sortColumn =
     sortBy === "name"
-      ? sortDirection === "desc"
-        ? desc(collections.name)
-        : asc(collections.name)
-      : sortDirection === "desc"
-        ? desc(collections.createdAt)
-        : asc(collections.createdAt);
+      ? collections.name
+      : sortBy === "likes"
+        ? collections.likeCount
+        : collections.createdAt;
+  const orderBy = sortDirection === "desc" ? desc(sortColumn) : asc(sortColumn);
 
   // Query collections with creators
   const collectionRows = await db
