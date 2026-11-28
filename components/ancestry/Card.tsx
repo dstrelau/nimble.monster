@@ -1,17 +1,11 @@
 "use client";
 import { EntityReactions } from "@/components/EntityReactions";
 import { Link } from "@/components/layout/Link";
+import { CardTab } from "@/components/monster/MonsterCardHeader";
 import { CardFooterLayout } from "@/components/shared/CardFooterLayout";
 import { FormattedText } from "@/components/shared/FormattedText";
 import { VisibilityBadge } from "@/components/shared/VisibilityBadge";
-import { Badge } from "@/components/ui/badge";
-import {
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Card as ShadcnCard,
-} from "@/components/ui/card";
+import { CardContent, Card as ShadcnCard } from "@/components/ui/card";
 import { useConditions } from "@/lib/hooks/useConditions";
 import type { Ancestry } from "@/lib/services/ancestries";
 import { RARITIES, SIZES } from "@/lib/services/ancestries";
@@ -55,28 +49,25 @@ export const Card = ({
   const card = (
     <ShadcnCard
       className={cn(
-        "h-full flex flex-col",
+        "flex-1 gap-3 py-3",
         selectable && selected && "ring-2 ring-amber-500"
       )}
       {...(selectable && selected && { "data-selected": "" })}
     >
-      <CardHeader>
-        <CardTitle className="text-xl font-bold font-slab flex items-center gap-2">
+      <div data-slot="card-header" className="px-4">
+        <h3 className="font-slab font-bold wrap-anywhere small-caps text-2xl/6">
           {effectiveLink && ancestry.id ? (
             <Link href={getAncestryUrl(ancestry)}>{ancestry.name}</Link>
           ) : (
             ancestry.name
           )}
-          {sizeLabels && (
-            <span className="text-sm font-light font-sans">{sizeLabels}</span>
-          )}
-        </CardTitle>
-        <CardAction>
-          {ancestry.rarity !== "common" && rarityLabel && (
-            <Badge variant="secondary">{rarityLabel}</Badge>
-          )}
-        </CardAction>
-      </CardHeader>
+        </h3>
+        {ancestry.rarity !== "common" && rarityLabel && (
+          <div className="mt-1 text-sm/4 font-condensed text-muted-foreground small-caps">
+            {rarityLabel}
+          </div>
+        )}
+      </div>
       <CardContent
         className={cn(
           "flex-grow space-y-4",
@@ -106,7 +97,9 @@ export const Card = ({
         creator={creator || ancestry.creator}
         source={ancestry.source}
         awards={ancestry.awards}
-        className={cn(selectable && "relative z-40")}
+        // The card spaces sections 12px apart; the footer pulls in to 8px.
+        separatorClassName="-mt-1"
+        className={cn("-my-1", selectable && "relative z-40")}
         reactionsSlot={
           !selectable &&
           ancestry.id && (
@@ -126,11 +119,13 @@ export const Card = ({
     </ShadcnCard>
   );
 
+  const tab = sizeLabels && <CardTab hasArtwork={false}>{sizeLabels}</CardTab>;
+
   if (selectable) {
     return (
       <div
         className={cn(
-          "w-full cursor-pointer relative text-left transition-[filter] duration-150 hover:drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]",
+          "flex h-full w-full flex-col cursor-pointer relative text-left transition-[filter] duration-150 hover:drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]",
           selected && "drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]"
         )}
       >
@@ -141,10 +136,16 @@ export const Card = ({
           className="absolute inset-0 z-30 rounded-xl focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
           onClick={onSelect}
         />
+        {tab}
         {card}
       </div>
     );
   }
 
-  return card;
+  return (
+    <div className="flex h-full flex-col">
+      {tab}
+      {card}
+    </div>
+  );
 };
