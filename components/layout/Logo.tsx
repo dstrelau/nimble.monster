@@ -21,7 +21,7 @@ export const Logo: React.FC<LogoProps> = ({
     >
       <Nexus className="h-8 w-8" />
       {showText && (
-        <span className="ml-2 font-stretch-ultra-condensed font-bold text-header-foreground">
+        <span className="ml-2 font-slab font-bold text-header-foreground">
           Nimble Nexus
         </span>
       )}
