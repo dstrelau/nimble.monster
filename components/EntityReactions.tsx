@@ -37,7 +37,7 @@ export function EntityReactions({
           aria-hidden="true"
           className={showLabel ? "size-4" : "order-2 size-5"}
         />
-        <span>
+        <span className={showLabel ? undefined : "translate-y-[2px]"}>
           {likeCount}
           <span className={showLabel ? undefined : "sr-only"}>
             {likeCount === 1 ? " like" : " likes"}
@@ -78,7 +78,7 @@ export function EntityReactions({
           aria-pressed={reacted}
           aria-label={reacted ? "Remove upvote" : "Upvote"}
         >
-          {count > 0 && count}
+          {count > 0 && <span className="translate-y-[2px]">{count}</span>}
           <ThumbsUp className="size-5" />
         </button>
       </Badge>
