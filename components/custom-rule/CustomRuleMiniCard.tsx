@@ -23,7 +23,10 @@ export function CustomRuleMiniCard({
 }: CustomRuleMiniCardProps) {
   const card = (
     <Card
-      className={cn(selectable && selected && "ring-2 ring-amber-500")}
+      className={cn(
+        "mx-auto w-full max-w-sm",
+        selectable && selected && "ring-2 ring-amber-500"
+      )}
       {...(selectable && selected && { "data-selected": "" })}
     >
       <CardHeader>

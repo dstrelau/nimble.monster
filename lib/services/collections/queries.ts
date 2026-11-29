@@ -120,6 +120,8 @@ export interface SearchCollectionsParams {
   excludeLatest?: boolean;
   /** Leaves out every collection in this featured group. */
   excludeFeaturedCollection?: string;
+  /** Limits results to these collections. */
+  ids?: string[];
   sortBy: CollectionSortBy;
   sortDirection: CollectionSortDirection;
   limit: number;
@@ -948,6 +950,7 @@ export const searchPublicCollections = async ({
   featuredCollection,
   excludeLatest,
   excludeFeaturedCollection,
+  ids,
   sortBy,
   sortDirection = "asc",
   limit,
@@ -978,6 +981,8 @@ export const searchPublicCollections = async ({
       );
     }
   }
+
+  if (ids) whereConditions.push(inArray(collections.id, ids));
 
   if (excludeFeaturedCollection) {
     const notFeatured = or(

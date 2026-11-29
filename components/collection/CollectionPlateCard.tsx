@@ -264,7 +264,7 @@ export const CollectionPlateCard = ({
   ];
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card className="mx-auto w-full max-w-md gap-0 overflow-hidden py-0">
       <div
         className={cn(
           "px-5 pt-4 text-[#fffdf8]",

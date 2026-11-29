@@ -1,22 +1,18 @@
 import { ArrowRight, BookOpen, Dices, FolderOpen, Table2 } from "lucide-react";
 import Link from "next/link";
-import { ClassMiniCard } from "@/components/class/ClassMiniCard";
+import { DiscoverCarousel } from "@/components/home/DiscoverCarousel";
 import { InkArt } from "@/components/home/InkArt";
 import {
   MONSTERY_MONDAY_BANNER_WEEK,
   MonsteryMondayBanner,
 } from "@/components/home/MonsteryMondayBanner";
 import { GlobalSearchTrigger } from "@/components/layout/GlobalSearchDialog";
-import { MonsterCardWithOverflow } from "@/components/monster/MonsterCardWithOverflow";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { findOfficialClassesByNames } from "@/lib/services/classes/repository";
 import {
   findMonsteryMondayWeek,
   getMonsteryMondayOverview,
 } from "@/lib/services/collections/queries";
-import { OFFICIAL_USER_ID } from "@/lib/services/monsters/official";
-import { monstersService } from "@/lib/services/monsters/service";
+import { listDiscoverEntries } from "@/lib/services/discover";
 
 const PREP_GROUPS = [
   {
@@ -67,38 +63,36 @@ const HERO_LINEUP = [
   { name: "skeleton-warrior", className: "z-30 w-[36%] -ml-[14%]" },
 ] as const;
 
-const PREP_ICONS = ["torch", "potion", "spellbook-open"] as const;
+// Four pieces above each prep column; they shrink to fit one row on phones.
+const PREP_ART = [
+  "torch",
+  "scroll",
+  "pickaxe",
+  "war-banner",
+  "sword",
+  "shield",
+  "potion",
+  "axe",
+  "bow",
+  "spellbook-open",
+  "staff",
+  "mace",
+] as const;
 
 interface FieldGuideHomeProps {
   signedIn: boolean;
 }
 
 export async function FieldGuideHome({ signedIn }: FieldGuideHomeProps) {
-  const [
-    officialMonsters,
-    officialClasses,
-    homebrewMonsters,
-    monsteryMondayWeek,
-    monsteryMonday,
-  ] = await Promise.all([
-    monstersService.paginatePublicMonsters({
-      creatorId: OFFICIAL_USER_ID,
-      sort: "name",
-      limit: 1,
-    }),
-    findOfficialClassesByNames(["Berserker"]),
-    monstersService.paginatePublicMonsters({
-      excludeCreatorId: OFFICIAL_USER_ID,
-      sort: "-createdAt",
-      limit: 1,
-    }),
-    findMonsteryMondayWeek(MONSTERY_MONDAY_BANNER_WEEK),
-    getMonsteryMondayOverview(),
-  ]);
-  const officialClass = officialClasses.get("Berserker");
+  const [discoverEntries, monsteryMondayWeek, monsteryMonday] =
+    await Promise.all([
+      listDiscoverEntries(),
+      findMonsteryMondayWeek(MONSTERY_MONDAY_BANNER_WEEK),
+      getMonsteryMondayOverview(),
+    ]);
 
   return (
-    <div className="space-y-12 pb-4 md:space-y-16">
+    <div className="space-y-8 pb-2 md:space-y-10">
       <MonsteryMondayBanner
         week={monsteryMondayWeek}
         monsters={monsteryMonday.counts.monsters}
@@ -107,21 +101,21 @@ export async function FieldGuideHome({ signedIn }: FieldGuideHomeProps) {
       />
       <section
         aria-labelledby="field-guide-heading"
-        className="grid items-center gap-8 md:grid-cols-2 md:gap-4"
+        className="grid items-center gap-6 md:grid-cols-2 md:gap-4"
       >
-        <div className="relative z-10 space-y-6 pb-4 md:pb-10">
+        <div className="relative z-10 space-y-5 md:pb-6">
           <p className="font-condensed text-sm font-bold uppercase tracking-[0.2em] text-primary">
-            A field guide to Nimble
+            Nimble homebrew hub
           </p>
           <h1
             id="field-guide-heading"
-            className="max-w-xl font-slab text-5xl font-black leading-[1.05] tracking-tight text-card-foreground lg:text-7xl"
+            className="max-w-xl font-slab text-5xl font-black leading-[1.05] tracking-tight text-card-foreground lg:text-6xl"
           >
             Your next session starts here.
           </h1>
           <p className="max-w-md text-lg md:text-xl">
             The official rules and bestiary, plus thousands of monsters, items,
-            and heroes from the Nimble community.
+            and more from the Nimble community.
           </p>
           <GlobalSearchTrigger />
           <div className="flex flex-wrap gap-3">
@@ -135,32 +129,31 @@ export async function FieldGuideHome({ signedIn }: FieldGuideHomeProps) {
             </Button>
           </div>
         </div>
-        <div className="flex items-end justify-center md:h-[530px]">
+        <div className="flex items-end justify-center md:h-[400px]">
           {HERO_LINEUP.map(({ name, className }) => (
             <InkArt key={name} name={name} className={className} />
           ))}
         </div>
       </section>
 
-      <section aria-labelledby="prep-heading" className="space-y-7">
-        <h2
-          id="prep-heading"
-          className="font-slab text-3xl font-bold tracking-tight md:text-4xl"
-        >
-          Prep by what the table needs.
-        </h2>
-        <div className="grid gap-7 md:grid-cols-3">
-          {PREP_GROUPS.map((group, index) => (
+      <section aria-label="Prep by what the table needs" className="space-y-4">
+        <div className="grid grid-cols-12 items-end gap-1 sm:gap-3">
+          {PREP_ART.map((name) => (
+            <InkArt
+              key={name}
+              name={name}
+              decorative
+              className="mx-auto h-12 max-w-full sm:h-20 lg:h-24"
+            />
+          ))}
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {PREP_GROUPS.map((group) => (
             <div key={group.title} className="border-l border-border pl-6">
-              <InkArt
-                name={PREP_ICONS[index]}
-                decorative
-                className="mb-4 h-24"
-              />
               <h3 className="font-slab text-xl font-bold text-card-foreground">
                 {group.title}
               </h3>
-              <p className="mb-4 mt-2 text-sm">{group.description}</p>
+              <p className="mb-3 mt-1 text-sm">{group.description}</p>
               <ul className="space-y-2">
                 {group.links.map((link) => (
                   <li key={link.href}>
@@ -179,75 +172,13 @@ export async function FieldGuideHome({ signedIn }: FieldGuideHomeProps) {
         </div>
       </section>
 
-      <section aria-labelledby="discover-heading" className="space-y-6">
-        <div>
-          <h2
-            id="discover-heading"
-            className="font-slab text-3xl font-bold tracking-tight md:text-4xl"
-          >
-            Start with the familiar. Find something new.
-          </h2>
-          <p className="mt-2">
-            From the official books to homebrew made for the table.
-          </p>
-        </div>
-        <div className="grid items-start gap-6 md:grid-cols-3">
-          <div className="min-w-0 space-y-3">
-            <Badge variant="outline">Official · Monster</Badge>
-            {officialMonsters.data.map((monster) => (
-              <MonsterCardWithOverflow key={monster.id} monster={monster} />
-            ))}
-            {!officialMonsters.data.length && (
-              <p>No official monsters available yet.</p>
-            )}
-            <Link
-              href="/monsters"
-              className="inline-flex items-center gap-2 text-primary hover:underline"
-            >
-              Browse monsters{" "}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="min-w-0 space-y-3">
-            <Badge variant="outline">Official · Class</Badge>
-            {officialClass?.visibility === "public" ? (
-              <ClassMiniCard classEntity={officialClass} />
-            ) : (
-              <p>Explore the official character options.</p>
-            )}
-            <Link
-              href="/classes"
-              className="inline-flex items-center gap-2 text-primary hover:underline"
-            >
-              Explore classes{" "}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="min-w-0 space-y-3">
-            <Badge variant="outline">Homebrew · Newest monster</Badge>
-            {homebrewMonsters.data.map((monster) => (
-              <MonsterCardWithOverflow key={monster.id} monster={monster} />
-            ))}
-            {!homebrewMonsters.data.length && (
-              <p>
-                The next creature could be yours. Share something from your
-                table.
-              </p>
-            )}
-            <Link
-              href="/monsters"
-              className="inline-flex items-center gap-2 text-primary hover:underline"
-            >
-              See the latest homebrew{" "}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      {discoverEntries.length > 0 && (
+        <DiscoverCarousel entries={discoverEntries} />
+      )}
 
       <nav
         aria-label="At the table"
-        className="flex flex-wrap items-center gap-4 border-y border-border py-5 md:justify-between"
+        className="flex flex-wrap items-center gap-3 border-y border-border py-3 md:justify-between"
       >
         <h2 className="w-full font-slab text-2xl font-bold md:w-auto">
           At the table

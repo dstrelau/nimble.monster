@@ -75,6 +75,8 @@
     "cmdk": "^1.1.1",
     "dom-to-image": "^2.6.0",
     "drizzle-orm": "^0.45.4",
+    "embla-carousel-auto-scroll": "^8.6.0",
+    "embla-carousel-react": "^8.6.0",
     "isomorphic-dompurify": "^4.6.0",
     "lucide-react": "^1.79.0",
     "markdown-it": "^15.0.3",

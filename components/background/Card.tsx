@@ -42,7 +42,7 @@ export const Card = ({
   const card = (
     <ShadcnCard
       className={cn(
-        "flex flex-col",
+        "mx-auto flex w-full max-w-md flex-col",
         selectable && selected && "ring-2 ring-amber-500"
       )}
       {...(selectable && selected && { "data-selected": "" })}

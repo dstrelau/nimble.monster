@@ -163,6 +163,7 @@ export function Card({
   const card = (
     <UICard
       className={cn(
+        mini && "mx-auto w-full max-w-sm",
         className,
         selectable && selected && "ring-2 ring-amber-500"
       )}

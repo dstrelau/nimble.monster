@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { Card as MonsterCard } from "@/components/monster/Card";
-import type { Monster } from "@/lib/services/monsters";
+import type { MonsterFormState } from "@/lib/services/monsters";
 import { cn } from "@/lib/utils";
 
 interface MonsterCardWithOverflowProps {
-  monster: Monster;
+  monster: MonsterFormState;
 }
 
 export function MonsterCardWithOverflow({

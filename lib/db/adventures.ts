@@ -152,6 +152,21 @@ export async function listPublicAdventures(): Promise<AdventureOverview[]> {
   return rows.map(toAdventureOverview);
 }
 
+export async function findPublicAdventuresByIds(
+  ids: string[]
+): Promise<AdventureOverview[]> {
+  const validIds = ids.filter(isValidUUID);
+  if (validIds.length === 0) return [];
+  const rows = await getDatabase()
+    .select({ adventure: adventures, creator: users })
+    .from(adventures)
+    .innerJoin(users, eq(adventures.creatorId, users.id))
+    .where(
+      and(inArray(adventures.id, validIds), eq(adventures.visibility, "public"))
+    );
+  return rows.map(toAdventureOverview);
+}
+
 export async function listAdventuresForUser(
   userId: string
 ): Promise<AdventureOverview[]> {

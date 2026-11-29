@@ -8,13 +8,8 @@ const overview = vi.hoisted(() => ({
   creators: [] as unknown[],
 }));
 
-vi.mock("@/lib/services/monsters/service", () => ({
-  monstersService: {
-    paginatePublicMonsters: async () => ({ data: [], nextCursor: null }),
-  },
-}));
-vi.mock("@/lib/services/classes/repository", () => ({
-  findOfficialClassesByNames: async () => new Map(),
+vi.mock("@/lib/services/discover", () => ({
+  listDiscoverEntries: async () => [],
 }));
 vi.mock("@/lib/services/collections/queries", () => ({
   findMonsteryMondayWeek: vi.fn(async () => null),
@@ -45,9 +40,6 @@ it("credits the artist and offers real destinations even without previews", asyn
     screen.getByRole("link", { name: "Share your creation" })
   ).toHaveAttribute("href", "/my/library");
   expect(screen.getByText("Sign in to publish.")).toBeInTheDocument();
-  expect(
-    screen.getByText(/The next creature could be yours/)
-  ).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Explore" })).toHaveAttribute(
     "href",
     "/monstery-monday"

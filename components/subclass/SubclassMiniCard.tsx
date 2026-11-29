@@ -33,6 +33,7 @@ export function SubclassMiniCard({
   const card = (
     <Card
       className={cn(
+        "mx-auto w-full max-w-sm",
         className,
         selectable && selected && "ring-2 ring-amber-500"
       )}
