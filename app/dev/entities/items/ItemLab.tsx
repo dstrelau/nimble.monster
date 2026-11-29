@@ -9,6 +9,7 @@ import type { Item } from "@/lib/services/items";
 import { cn } from "@/lib/utils";
 import {
   ITEM_BACKDROP_FIXTURES,
+  ITEM_COLOR_FIXTURES,
   ITEM_CONTENT_FIXTURES,
   ITEM_FIELD_FIXTURES,
   ITEM_ICON_MIX_FIXTURES,
@@ -147,6 +148,12 @@ export function ItemLab() {
         title="Image backdrops"
         description="Every supported backdrop. Bare icons fill 85% of the stage; backdrops leave the icon at 75%."
         fixtures={ITEM_BACKDROP_FIXTURES}
+        {...cardProps}
+      />
+      <LabSection
+        title="Colors"
+        description="Every image palette color on the foreground icon, for checking contrast in light and dark mode."
+        fixtures={ITEM_COLOR_FIXTURES}
         {...cardProps}
       />
       <LabSection

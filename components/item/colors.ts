@@ -49,10 +49,10 @@ export const FG_COLOR_CLASSES: Record<string, string> = {
     "fill-red-700 stroke-red-900 dark:fill-red-900 dark:stroke-red-700",
   "stone-500":
     "fill-stone-500 stroke-stone-700 dark:fill-stone-700 dark:stroke-stone-500",
-  // near-black: dark mode swaps to a lighter shade instead of the usual
-  // darker neighbor, so the icon stays visible against the dark background.
+  // near-black: stone-800 is nearly the dark card color, so in dark mode the
+  // stroke goes to a lighter shade (fill stays dark) to keep the outline visible.
   "stone-800":
-    "fill-stone-800 stroke-stone-950 dark:fill-stone-500 dark:stroke-stone-800",
+    "fill-stone-800 stroke-stone-950 dark:fill-stone-800 dark:stroke-stone-600",
 };
 
 // Sets the --backdrop-c1 custom property consumed by the Glow/Sunburst/Motes

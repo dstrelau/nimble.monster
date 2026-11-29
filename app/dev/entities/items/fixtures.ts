@@ -1,4 +1,4 @@
-import { BACKDROP_OPTIONS } from "@/components/item/colors";
+import { BACKDROP_OPTIONS, ITEM_COLOR_KEYS } from "@/components/item/colors";
 import type { Item } from "@/lib/services/items";
 import { RARITIES } from "@/lib/services/items";
 import { ITEM_EXAMPLES } from "@/lib/services/items/examples";
@@ -249,6 +249,19 @@ export const ITEM_ICON_MIX_FIXTURES = ICON_MIX.map(
     }),
   })
 );
+
+// One card per palette color, with just the foreground image.
+export const ITEM_COLOR_FIXTURES = ITEM_COLOR_KEYS.map((color, index) => ({
+  label: color,
+  item: createItem({
+    id: fixtureId(300 + index),
+    name: color,
+    kind: "Foreground color",
+    imageIcon: "tiger",
+    imageColor: color,
+    imageBackdrop: "bare",
+  }),
+}));
 
 // Values follow the official equipment tables and common homebrew phrasing.
 export const ITEM_FIELD_FIXTURES: {
