@@ -41,8 +41,8 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { call } from "@/lib/contract";
-import type { Item } from "@/lib/services/items";
-import { RARITIES } from "@/lib/services/items";
+import type { Item, ItemStats } from "@/lib/services/items";
+import { ITEM_TYPES, RARITIES } from "@/lib/services/items";
 import { ITEM_EXAMPLES } from "@/lib/services/items/examples";
 import { UNKNOWN_USER } from "@/lib/types";
 import { getItemUrl } from "@/lib/utils/url";
@@ -66,9 +66,46 @@ const formSchema = z.object({
     "legendary",
   ]),
   visibility: z.enum(["public", "private"]),
+  type: z.enum(ITEM_TYPES.map((t) => t.value)),
+  damage: z.string().optional(),
+  defense: z.string().optional(),
+  charges: z.string().regex(/^\d*$/, "Whole number").optional(),
+  cost: z.string().optional(),
+  slots: z.string().regex(/^\d*$/, "Whole number").optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
+
+const toWholeNumber = (value?: string) =>
+  value ? Number.parseInt(value, 10) : undefined;
+
+// Damage only applies to weapons and Defense to armor and shields, so values
+// left over from a previous type are dropped.
+const toItemStats = (
+  data: Pick<
+    FormData,
+    "type" | "damage" | "defense" | "charges" | "cost" | "slots"
+  >
+): ItemStats => ({
+  type: data.type,
+  damage: (data.type === "weapon" && data.damage?.trim()) || undefined,
+  defense:
+    ((data.type === "armor" || data.type === "shield") &&
+      data.defense?.trim()) ||
+    undefined,
+  charges: toWholeNumber(data.charges),
+  cost: data.cost?.trim() || undefined,
+  slots: toWholeNumber(data.slots),
+});
+
+const statDefaults = (source?: Partial<ItemStats>) => ({
+  type: source?.type || "unspecified",
+  damage: source?.damage || "",
+  defense: source?.defense || "",
+  charges: source?.charges?.toString() || "",
+  cost: source?.cost || "",
+  slots: source?.slots?.toString() || "",
+});
 
 interface BuildItemViewProps {
   item?: Item;
@@ -102,6 +139,7 @@ export default function BuildItemView({
       imageBackdrop: sourceData?.imageBackdrop || "",
       rarity: sourceData?.rarity || "unspecified",
       visibility: sourceData?.visibility || "public",
+      ...statDefaults(sourceData),
     },
   });
 
@@ -113,6 +151,7 @@ export default function BuildItemView({
   });
 
   const creator = session?.user || UNKNOWN_USER;
+  const { type, damage, defense, charges, cost, slots } = watchedValues;
   const previewItem = useMemo<Item>(
     () => ({
       id: item?.id || "",
@@ -127,6 +166,7 @@ export default function BuildItemView({
       imageBackdrop: watchedValues.imageBackdrop || undefined,
       rarity: watchedValues.rarity,
       visibility: watchedValues.visibility,
+      ...toItemStats({ type, damage, defense, charges, cost, slots }),
       creator: creator,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -143,6 +183,12 @@ export default function BuildItemView({
       watchedValues.imageBackdrop,
       watchedValues.rarity,
       watchedValues.visibility,
+      type,
+      damage,
+      defense,
+      charges,
+      cost,
+      slots,
       creator,
       item?.id,
     ]
@@ -164,6 +210,7 @@ export default function BuildItemView({
         imageBackdrop: data.imageBackdrop,
         rarity: data.rarity,
         visibility: data.visibility,
+        ...toItemStats(data),
         ...(remixedFromId && { remixedFromId }),
       };
       const result = isEditing
@@ -195,6 +242,7 @@ export default function BuildItemView({
         imageBackdrop: example.imageBackdrop || "",
         rarity: example.rarity || "unspecified",
         visibility: example.visibility,
+        ...statDefaults(example),
       });
     }
   };
@@ -262,6 +310,112 @@ export default function BuildItemView({
                     <FormLabel>Kind</FormLabel>
                     <FormControl>
                       <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-4">
+              <FormField
+                control={form.control}
+                name="type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Type</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {ITEM_TYPES.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {type === "weapon" && (
+                <FormField
+                  control={form.control}
+                  name="damage"
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormLabel>Damage</FormLabel>
+                      <FormControl>
+                        <Input placeholder="2d6+STR slashing" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
+              {(type === "armor" || type === "shield") && (
+                <FormField
+                  control={form.control}
+                  name="defense"
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormLabel>Defense</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder={
+                            type === "shield" ? "+2" : "9+DEX (max 2)"
+                          }
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
+              <FormField
+                control={form.control}
+                name="cost"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel>Cost</FormLabel>
+                    <FormControl>
+                      <Input placeholder="50 gp" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="charges"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Charges</FormLabel>
+                    <FormControl>
+                      <Input type="number" min={0} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="slots"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Slots</FormLabel>
+                    <FormControl>
+                      <Input type="number" min={0} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
