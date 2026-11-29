@@ -1,4 +1,4 @@
-import { Backpack, BatteryMedium, Coins, Sword } from "lucide-react";
+import { Backpack, BatteryFull, Coins, Sword } from "lucide-react";
 import { ArmorIcon, Stat } from "@/components/monster/Stat";
 import type { ItemStats } from "@/lib/services/items";
 
@@ -13,7 +13,7 @@ export function ItemStatBand({ stats }: { stats: ItemStats }) {
     {
       name: "charges",
       value: stats.charges !== undefined && plural(stats.charges, "charge"),
-      Icon: BatteryMedium,
+      Icon: BatteryFull,
     },
     { name: "cost", value: stats.cost, Icon: Coins },
     {
@@ -32,7 +32,9 @@ export function ItemStatBand({ stats }: { stats: ItemStats }) {
           value={value || ""}
           SvgIcon={Icon}
           className="text-base"
-          iconClassName="size-6 mr-0.5"
+          // Stat fills icons by default, which hides the inner lines of
+          // Lucide outline icons such as the battery's bars.
+          iconClassName="size-6 mr-0.5 fill-none"
         />
       ))}
     </div>
