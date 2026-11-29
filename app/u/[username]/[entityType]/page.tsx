@@ -15,10 +15,7 @@ import {
   userProfileMonstersInfiniteQueryOptions,
 } from "@/app/u/[username]/hooks";
 import ProfileEntityContent from "@/app/u/[username]/ProfileEntityContent";
-import {
-  MONSTERY_MONDAY_BANNER_WEEK,
-  MonsteryMondayBanner,
-} from "@/components/home/MonsteryMondayBanner";
+import { MonsteryMondayBanner } from "@/components/home/MonsteryMondayBanner";
 import { MyLibrarySidebar } from "@/components/layout/MyLibrarySidebar";
 import { UserAvatar } from "@/components/layout/UserAvatar";
 import * as db from "@/lib/db";
@@ -27,8 +24,7 @@ import { getQueryClient } from "@/lib/queryClient";
 import { ancestriesService } from "@/lib/services/ancestries/service";
 import { backgroundsService } from "@/lib/services/backgrounds/service";
 import {
-  findMonsteryMondayWeek,
-  getMonsteryMondayOverview,
+  getMonsteryMondayBannerStats,
   hasMonsteryMondayCollections,
 } from "@/lib/services/collections/queries";
 import { paginatePublicEncounters } from "@/lib/services/encounters/pagination";
@@ -258,18 +254,10 @@ async function loadProfileEntityContent(
         />
       );
       if (!showBanner) return content;
-      const [week, overview] = await Promise.all([
-        findMonsteryMondayWeek(MONSTERY_MONDAY_BANNER_WEEK),
-        getMonsteryMondayOverview(),
-      ]);
+      const stats = await getMonsteryMondayBannerStats();
       return (
         <div className="space-y-6">
-          <MonsteryMondayBanner
-            week={week}
-            monsters={overview.counts.monsters}
-            items={overview.counts.items}
-            creators={overview.creators.length}
-          />
+          <MonsteryMondayBanner {...stats} />
           {content}
         </div>
       );

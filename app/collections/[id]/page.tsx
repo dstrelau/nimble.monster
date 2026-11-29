@@ -165,7 +165,12 @@ export default async function ShowCollectionView({
               />
             ))}
             {itemsSortedByName(collection.items).map((item) => (
-              <ItemCard key={item.id} item={item} creator={item.creator} />
+              <ItemCard
+                key={item.id}
+                item={item}
+                creator={item.creator}
+                trimDescription
+              />
             ))}
             {collection.companions.map((c) => (
               <CompanionCard key={c.id} companion={c} creator={c.creator} />

@@ -58,6 +58,7 @@ export function CardGrid({
             item={item}
             creator={item.creator}
             hideActions={hideActions}
+            trimDescription
           />
         ))}
       </div>

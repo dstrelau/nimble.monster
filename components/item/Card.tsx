@@ -23,6 +23,7 @@ import {
   Card as ShadcnCard,
 } from "@/components/ui/card";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { useFeatureFlag } from "@/lib/contexts/FeatureFlagsContext";
 import { useConditions } from "@/lib/hooks/useConditions";
 import type { Item, ItemRarity } from "@/lib/services/items";
 import { RARITIES } from "@/lib/services/items";
@@ -34,12 +35,12 @@ import {
   getItemUrl,
 } from "@/lib/utils/url";
 
-const getRarityLabel = (rarity?: string): string | undefined =>
+export const getRarityLabel = (rarity?: string): string | undefined =>
   rarity && rarity !== "unspecified"
     ? RARITIES.find((option) => option.value === rarity)?.label
     : undefined;
 
-const RARITY_CARD_CLASSES: Partial<Record<ItemRarity, string>> = {
+export const RARITY_CARD_CLASSES: Partial<Record<ItemRarity, string>> = {
   common: "border-x-0 border-b-0 border-t-4 border-t-muted-foreground",
   uncommon: "border-x-0 border-b-0 border-t-4 border-t-green-700",
   rare: "border-x-0 border-b-0 border-t-4 border-t-indigo-800 dark:border-t-indigo-500",
@@ -59,7 +60,7 @@ const RARITY_CARD_CLASSES: Partial<Record<ItemRarity, string>> = {
 // reuse their border color directly since the design does too; Very
 // Rare/Legendary go a shade or two more saturated than their (deliberately
 // pale) border color.
-const RARITY_TEXT_CLASSES: Partial<Record<ItemRarity, string>> = {
+export const RARITY_TEXT_CLASSES: Partial<Record<ItemRarity, string>> = {
   uncommon: "text-green-700",
   rare: "text-indigo-800 dark:text-indigo-500",
   very_rare: "text-violet-700",
@@ -74,6 +75,11 @@ interface CardProps {
   hideActions?: boolean;
   hideDescription?: boolean;
   compact?: boolean;
+  /**
+   * Clamp the description to six lines and omit More Info, for previews.
+   * Applies only to the item-card-redesign layout.
+   */
+  trimDescription?: boolean;
   className?: string;
   selectable?: boolean;
   selected?: boolean;
@@ -88,20 +94,43 @@ export const Card = ({
   hideActions = false,
   hideDescription = false,
   compact = false,
+  trimDescription = false,
   className,
   selectable = false,
   selected = false,
   onSelect,
 }: CardProps) => {
+  // Print cards keep the stacked layout sized for the page grid.
+  const redesign = useFeatureFlag("item-card-redesign") && !compact;
+  const trim = redesign && trimDescription;
   const { allConditions } = useConditions({
     creatorId: creator.discordId,
-    enabled: !hideDescription && !!item.description,
+    enabled: !hideDescription && (!!item.description || !!item.moreInfo),
   });
 
   const imageColor = resolveItemColor(item.imageColor);
   const imageBgColor = resolveItemColor(item.imageBgColor);
   const backdrop = resolveItemBackdrop(item);
   const isLegendary = item.rarity === "legendary";
+  const hasArt = !!(item.imageIcon || item.imageBgIcon);
+  const rarityLabel = getRarityLabel(item.rarity);
+  const title = (
+    <CardTitle>
+      <h2
+        className={cn(
+          "font-slab font-black text-2xl leading-tight",
+          redesign && "text-xl",
+          compact && "text-base"
+        )}
+      >
+        {!selectable && link && !noInteractive && item.id ? (
+          <Link href={getItemUrl(item)}>{item.name}</Link>
+        ) : (
+          item.name
+        )}
+      </h2>
+    </CardTitle>
+  );
   const preventNonDiceInteraction = (event: React.MouseEvent<HTMLElement>) => {
     if (!(event.target instanceof Element)) return;
     if (event.target.closest("[data-dice-notation]")) return;
@@ -119,7 +148,8 @@ export const Card = ({
   const card = (
     <ShadcnCard
       className={cn(
-        "relative py-0 h-fit",
+        "relative h-fit",
+        redesign ? "pb-0" : "py-0",
         RARITY_CARD_CLASSES[item.rarity],
         compact && "gap-1 pt-2 pb-1 text-xs",
         className,
@@ -136,64 +166,88 @@ export const Card = ({
           <span className="pointer-events-none absolute top-2 right-2 size-4 rounded-tr-lg border-t-2 border-r-2 border-amber-700" />
         </>
       )}
-      {(item.imageIcon || item.imageBgIcon) && (
-        <div
-          className={cn(
-            "relative flex flex-col items-center pt-2 -mb-5",
-            compact && "pt-1 -mb-4"
-          )}
-        >
-          <ItemImageStage
-            backdrop={backdrop}
-            imageIcon={item.imageIcon}
-            imageBgIcon={item.imageBgIcon}
-            imageColor={imageColor}
-            imageBgColor={imageBgColor}
-            size={compact ? "print" : "default"}
-          />
-        </div>
-      )}
-      <CardHeader
-        className={cn(
-          "relative z-10 text-center gap-0",
-          !(item.imageIcon || item.imageBgIcon) && "pt-8 pb-4",
-          compact && "px-2",
-          compact && !(item.imageIcon || item.imageBgIcon) && "pt-3 pb-1"
-        )}
-      >
-        {getRarityLabel(item.rarity) && (
-          <div
-            className={cn(
-              "font-slab text-sm font-extrabold tracking-widest text-muted-foreground uppercase",
-              compact && "text-[0.625rem]",
-              RARITY_TEXT_CLASSES[item.rarity]
+      {redesign ? (
+        <CardHeader className="relative z-10 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            {rarityLabel && (
+              <div
+                className={cn(
+                  "font-slab text-xs font-extrabold uppercase tracking-widest text-muted-foreground",
+                  RARITY_TEXT_CLASSES[item.rarity]
+                )}
+              >
+                {rarityLabel}
+              </div>
             )}
-          >
-            {getRarityLabel(item.rarity)}
+            {title}
+            {item.kind && (
+              <CardDescription className="text-sm italic">
+                {item.kind}
+              </CardDescription>
+            )}
           </div>
-        )}
-        <CardTitle>
-          <h2
+          {hasArt && (
+            <ItemImageStage
+              backdrop={backdrop}
+              imageIcon={item.imageIcon}
+              imageBgIcon={item.imageBgIcon}
+              imageColor={imageColor}
+              imageBgColor={imageBgColor}
+              size="md"
+              iconScale={backdrop === "bare" ? 0.85 : 0.75}
+              className="shrink-0"
+            />
+          )}
+        </CardHeader>
+      ) : (
+        <>
+          {hasArt && (
+            <div
+              className={cn(
+                "relative flex flex-col items-center pt-2 -mb-5",
+                compact && "pt-1 -mb-4"
+              )}
+            >
+              <ItemImageStage
+                backdrop={backdrop}
+                imageIcon={item.imageIcon}
+                imageBgIcon={item.imageBgIcon}
+                imageColor={imageColor}
+                imageBgColor={imageBgColor}
+                size={compact ? "print" : "default"}
+              />
+            </div>
+          )}
+          <CardHeader
             className={cn(
-              "font-slab font-black text-2xl leading-tight",
-              compact && "text-base"
+              "relative z-10 text-center gap-0",
+              !hasArt && "pt-8 pb-4",
+              compact && "px-2",
+              compact && !hasArt && "pt-3 pb-1"
             )}
           >
-            {!selectable && link && !noInteractive && item.id ? (
-              <Link href={getItemUrl(item)}>{item.name}</Link>
-            ) : (
-              item.name
+            {rarityLabel && (
+              <div
+                className={cn(
+                  "font-slab text-sm font-extrabold tracking-widest text-muted-foreground uppercase",
+                  compact && "text-[0.625rem]",
+                  RARITY_TEXT_CLASSES[item.rarity]
+                )}
+              >
+                {rarityLabel}
+              </div>
             )}
-          </h2>
-        </CardTitle>
-        {item.kind && (
-          <CardDescription
-            className={cn("font-sans text-md italic", compact && "text-xs")}
-          >
-            {item.kind}
-          </CardDescription>
-        )}
-      </CardHeader>
+            {title}
+            {item.kind && (
+              <CardDescription
+                className={cn("font-sans text-md italic", compact && "text-xs")}
+              >
+                {item.kind}
+              </CardDescription>
+            )}
+          </CardHeader>
+        </>
+      )}
 
       {hideDescription || (
         <CardContent
@@ -204,19 +258,23 @@ export const Card = ({
           )}
         >
           {item.description && (
-            <FormattedText
-              content={item.description}
+            <div className={cn(trim && "line-clamp-6")}>
+              <FormattedText
+                content={item.description}
+                conditions={allConditions}
+                blockStyles
+                noInteractive={noInteractive}
+              />
+            </div>
+          )}
+
+          {!trim && (
+            <MoreInfoSection
+              moreInfo={item.moreInfo}
               conditions={allConditions}
-              blockStyles
               noInteractive={noInteractive}
             />
           )}
-
-          <MoreInfoSection
-            moreInfo={item.moreInfo}
-            conditions={allConditions}
-            noInteractive={noInteractive}
-          />
         </CardContent>
       )}
 

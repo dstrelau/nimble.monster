@@ -90,6 +90,7 @@ export default async function HomePage() {
                   item={item}
                   creator={item.creator}
                   hideActions={true}
+                  trimDescription
                 />
               ))}
             </div>

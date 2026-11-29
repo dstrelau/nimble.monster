@@ -14,12 +14,14 @@ interface ItemImageStageProps {
   imageBgIcon?: string;
   imageColor?: string;
   imageBgColor?: string;
-  size?: "default" | "print" | "sm" | "xs";
+  size?: "default" | "print" | "md" | "sm" | "xs";
+  /** The icon's share of the stage; defaults to the size's half-stage icon. */
+  iconScale?: number;
   className?: string;
 }
 
 const SIZE_CLASSES: Record<
-  "default" | "print" | "sm" | "xs",
+  "default" | "print" | "md" | "sm" | "xs",
   { stage: string; icon: string; bgIcon: string }
 > = {
   default: { stage: "size-64", icon: "size-32", bgIcon: "size-64" },
@@ -28,6 +30,7 @@ const SIZE_CLASSES: Record<
     icon: "h-1/2 w-1/2",
     bgIcon: "size-full",
   },
+  md: { stage: "size-24", icon: "size-12", bgIcon: "size-24" },
   sm: { stage: "size-16", icon: "size-9", bgIcon: "size-16" },
   xs: { stage: "size-12", icon: "size-7", bgIcon: "size-12" },
 };
@@ -56,11 +59,12 @@ const MOTE_POSITIONS: {
 ];
 
 const MOTE_SIZE_CLASSES: Record<
-  "default" | "print" | "sm" | "xs",
+  "default" | "print" | "md" | "sm" | "xs",
   Record<"sm" | "md" | "lg", string>
 > = {
   default: { sm: "size-2", md: "size-2.5", lg: "size-3" },
   print: { sm: "size-2", md: "size-2.5", lg: "size-3" },
+  md: { sm: "size-1.5", md: "size-2", lg: "size-2.5" },
   sm: { sm: "size-1", md: "size-1.5", lg: "size-2" },
   xs: { sm: "size-0.5", md: "size-1", lg: "size-1.5" },
 };
@@ -72,6 +76,7 @@ export function ItemImageStage({
   imageColor,
   imageBgColor,
   size = "default",
+  iconScale,
   className,
 }: ItemImageStageProps) {
   const isIconBackdrop = backdrop === "icon";
@@ -129,6 +134,11 @@ export function ItemImageStage({
             "fill-foreground",
             imageColor && FG_COLOR_CLASSES[imageColor]
           )}
+          style={
+            iconScale === undefined
+              ? undefined
+              : { width: `${iconScale * 100}%`, height: `${iconScale * 100}%` }
+          }
         />
       )}
     </div>

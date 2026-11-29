@@ -1,59 +1,60 @@
-import { ArrowRight, BookOpen, Dices, FolderOpen, Table2 } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Dices,
+  FolderPlus,
+  Library,
+  Swords,
+  Table2,
+} from "lucide-react";
 import Link from "next/link";
 import { DiscoverCarousel } from "@/components/home/DiscoverCarousel";
-import { InkArt } from "@/components/home/InkArt";
-import {
-  MONSTERY_MONDAY_BANNER_WEEK,
-  MonsteryMondayBanner,
-} from "@/components/home/MonsteryMondayBanner";
+import { InkArt, inkArtMaskUrls } from "@/components/home/InkArt";
+import { MonsteryMondayBanner } from "@/components/home/MonsteryMondayBanner";
 import { GlobalSearchTrigger } from "@/components/layout/GlobalSearchDialog";
 import { Button } from "@/components/ui/button";
-import {
-  findMonsteryMondayWeek,
-  getMonsteryMondayOverview,
-} from "@/lib/services/collections/queries";
+import { getMonsteryMondayBannerStats } from "@/lib/services/collections/queries";
 import { listDiscoverEntries } from "@/lib/services/discover";
 
+// Things to do before and during a session; the header menus cover browsing.
 const PREP_GROUPS = [
   {
-    title: "Build the scene",
-    description:
-      "Locations, situations, and tools to bring your world to life.",
-    links: [
-      { label: "Adventures", href: "/adventures" },
-      { label: "Encounters", href: "/encounters" },
-      { label: "Reference tables", href: "/tables" },
+    title: "Plan the session",
+    description: "Set up the fights and the surprises before anyone sits down.",
+    actions: [
+      { label: "Build an encounter", href: "/encounters/new", icon: Swords },
+      { label: "Roll on a reference table", href: "/tables", icon: Table2 },
     ],
   },
   {
-    title: "Surprise the party",
-    description:
-      "Creatures, challenges, and treasures to keep things interesting.",
-    links: [
-      { label: "Monsters", href: "/monsters" },
-      { label: "Hazards", href: "/hazards" },
-      { label: "Items", href: "/items" },
-      { label: "Companions", href: "/companions" },
+    title: "Run the table",
+    description: "Quick answers in the middle of a fight.",
+    actions: [
+      { label: "Roll dice", href: "/roll", icon: Dices },
+      {
+        label: "Look up conditions",
+        href: "/rules/conditions",
+        icon: BookOpen,
+      },
+      {
+        label: "Check heroic actions",
+        href: "/rules/heroic-actions",
+        icon: BookOpen,
+      },
     ],
   },
   {
-    title: "Expand their possibilities",
-    description: "New options for every kind of hero.",
-    links: [
-      { label: "Ancestries", href: "/ancestries" },
-      { label: "Backgrounds", href: "/backgrounds" },
-      { label: "Classes", href: "/classes" },
-      { label: "Subclasses", href: "/subclasses" },
-      { label: "Spell schools", href: "/spell-schools" },
+    title: "Keep your prep together",
+    description: "Gather the monsters, items, and rules for the night.",
+    actions: [
+      {
+        label: "Start a collection",
+        href: "/collections/new",
+        icon: FolderPlus,
+      },
+      { label: "Open your library", href: "/my/library", icon: Library },
     ],
   },
-];
-
-const SHORTCUTS = [
-  { label: "Rules reference", href: "/rules", icon: BookOpen },
-  { label: "Reference tables", href: "/tables", icon: Table2 },
-  { label: "Dice roller", href: "/roll", icon: Dices },
-  { label: "Collections", href: "/collections", icon: FolderOpen },
 ];
 
 // The skeleton overlaps the orc, which overlaps the goblin.
@@ -84,21 +85,27 @@ interface FieldGuideHomeProps {
 }
 
 export async function FieldGuideHome({ signedIn }: FieldGuideHomeProps) {
-  const [discoverEntries, monsteryMondayWeek, monsteryMonday] =
-    await Promise.all([
-      listDiscoverEntries(),
-      findMonsteryMondayWeek(MONSTERY_MONDAY_BANNER_WEEK),
-      getMonsteryMondayOverview(),
-    ]);
+  const [discoverEntries, monsteryMonday] = await Promise.all([
+    listDiscoverEntries(),
+    getMonsteryMondayBannerStats(),
+  ]);
 
   return (
     <div className="space-y-8 pb-2 md:space-y-10">
-      <MonsteryMondayBanner
-        week={monsteryMondayWeek}
-        monsters={monsteryMonday.counts.monsters}
-        items={monsteryMonday.counts.items}
-        creators={monsteryMonday.creators.length}
-      />
+      {HERO_LINEUP.flatMap(({ name }) =>
+        inkArtMaskUrls(name).map((href) => (
+          <link
+            key={href}
+            rel="preload"
+            as="image"
+            type="image/webp"
+            href={href}
+            crossOrigin="anonymous"
+            fetchPriority="high"
+          />
+        ))
+      )}
+      <MonsteryMondayBanner {...monsteryMonday} />
       <section
         aria-labelledby="field-guide-heading"
         className="grid items-center gap-6 md:grid-cols-2 md:gap-4"
@@ -136,7 +143,7 @@ export async function FieldGuideHome({ signedIn }: FieldGuideHomeProps) {
         </div>
       </section>
 
-      <section aria-label="Prep by what the table needs" className="space-y-4">
+      <section aria-label="Prep and play" className="space-y-4">
         <div className="grid grid-cols-12 items-end gap-1 sm:gap-3">
           {PREP_ART.map((name) => (
             <InkArt
@@ -155,14 +162,14 @@ export async function FieldGuideHome({ signedIn }: FieldGuideHomeProps) {
               </h3>
               <p className="mb-3 mt-1 text-sm">{group.description}</p>
               <ul className="space-y-2">
-                {group.links.map((link) => (
-                  <li key={link.href}>
+                {group.actions.map(({ label, href, icon: Icon }) => (
+                  <li key={href}>
                     <Link
-                      href={link.href}
+                      href={href}
                       className="inline-flex min-h-8 items-center gap-2 font-medium text-primary underline-offset-4 hover:underline"
                     >
-                      {link.label}
-                      <ArrowRight className="size-4" aria-hidden="true" />
+                      <Icon className="size-4" aria-hidden="true" />
+                      {label}
                     </Link>
                   </li>
                 ))}
@@ -175,23 +182,6 @@ export async function FieldGuideHome({ signedIn }: FieldGuideHomeProps) {
       {discoverEntries.length > 0 && (
         <DiscoverCarousel entries={discoverEntries} />
       )}
-
-      <nav
-        aria-label="At the table"
-        className="flex flex-wrap items-center gap-3 border-y border-border py-3 md:justify-between"
-      >
-        <h2 className="w-full font-slab text-2xl font-bold md:w-auto">
-          At the table
-        </h2>
-        {SHORTCUTS.map(({ label, href, icon: Icon }) => (
-          <Button key={href} variant="ghost" asChild>
-            <Link href={href}>
-              <Icon className="size-5" aria-hidden="true" />
-              {label}
-            </Link>
-          </Button>
-        ))}
-      </nav>
 
       <section
         aria-labelledby="contribute-heading"

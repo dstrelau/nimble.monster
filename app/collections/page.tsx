@@ -2,15 +2,9 @@ import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { CollectionsListView } from "@/components/collection/CollectionsListView";
-import {
-  MONSTERY_MONDAY_BANNER_WEEK,
-  MonsteryMondayBanner,
-} from "@/components/home/MonsteryMondayBanner";
+import { MonsteryMondayBanner } from "@/components/home/MonsteryMondayBanner";
 import { getQueryClient } from "@/lib/queryClient";
-import {
-  findMonsteryMondayWeek,
-  getMonsteryMondayOverview,
-} from "@/lib/services/collections/queries";
+import { getMonsteryMondayBannerStats } from "@/lib/services/collections/queries";
 import { publicCollectionPage } from "@/lib/services/collections/service";
 import { publicCollectionsInfiniteQueryOptions } from "./actions";
 
@@ -36,9 +30,8 @@ export default async function CollectionsPage({
   const params = parseResult.data;
 
   const queryClient = getQueryClient();
-  const [monsteryMondayWeek, monsteryMonday] = await Promise.all([
-    findMonsteryMondayWeek(MONSTERY_MONDAY_BANNER_WEEK),
-    getMonsteryMondayOverview(),
+  const [monsteryMonday] = await Promise.all([
+    getMonsteryMondayBannerStats(),
     queryClient.prefetchInfiniteQuery({
       ...publicCollectionsInfiniteQueryOptions(params),
       queryFn: ({ pageParam }) =>
@@ -49,12 +42,7 @@ export default async function CollectionsPage({
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <div className="mb-6">
-        <MonsteryMondayBanner
-          week={monsteryMondayWeek}
-          monsters={monsteryMonday.counts.monsters}
-          items={monsteryMonday.counts.items}
-          creators={monsteryMonday.creators.length}
-        />
+        <MonsteryMondayBanner {...monsteryMonday} />
       </div>
       <CollectionsListView />
     </HydrationBoundary>

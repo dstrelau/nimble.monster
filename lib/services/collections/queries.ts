@@ -1163,14 +1163,45 @@ export async function hasMonsteryMondayCollections(creatorId: string) {
   return !!row;
 }
 
-/** One week's public Monstery Monday collection, or null until it is posted. */
-export async function findMonsteryMondayWeek(week: number) {
-  const [row] = await getDatabase()
-    .select({ id: collections.id, name: collections.name })
-    .from(collections)
-    .where(and(monsteryMondayFilter, eq(collections.featuredSequence, week)))
-    .limit(1);
-  return row ?? null;
+/**
+ * The archive totals the Monstery Monday banner shows. Counts the same
+ * monsters and creators as the overview without loading the full archive.
+ */
+export async function getMonsteryMondayBannerStats() {
+  "use cache";
+  const [[monsterStats], itemCount] = await Promise.all([
+    getDatabase()
+      .select({
+        monsters: countDistinct(monsters.id),
+        creators: countDistinct(monsters.creatorId),
+      })
+      .from(collections)
+      .innerJoin(
+        monstersCollections,
+        eq(monstersCollections.collectionId, collections.id)
+      )
+      .innerJoin(monsters, eq(monsters.id, monstersCollections.monsterId))
+      .where(
+        and(
+          monsteryMondayFilter,
+          eq(monsters.visibility, "public"),
+          eq(monsters.hazard, false)
+        )
+      ),
+    countMonsteryMondayEntities(
+      itemsCollections,
+      itemsCollections.collectionId,
+      itemsCollections.itemId,
+      items,
+      items.id,
+      items.visibility
+    ),
+  ]);
+  return {
+    monsters: monsterStats?.monsters ?? 0,
+    items: itemCount,
+    creators: monsterStats?.creators ?? 0,
+  };
 }
 
 // Distinct public entities of one type across the archive, so an entity

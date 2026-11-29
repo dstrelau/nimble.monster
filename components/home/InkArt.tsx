@@ -36,10 +36,22 @@ interface InkArtProps {
   className?: string;
 }
 
-function mask(name: InkArtName, layer: "ink" | "fill"): CSSProperties {
+function maskUrl(name: InkArtName, layer: "fill" | "ink") {
   const art = ART[name];
   const src = "src" in art ? art.src : `/field-guide-art/${name}`;
-  const url = `url(${src}-${layer}.webp)`;
+  return `${src}-${layer}.webp`;
+}
+
+/**
+ * Both mask files for one piece. CSS masks load late and in CORS mode, so a
+ * preload for them needs crossOrigin="anonymous" to be reused.
+ */
+export function inkArtMaskUrls(name: InkArtName) {
+  return [maskUrl(name, "fill"), maskUrl(name, "ink")];
+}
+
+function mask(name: InkArtName, layer: "ink" | "fill"): CSSProperties {
+  const url = `url(${maskUrl(name, layer)})`;
   return {
     maskImage: url,
     WebkitMaskImage: url,

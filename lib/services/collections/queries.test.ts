@@ -8,6 +8,7 @@ import { getPublicLibraryCounts } from "@/lib/db/my-library";
 import * as relations from "@/lib/db/relations";
 import * as schema from "@/lib/db/schema";
 import {
+  getMonsteryMondayBannerStats,
   getMonsteryMondayOverview,
   hasMonsteryMondayCollections,
   MONSTERY_MONDAY,
@@ -126,6 +127,16 @@ describe("searchPublicCollections contributors", () => {
     expect(counts.randomTables).toBe(1);
     expect(counts.items).toBe(1);
     expect(counts.ancestries).toBe(1);
+  });
+
+  it("gives the banner the overview's monster, item, and creator totals", async () => {
+    const overview = await getMonsteryMondayOverview();
+    expect(await getMonsteryMondayBannerStats()).toEqual({
+      monsters: overview.counts.monsters,
+      items: overview.counts.items,
+      creators: overview.creators.length,
+    });
+    expect(overview.creators.length).toBeGreaterThan(1);
   });
 
   it("leaves Monstery Monday out of a creator's profile collections", async () => {

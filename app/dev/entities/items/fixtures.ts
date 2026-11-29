@@ -10,7 +10,7 @@ function fixtureId(sequence: number): string {
   return `00000000-0000-4000-8000-${sequence.toString().padStart(12, "0")}`;
 }
 
-export const ITEM_LAB_CREATOR: User = {
+const ITEM_LAB_CREATOR: User = {
   id: "item-lab-creator",
   discordId: "",
   username: "fixture-maker",
@@ -40,7 +40,7 @@ const ITEM_LAB_AWARD: Award = {
   updatedAt: FIXTURE_DATE,
 };
 
-function createItem(overrides: Partial<Item>): Item {
+export function createItem(overrides: Partial<Item>): Item {
   return {
     id: fixtureId(1),
     name: "Adventuring Gear",
@@ -78,20 +78,6 @@ export const ITEM_BACKDROP_FIXTURES = BACKDROP_OPTIONS.map(
       imageBgColor: "amber-500",
       imageBackdrop: backdrop.value,
     }),
-  })
-);
-
-export const ITEM_LIST_FIXTURES = ITEM_RARITY_FIXTURES.slice(1, 5).map(
-  ({ item }, index) => ({
-    ...item,
-    imageIcon: index % 2 === 0 ? "emerald" : undefined,
-  })
-);
-
-export const ITEM_GRID_FIXTURES = ITEM_BACKDROP_FIXTURES.slice(0, 3).map(
-  ({ item }, index) => ({
-    ...item,
-    id: fixtureId(index + 50),
   })
 );
 
@@ -162,21 +148,241 @@ export const ITEM_CONTENT_FIXTURES = [
     })),
 ];
 
-const ITEM_STATE_BASE: Partial<Item> = {
-  name: "Stateful Shifting Stone",
-  kind: "Wondrous object",
-  rarity: "uncommon",
-  imageIcon: "emerald",
-  imageColor: "teal-700",
-  imageBackdrop: "motes",
-  description:
-    "**_ACTION_**. Turn the stone over to inspect another card presentation state.",
-  moreInfo: "Used to compare interactive and abbreviated card treatments.",
-};
+// Icon and color pairings taken from popular public items, plus the most
+// common foreground and background icons, across every backdrop.
+const ICON_MIX: [
+  name: string,
+  backdrop: string,
+  icon: string,
+  color: string,
+  bgIcon?: string,
+  bgColor?: string,
+][] = [
+  [
+    "Rampant Mixture",
+    "icon",
+    "fire-bottle",
+    "lime-700",
+    "muscle-up",
+    "red-700",
+  ],
+  ["Amulet of Fire", "icon", "necklace", "", "celebration-fire", "red-600"],
+  [
+    "Storm-Catcher",
+    "icon",
+    "stone-spear",
+    "blue-600",
+    "lightning-helix",
+    "amber-500",
+  ],
+  ["Wand of Web", "icon", "orb-wand", "", "spider-web", "neutral-200"],
+  ["Goblin Axe", "icon", "wood-axe", "stone-800", "goblin", "green-700"],
+  [
+    "Camping Supplies",
+    "icon",
+    "camping-tent",
+    "stone-800",
+    "desert-camp",
+    "stone-500",
+  ],
+  [
+    "Starlit Tome",
+    "icon",
+    "scroll-quill",
+    "violet-600",
+    "round-star",
+    "amber-500",
+  ],
+  ["Heartfelt Draught", "icon", "round-potion", "red-700", "hearts", "red-600"],
+  ["Tidecaller", "icon", "lunar-wand", "blue-600", "waves", "teal-700"],
+  ["Dreamer's Robe", "icon", "robe", "violet-600", "night-sleep", "blue-600"],
+  [
+    "Watcher's Ring",
+    "icon",
+    "ring",
+    "amber-500",
+    "semi-closed-eye",
+    "violet-600",
+  ],
+  [
+    "Spellbook Blade",
+    "icon",
+    "broadsword",
+    "stone-800",
+    "book-cover",
+    "stone-500",
+  ],
+  ["Ring", "bare", "ring", "stone-800"],
+  ["Wizard Staff", "bare", "wizard-staff", "teal-700"],
+  ["Two-Handed Sword", "bare", "two-handed-sword", "stone-800"],
+  ["Cloak", "bare", "cloak", "stone-500"],
+  ["Belt Armor", "bare", "belt-armor", "stone-800"],
+  ["Sacrificial Dagger", "bare", "sacrificial-dagger", "red-700"],
+  ["Crystal Wand", "glow", "crystal-wand", "teal-700", undefined, "teal-700"],
+  ["Potion Ball", "glow", "potion-ball", "lime-700", undefined, "amber-500"],
+  ["Emerald", "sunburst", "emerald", "lime-700", undefined, "amber-500"],
+  [
+    "Standing Potion",
+    "sunburst",
+    "standing-potion",
+    "blue-600",
+    undefined,
+    "blue-600",
+  ],
+  ["Nimbrew", "motes", "beer-stein", "amber-500", undefined, "red-700"],
+  ["Orb Wand", "motes", "orb-wand", "violet-600", undefined, "violet-600"],
+];
 
-export const ITEM_STATE_FIXTURES = {
-  default: createItem({ ...ITEM_STATE_BASE, id: fixtureId(40) }),
-  descriptionHidden: createItem({ ...ITEM_STATE_BASE, id: fixtureId(41) }),
-  nonInteractive: createItem({ ...ITEM_STATE_BASE, id: fixtureId(42) }),
-  selected: createItem({ ...ITEM_STATE_BASE, id: fixtureId(43) }),
-};
+export const ITEM_ICON_MIX_FIXTURES = ICON_MIX.map(
+  ([name, backdrop, icon, color, bgIcon, bgColor], index) => ({
+    label: `${name} (${backdrop})`,
+    item: createItem({
+      id: fixtureId(index + 100),
+      name,
+      kind: "Wondrous item",
+      rarity: "uncommon",
+      imageIcon: icon,
+      imageColor: color || undefined,
+      imageBgIcon: bgIcon,
+      imageBgColor: bgColor,
+      imageBackdrop: backdrop,
+    }),
+  })
+);
+
+/** Proposed item fields, prototyped in the lab before any schema change. */
+export interface ItemFieldsPrototype {
+  type: "weapon" | "armor" | "shield" | "consumable" | "other";
+  cost?: string;
+  damage?: string;
+  properties?: string;
+  requirement?: string;
+  defense?: string;
+  charges?: number;
+  recharge?: string;
+  slots?: number;
+}
+
+// Values follow the official equipment tables and common homebrew phrasing.
+export const ITEM_FIELD_FIXTURES: {
+  label: string;
+  item: Item;
+  fields: ItemFieldsPrototype;
+}[] = [
+  {
+    label: "Weapon",
+    item: createItem({
+      id: fixtureId(200),
+      name: "Moonlit Greatsword",
+      kind: "Greatsword",
+      rarity: "rare",
+      imageIcon: "two-handed-sword",
+      imageColor: "blue-600",
+      imageBgColor: "blue-600",
+      imageBackdrop: "glow",
+      description:
+        "In darkness the blade sheds dim light. **On crit:** the target is [[Blinded]] until the end of its next turn.",
+    }),
+    fields: {
+      type: "weapon",
+      damage: "2d6+STR slashing",
+      properties: "2-handed, Vicious",
+      requirement: "3 STR",
+      cost: "1,200 gp",
+      slots: 2,
+    },
+  },
+  {
+    label: "Armor",
+    item: createItem({
+      id: fixtureId(201),
+      name: "Mithril Chain Shirt",
+      kind: "Mail armor",
+      rarity: "uncommon",
+      imageIcon: "chain-mail",
+      imageColor: "stone-500",
+      imageBackdrop: "bare",
+      description:
+        "Light as a cotton shirt. Mithril removes the STR requirement and can be worn under clothes.",
+    }),
+    fields: {
+      type: "armor",
+      defense: "9+DEX (max 2)",
+      cost: "800 gp",
+      slots: 1,
+    },
+  },
+  {
+    label: "Shield",
+    item: createItem({
+      id: fixtureId(202),
+      name: "Spiked Shield",
+      kind: "Shield",
+      rarity: "common",
+      imageIcon: "spiked-shield",
+      imageColor: "stone-800",
+      imageBackdrop: "bare",
+      description:
+        "**Shield Bash.** Counts as a light weapon: 1d4+STR piercing.",
+    }),
+    fields: {
+      type: "shield",
+      defense: "+2",
+      requirement: "2 STR",
+      cost: "90 gp",
+      slots: 1,
+    },
+  },
+  {
+    label: "Charged item",
+    item: createItem({
+      id: fixtureId(203),
+      name: "Wand of Healing",
+      kind: "Wand",
+      rarity: "uncommon",
+      imageIcon: "lunar-wand",
+      imageColor: "teal-700",
+      imageBgIcon: "hearts",
+      imageBgColor: "red-600",
+      imageBackdrop: "icon",
+      description:
+        "**Action, 1 charge:** a creature within Range 3 heals 2d4+4 HP.",
+    }),
+    fields: {
+      type: "other",
+      charges: 3,
+      recharge: "Regains all charges after a Safe Rest in moonlight.",
+      cost: "250 gp",
+    },
+  },
+  {
+    label: "Consumable",
+    item: createItem({
+      id: fixtureId(204),
+      name: "Greater Healing Potion",
+      kind: "Potion",
+      rarity: "uncommon",
+      imageIcon: "round-potion",
+      imageColor: "red-700",
+      imageBackdrop: "sunburst",
+      imageBgColor: "amber-500",
+      description: "**Action:** drink to heal 3d6+6 HP.",
+    }),
+    fields: { type: "consumable", cost: "150 gp" },
+  },
+  {
+    label: "No new fields",
+    item: createItem({
+      id: fixtureId(205),
+      name: "Ring of Trickery",
+      kind: "Wondrous item",
+      rarity: "common",
+      imageIcon: "ring",
+      imageColor: "stone-800",
+      imageBackdrop: "bare",
+      description:
+        "You can cause a small object you're holding to become invisible for as long as you hold it in the hand wearing the ring.",
+    }),
+    fields: { type: "other" },
+  },
+];

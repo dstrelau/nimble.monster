@@ -11,6 +11,7 @@ import { Card as CompanionCard } from "@/components/companion/Card";
 import { CustomRuleMiniCard } from "@/components/custom-rule/CustomRuleMiniCard";
 import { EncounterCard } from "@/components/encounter/EncounterCard";
 import { Card as ItemCard } from "@/components/item/Card";
+import { ItemMiniCard } from "@/components/item/ItemMiniCard";
 import { MonsterCardWithOverflow } from "@/components/monster/MonsterCardWithOverflow";
 import { ReactionsBatch } from "@/components/ReactionsBatch";
 import { Card as SchoolCard } from "@/components/school/Card";
@@ -23,11 +24,13 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { useFeatureFlag } from "@/lib/contexts/FeatureFlagsContext";
 import type { DiscoverEntry } from "@/lib/services/discover";
 import { toHazardMonsterView } from "@/lib/services/hazards/converters";
 import { cn } from "@/lib/utils";
 
 function DiscoverCard({ entry }: { entry: DiscoverEntry }) {
+  const itemCardRedesign = useFeatureFlag("item-card-redesign");
   switch (entry.type) {
     case "monster":
       return (
@@ -40,7 +43,16 @@ function DiscoverCard({ entry }: { entry: DiscoverEntry }) {
         />
       );
     case "item":
-      return <ItemCard item={entry.entity} creator={entry.entity.creator} />;
+      return itemCardRedesign ? (
+        <ItemCard
+          item={entry.entity}
+          creator={entry.entity.creator}
+          hideActions
+          trimDescription
+        />
+      ) : (
+        <ItemMiniCard item={entry.entity} trimDescription />
+      );
     case "companion":
       return (
         <CompanionCard
@@ -74,7 +86,7 @@ function DiscoverCard({ entry }: { entry: DiscoverEntry }) {
 // Narrow screens shrink every card to fit the viewport.
 const SLIDE_WIDTHS: Record<DiscoverEntry["type"], string> = {
   monster: "w-[min(28rem,85vw)]",
-  item: "w-[min(20rem,85vw)]",
+  item: "w-[min(24rem,85vw)]",
   companion: "w-[min(28rem,85vw)]",
   ancestry: "w-[min(28rem,85vw)]",
   background: "w-[min(28rem,85vw)]",
@@ -141,18 +153,12 @@ export function DiscoverCarousel({ entries }: DiscoverCarouselProps) {
           className="space-y-4"
         >
           <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2
-                id="discover-heading"
-                className="font-slab text-3xl font-bold tracking-tight md:text-4xl"
-              >
-                Official picks and community favorites.
-              </h2>
-              <p className="mt-1">
-                A random mix of official Nimble content and the most-liked
-                homebrew.
-              </p>
-            </div>
+            <h2
+              id="discover-heading"
+              className="font-slab text-3xl font-bold tracking-tight md:text-4xl"
+            >
+              Official picks and community favorites.
+            </h2>
             <div className="hidden shrink-0 gap-2 sm:flex">
               <CarouselPrevious
                 className="static translate-y-0"

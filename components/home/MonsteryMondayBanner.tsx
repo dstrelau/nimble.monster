@@ -2,13 +2,10 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { InkArt } from "@/components/home/InkArt";
 import { Button } from "@/components/ui/button";
-import { getCollectionUrl } from "@/lib/utils/url";
 
-export const MONSTERY_MONDAY_BANNER_WEEK = 100;
+const MONSTERY_MONDAY_BANNER_WEEK = 100;
 
 interface MonsteryMondayBannerProps {
-  /** The week's collection, or null until it is posted. */
-  week: { id: string; name: string } | null;
   monsters: number;
   items: number;
   creators: number;
@@ -20,7 +17,6 @@ function roundDown(value: number) {
 }
 
 export function MonsteryMondayBanner({
-  week,
   monsters,
   items,
   creators,
@@ -49,7 +45,7 @@ export function MonsteryMondayBanner({
         )}
       </div>
       <Button size="lg" asChild className="sm:col-start-2 md:col-start-auto">
-        <Link href={week ? getCollectionUrl(week) : "/monstery-monday"}>
+        <Link href="/monstery-monday">
           Explore
           <ArrowRight aria-hidden="true" />
         </Link>
