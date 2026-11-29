@@ -19,9 +19,16 @@ import { useDiceStatistics } from "@/lib/hooks/useDiceStatistics";
 
 interface DiceNotationProps {
   text: string;
+  hideIcon?: boolean;
 }
 
-function DiceDrawer({ diceText }: { diceText: string }) {
+function DiceDrawer({
+  diceText,
+  hideIcon,
+}: {
+  diceText: string;
+  hideIcon?: boolean;
+}) {
   const [rollKey, reroll] = useState(0);
   const [isRolling, setIsRolling] = useState(false);
   const [open, setOpen] = useState(false);
@@ -80,7 +87,7 @@ function DiceDrawer({ diceText }: { diceText: string }) {
           data-dice-notation
           className="inline-flex gap-0.5 items-baseline cursor-pointer hover:text-flame"
         >
-          {dieToIcon(parsed.dieSize)}
+          {!hideIcon && dieToIcon(parsed.dieSize)}
           {parsed.additionalDice?.length ? (
             diceText
           ) : (
@@ -161,7 +168,7 @@ function DiceDrawer({ diceText }: { diceText: string }) {
 export const DICE_NOTATION_PATTERN =
   /\d+d\d+(?:(?:[vadn]\d*)+)?(?:\^-?\d+)?(?:[+-]\d+d\d+(?:[ad]\d*)?)*(?:[+-]\d+(?![\dc]))?(?:\+\d+c)?|d(?:44|66|88)(?:[ad]\d*)?(?:[+-]\d+d\d+)*(?:[+-]\d+(?![\dc]))?/;
 
-export function DiceNotation({ text }: DiceNotationProps) {
+export function DiceNotation({ text, hideIcon }: DiceNotationProps) {
   const diceRegex = new RegExp(`\\b(${DICE_NOTATION_PATTERN.source})\\b`, "gi");
   const parts: React.ReactNode[] = [];
   let lastIndex = 0;
@@ -176,7 +183,9 @@ export function DiceNotation({ text }: DiceNotationProps) {
 
     const parsed = parseDiceNotation(diceText);
     if (parsed) {
-      parts.push(<DiceDrawer key={matchIndex} diceText={diceText} />);
+      parts.push(
+        <DiceDrawer key={matchIndex} diceText={diceText} hideIcon={hideIcon} />
+      );
     } else {
       parts.push(diceText);
     }

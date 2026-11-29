@@ -26,3 +26,14 @@ describe("DiceNotation", () => {
     expect(screen.getByText(label)).toHaveAttribute("aria-haspopup", "dialog");
   });
 });
+
+describe("DiceNotation hideIcon", () => {
+  it("omits the die icon but stays clickable", () => {
+    const { container } = render(<DiceNotation text="2d6+3" hideIcon />);
+    expect(container.querySelector("svg")).toBeNull();
+    expect(screen.getByText("2d6+3")).toHaveAttribute(
+      "aria-haspopup",
+      "dialog"
+    );
+  });
+});
