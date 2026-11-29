@@ -41,29 +41,29 @@ export const getRarityLabel = (rarity?: string): string | undefined =>
     : undefined;
 
 export const RARITY_CARD_CLASSES: Partial<Record<ItemRarity, string>> = {
-  common: "border-x-0 border-b-0 border-t-4 border-t-muted-foreground",
+  common: "border-x-0 border-b-0 border-t-4 border-t-stone-500",
   uncommon: "border-x-0 border-b-0 border-t-4 border-t-green-700",
-  rare: "border-x-0 border-b-0 border-t-4 border-t-indigo-800 dark:border-t-indigo-500",
+  rare: "border-x-0 border-b-0 border-t-4 border-t-indigo-700 dark:border-t-indigo-500",
   // Very Rare and Legendary use an opaque bg-card base with their tint applied
   // as a ::before overlay, rather than a translucent bg color. A translucent
   // card surface renders transparent in the generated card image (the
   // screenshot forces a transparent page background), which looks broken on
   // dark backgrounds.
   very_rare:
-    "border-x-0 border-b-0 border-t-4 border-violet-400 rarity-gradient-top bg-card before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-slate-100/40 dark:before:bg-slate-800/40 before:content-['']",
+    "border-x-0 border-b-0 border-t-4 border-violet-600 rarity-gradient-top bg-card before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-slate-100/40 dark:before:bg-slate-800/40 before:content-['']",
   legendary:
     "border-x-0 border-b-0 border-t-4 border-t-amber-700 bg-card before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-orange-100/40 dark:before:bg-orange-800/20 before:content-['']",
 };
 
-// Rarity label text color, matching the design's pairing of a pale border
-// with a bolder, more saturated label color for legibility. Uncommon/Rare
-// reuse their border color directly since the design does too; Very
-// Rare/Legendary go a shade or two more saturated than their (deliberately
-// pale) border color.
+// Rarity label text color. Each rarity's border and label use the closest
+// color from the item image palette (see ITEM_COLOR_KEYS), so cards and their
+// icons can share a color; Rare keeps a lighter indigo in dark mode for
+// legibility.
 export const RARITY_TEXT_CLASSES: Partial<Record<ItemRarity, string>> = {
+  common: "text-stone-500",
   uncommon: "text-green-700",
-  rare: "text-indigo-800 dark:text-indigo-500",
-  very_rare: "text-violet-700",
+  rare: "text-indigo-700 dark:text-indigo-500",
+  very_rare: "text-violet-600",
   legendary: "text-amber-700",
 };
 
