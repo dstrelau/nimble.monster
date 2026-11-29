@@ -917,3 +917,39 @@ export async function updateAdventure(
   );
   return adventure;
 }
+
+export async function deleteAdventure(
+  id: string,
+  userId: string
+): Promise<boolean> {
+  if (!isValidUUID(id)) return false;
+  const db = getDatabase();
+  let imageIds: string[] = [];
+  let deleted = false;
+  await db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({ id: adventures.id })
+      .from(adventures)
+      .where(and(eq(adventures.id, id), eq(adventures.creatorId, userId)))
+      .limit(1);
+    if (!existing) return;
+    imageIds = (
+      await tx
+        .select({ imageId: adventureNodes.imageId })
+        .from(adventureNodes)
+        .where(eq(adventureNodes.adventureId, id))
+    ).flatMap((node) => (node.imageId ? [node.imageId] : []));
+    // Nodes and their statblock links are removed by ON DELETE CASCADE.
+    await tx.delete(adventures).where(eq(adventures.id, id));
+    deleted = true;
+  });
+  if (!deleted) return false;
+
+  // The adventure is already gone; a cleanup failure must not report failure.
+  await Promise.allSettled(
+    imageIds.map((imageId) =>
+      deleteAdventureImageIfUnreferenced(imageId, userId)
+    )
+  );
+  return true;
+}

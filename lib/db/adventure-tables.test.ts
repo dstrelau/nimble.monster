@@ -10,6 +10,7 @@ import { adventureInputSchema } from "@/app/%5Factions/_adventure/input";
 import {
   type AdventureInput,
   createAdventure,
+  deleteAdventure,
   findAdventure,
   updateAdventure,
 } from "./adventures";
@@ -282,5 +283,26 @@ describe("adventure reference tables", () => {
     expect(deleted?.nodes).toHaveLength(2);
     expect(deleted?.nodes[1].table).toBeNull();
     expect(deleted?.nodes[1].referenceRemoved).toBe(true);
+  });
+});
+
+describe("adventure deletion", () => {
+  it("only lets the owner delete, and removes the adventure's nodes", async () => {
+    const adventure = await createAdventure("owner", input(privateId));
+    const nodeCount = () =>
+      db
+        .select()
+        .from(schema.adventureNodes)
+        .where(eq(schema.adventureNodes.adventureId, adventure.id));
+    expect(await nodeCount()).toHaveLength(2);
+
+    expect(await deleteAdventure(adventure.id, "other")).toBe(false);
+    expect(await findAdventure(adventure.id)).not.toBeNull();
+
+    expect(await deleteAdventure(adventure.id, "owner")).toBe(true);
+    expect(await findAdventure(adventure.id)).toBeNull();
+    expect(await nodeCount()).toHaveLength(0);
+    expect(await deleteAdventure(adventure.id, "owner")).toBe(false);
+    expect(await deleteAdventure("not-a-uuid", "owner")).toBe(false);
   });
 });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { AdventureView } from "@/app/adventures/AdventureView";
+import { DeleteAdventureButton } from "@/app/adventures/DeleteAdventureButton";
 import {
   AdventureOutline,
   type AdventureOutlineNode,
@@ -85,12 +86,15 @@ export default async function AdventurePage({ params }: PageProps) {
             showLabel
           />
           {isOwner && (
-            <Button variant="outline" size="sm" asChild>
-              <Link href={getAdventureEditUrl(adventure)}>
-                <Pencil />
-                Edit
-              </Link>
-            </Button>
+            <>
+              <Button variant="outline" size="sm" asChild>
+                <Link href={getAdventureEditUrl(adventure)}>
+                  <Pencil />
+                  Edit
+                </Link>
+              </Button>
+              <DeleteAdventureButton id={adventure.id} name={adventure.name} />
+            </>
           )}
         </div>
         <AdventureView adventure={adventure} />
