@@ -1,8 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Award,
   BookOpen,
   BookUser,
   Box,
+  CircleUserRound,
   Drama,
   HandFist,
   HeartHandshake,
@@ -36,6 +38,8 @@ export const ENTITY_TYPES = [
   "adventure",
   "encounter",
   "table",
+  "award",
+  "user",
 ] as const;
 
 export type EntityType = (typeof ENTITY_TYPES)[number];
@@ -49,6 +53,8 @@ export interface EntityReference {
   name: string;
   type: EntityType;
   href?: string;
+  /** User references only. */
+  imageUrl?: string;
 }
 
 export interface EntityReferenceRequest {
@@ -58,7 +64,16 @@ export interface EntityReferenceRequest {
 
 export const ENTITY_REFERENCE_BATCH_SIZE = 50;
 
-export function normalizeEntityReferenceId(id: string): string {
+// Awards and users are addressed by slug and username, never by UUID.
+export function isSlugEntityType(type: EntityType): type is "award" | "user" {
+  return type === "award" || type === "user";
+}
+
+export function normalizeEntityReferenceId(
+  type: EntityType,
+  id: string
+): string {
+  if (isSlugEntityType(type)) return id.toLowerCase();
   return deslugify(id)?.toLowerCase() ?? id;
 }
 
@@ -77,6 +92,8 @@ export const ENTITY_TYPE_ICONS: Record<EntityType, LucideIcon> = {
   adventure: MapIcon,
   encounter: Swords,
   table: Table2,
+  award: Award,
+  user: CircleUserRound,
 };
 
 export const ENTITY_TYPE_PATHS: Record<EntityType, string> = {
@@ -94,6 +111,8 @@ export const ENTITY_TYPE_PATHS: Record<EntityType, string> = {
   adventure: "adventures",
   encounter: "encounters",
   table: "tables",
+  award: "awards",
+  user: "u",
 };
 
 export type SiteNavigationItemKey =

@@ -7,6 +7,7 @@ import {
   DICE_NOTATION_PATTERN,
   DiceNotation,
 } from "@/components/dice/DiceNotation";
+import { UserAvatar } from "@/components/layout/UserAvatar";
 import { ReferencePopover } from "@/components/shared/ReferencePopover";
 import { Button } from "@/components/ui/button";
 import { useEntityQuery } from "@/lib/hooks/useEntityQuery";
@@ -103,7 +104,23 @@ function EntityLinkInner({
     data.href ?? `/${path}/${slugify({ name: data.name, id: data.id })}`;
   const content = (
     <>
-      <Icon className="stroke-flame size-3.5" />
+      {type === "user" ? (
+        // The name beside the avatar already labels the link.
+        <span aria-hidden="true" className="inline-flex self-center">
+          <UserAvatar
+            user={{
+              id: data.id,
+              discordId: "",
+              username: data.id,
+              displayName: data.name,
+              imageUrl: data.imageUrl,
+            }}
+            size={14}
+          />
+        </span>
+      ) : (
+        <Icon className="stroke-flame size-3.5" />
+      )}
       <span>{displayName ?? data.name}</span>
     </>
   );
@@ -377,11 +394,20 @@ function entityLinkPlugin(md: MarkdownIt) {
       }
       finalPos = closeBracket + 1;
     } else {
-      // Plain form: entity ID or official rule slug
+      // Plain form: entity ID, official rule or award slug, or username
       let idEnd = colonPos + 1;
-      const idCharacter = entityType === "rule" ? /[a-z0-9-]/ : /[a-z0-9]/;
+      const idCharacter =
+        entityType === "user"
+          ? /[a-z0-9_.-]/
+          : entityType === "rule" || entityType === "award"
+            ? /[a-z0-9-]/
+            : /[a-z0-9]/;
       while (idEnd < max && state.src[idEnd].match(idCharacter)) {
         idEnd++;
+      }
+      // Sentence punctuation after a slug or username is not part of it.
+      while (idEnd > colonPos + 1 && /[.-]/.test(state.src[idEnd - 1])) {
+        idEnd--;
       }
       if (idEnd === colonPos + 1) return false;
       entityId = state.src.slice(colonPos + 1, idEnd);
@@ -426,9 +452,21 @@ function parseEntityUrl(value: string) {
     ) {
       return null;
     }
+    // Profile tabs such as /u/name/monsters still refer to the user.
+    const profile = url.pathname.match(
+      /^\/u\/([a-z0-9_.-]+)(?:\/[a-z-]+)?\/?$/i
+    );
+    if (profile) {
+      return { entityType: "user", entityId: profile[1].toLowerCase() };
+    }
     const parts = url.pathname.match(/^\/([^/]+)\/([^/]+)\/?$/);
     if (!parts) return null;
     const [, path, slug] = parts;
+    if (path === "awards") {
+      return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
+        ? { entityType: "award", entityId: slug }
+        : null;
+    }
     if (path === "rules") {
       const entityId = url.hash.startsWith("#variant-")
         ? url.hash.slice("#variant-".length)

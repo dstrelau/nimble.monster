@@ -1,9 +1,11 @@
 import { and, eq, inArray, or, type SQL } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
+import { toUser } from "@/lib/db/converters";
 import { getDatabase } from "@/lib/db/drizzle";
 import {
   adventures,
   ancestries,
+  awards,
   backgrounds,
   classes,
   collections,
@@ -16,13 +18,15 @@ import {
   randomTables,
   spellSchools,
   subclasses,
+  users,
 } from "@/lib/db/schema";
 import { getRule } from "@/lib/rules/filesystem";
 import { ruleUrl, variantParentUrl } from "@/lib/rules/rule-index";
-import type {
-  EntityReference,
-  EntityReferenceRequest,
-  EntityType,
+import {
+  type EntityReference,
+  type EntityReferenceRequest,
+  type EntityType,
+  isSlugEntityType,
 } from "@/lib/types/entity-links";
 import { deslugify } from "@/lib/utils/slug";
 import { getMonsterUrl } from "@/lib/utils/url";
@@ -59,8 +63,13 @@ export async function resolveEntityReferences(
   viewerId?: string
 ): Promise<EntityReference[]> {
   const resolved = new Map<string, EntityReference>();
-  const groups = new Map<EntityType, Set<string>>();
+  const groups = new Map<Exclude<EntityType, "award" | "user">, Set<string>>();
+  const slugs = { award: new Set<string>(), user: new Set<string>() };
   for (const { type, id } of requests) {
+    if (isSlugEntityType(type)) {
+      slugs[type].add(id.toLowerCase());
+      continue;
+    }
     if (type === "rule") {
       const rule = getRule(id);
       if (rule) {
@@ -83,8 +92,49 @@ export async function resolveEntityReferences(
   }
 
   const db = getDatabase();
-  await Promise.all(
-    Array.from(groups, async ([type, ids]) => {
+  await Promise.all([
+    (async () => {
+      if (slugs.award.size === 0) return;
+      const rows = await db
+        .select({ slug: awards.slug, name: awards.name })
+        .from(awards)
+        .where(inArray(awards.slug, [...slugs.award]));
+      for (const { slug, name } of rows) {
+        resolved.set(`award:${slug}`, {
+          id: slug,
+          name,
+          type: "award",
+          href: `/awards/${slug}`,
+        });
+      }
+    })(),
+    // Profiles are public pages; expose only what they already show.
+    (async () => {
+      if (slugs.user.size === 0) return;
+      const rows = await db
+        .select({
+          id: users.id,
+          discordId: users.discordId,
+          username: users.username,
+          displayName: users.displayName,
+          imageUrl: users.imageUrl,
+          avatar: users.avatar,
+        })
+        .from(users)
+        .where(inArray(users.username, [...slugs.user]));
+      for (const row of rows) {
+        const { username, displayName, imageUrl } = toUser(row);
+        if (!username) continue;
+        resolved.set(`user:${username}`, {
+          id: username,
+          name: displayName,
+          type: "user",
+          href: `/u/${username}`,
+          imageUrl,
+        });
+      }
+    })(),
+    ...Array.from(groups, async ([type, ids]) => {
       if (type === "monster") {
         const rows = await db
           .select({
@@ -114,7 +164,7 @@ export async function resolveEntityReferences(
           resolved.set(`${type}:${row.id}`, { ...row, type });
         }
       }
-    })
-  );
+    }),
+  ]);
   return [...resolved.values()];
 }

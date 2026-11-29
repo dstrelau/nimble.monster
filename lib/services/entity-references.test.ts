@@ -52,8 +52,59 @@ describe("resolveEntityReferences", () => {
       content: "Text",
       visibility: "public",
     });
+    await db.insert(schema.users).values({
+      id: "66666666-6666-4666-8666-666666666666",
+      username: "_dean.s",
+      displayName: "Dean",
+      imageUrl: "https://cdn.example.com/dean.png",
+    });
+    await db.insert(schema.awards).values({
+      name: "Best Monster",
+      abbreviation: "BM",
+      slug: "best-monster",
+      url: "https://example.com",
+      color: "red",
+      icon: "trophy",
+    });
   });
   afterAll(() => client.close());
+
+  it("resolves user profiles by username and awards by slug", async () => {
+    await expect(
+      resolveEntityReferences([
+        { type: "user", id: "_Dean.S" },
+        { type: "user", id: "owner" },
+        { type: "user", id: "missing" },
+        { type: "award", id: "best-monster" },
+      ])
+    ).resolves.toEqual(
+      expect.arrayContaining([
+        {
+          id: "_dean.s",
+          name: "Dean",
+          type: "user",
+          href: "/u/_dean.s",
+          imageUrl: "https://cdn.example.com/dean.png",
+        },
+        {
+          id: "owner",
+          name: "owner",
+          type: "user",
+          href: "/u/owner",
+          imageUrl: "https://cdn.discordapp.com/embed/avatars/0.png",
+        },
+        {
+          id: "best-monster",
+          name: "Best Monster",
+          type: "award",
+          href: "/awards/best-monster",
+        },
+      ])
+    );
+    await expect(
+      resolveEntityReferences([{ type: "user", id: "missing" }])
+    ).resolves.toEqual([]);
+  });
 
   it("uses the canonical hazard destination for monster references", async () => {
     await expect(

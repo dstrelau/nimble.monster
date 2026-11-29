@@ -61,8 +61,8 @@ const FormattingDialog = () => (
           {`When crit: spawn 1d4 @monster:63pk8wz2yt95sbdx4fhdzm348v\nTakes double damage from @item:1xwsknyv048pz8304bfakpqbb8\nSee @school:[50acv6eyfx8ewtdgjn72kf6ybh|Fire Spells]\nRoll on @table:3w08t6tt4r8pbanjzcjfft9p8n`}
         </pre>
         <p>
-          Pasted full URLs to public Nexus content display as these named links
-          too.
+          Pasted full URLs to public Nexus content, awards, and user profiles
+          display as these named links too.
         </p>
         <p className="[&_code]:before:content-[''] [&_code]:after:content-['']">
           Dice rolls like <code>1d6+2</code> or <code>2d4av</code> will be

@@ -35,6 +35,9 @@ vi.mock("@/lib/hooks/useEntityQuery", () => ({
             id: "00000000-0000-0000-0000-000000000001",
             name: "Test Entity",
             type: "monster",
+            ...(type === "user" && {
+              imageUrl: "https://cdn.example.com/avatar.png",
+            }),
           },
       isLoading: id === "pending-reference",
       isError: false,
@@ -774,6 +777,41 @@ describe("FormattedText - Entity Links", () => {
     expect(screen.queryByText("2d6")).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["https://nimble.nexus/u/_Dean.S", "user", "_dean.s"],
+    [
+      "https://www.nimble.nexus/u/_dean.s/monsters?sort=name",
+      "user",
+      "_dean.s",
+    ],
+    ["https://nimble.nexus/u/dean/", "user", "dean"],
+    ["https://nimble.nexus/awards/best-monster", "award", "best-monster"],
+  ])("renders %s as a %s mention", async (url, type, id) => {
+    render(<FormattedText content={`By ${url}.`} conditions={[]} />);
+
+    const link = await screen.findByRole("link", { name: "Test Entity" });
+    expect(
+      link.querySelector(
+        type === "user"
+          ? 'img[src="https://cdn.example.com/avatar.png"]'
+          : "svg.lucide-award"
+      )
+    ).toBeInTheDocument();
+    expect(useEntityQuery).toHaveBeenCalledWith(type, id);
+    expect(screen.getByText(/By/)).toHaveTextContent("By Test Entity.");
+  });
+
+  it.each([
+    ["Thanks @user:_dean.s.", "_dean.s", "Thanks Test Entity."],
+    ["Thanks @user:[dean|the author]!", "dean", "Thanks the author!"],
+  ])("renders user shorthand: %s", async (content, id, text) => {
+    render(<FormattedText content={content} conditions={[]} />);
+
+    await screen.findByRole("link");
+    expect(useEntityQuery).toHaveBeenCalledWith("user", id);
+    expect(screen.getByText(/Thanks/)).toHaveTextContent(text);
+  });
+
   it("renders URL mentions without links in noninteractive output", async () => {
     render(
       <FormattedText
@@ -814,6 +852,8 @@ describe("FormattedText - Entity Links", () => {
     "https://nimble.nexus/items/sword-0000000000000000000000000a/edit",
     "https://nimble.nexus/items/not-a-valid-id",
     "https://nimble.nexus/api/items/0000000000000000000000000a",
+    "https://nimble.nexus/u/dean/monsters/extra",
+    "https://nimble.nexus/awards/Best_Monster",
   ])("links unsupported URLs as plain external links: %s", (content) => {
     render(<FormattedText content={content} conditions={[]} />);
     const link = screen.getByRole("link");

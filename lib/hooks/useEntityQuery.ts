@@ -58,7 +58,7 @@ function loadReference(
   id: string
 ): Promise<EntityReference | null> {
   // Malformed shorthand must not poison a batch of otherwise valid references.
-  if (!/^[a-zA-Z0-9-]{1,100}$/.test(id)) return Promise.resolve(null);
+  if (!/^[a-zA-Z0-9_.-]{1,100}$/.test(id)) return Promise.resolve(null);
   return new Promise((resolve, reject) => {
     pending.push({ request: { type, id }, resolve, reject });
     if (pending.length === 1) {
@@ -70,7 +70,7 @@ function loadReference(
 }
 
 export function useEntityQuery(type: EntityType, id: string) {
-  const canonicalId = normalizeEntityReferenceId(id);
+  const canonicalId = normalizeEntityReferenceId(type, id);
   return useQuery<EntityReference | null>({
     queryKey: ["entity", type, canonicalId],
     queryFn: () => loadReference(type, canonicalId),
