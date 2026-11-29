@@ -311,7 +311,7 @@ export const ITEM_FIELD_FIXTURES: {
     }),
   },
   {
-    label: "Charged item",
+    label: "Item with uses",
     item: createItem({
       id: fixtureId(203),
       name: "Wand of Healing",
@@ -323,8 +323,8 @@ export const ITEM_FIELD_FIXTURES: {
       imageBgColor: "red-600",
       imageBackdrop: "icon",
       description:
-        "**Action, 1 charge:** a creature within Range 3 heals 2d4+4 HP.",
-      type: "other",
+        "**Action, 1 use:** a creature within Range 3 heals 2d4+4 HP.",
+      type: "consumable",
       charges: 3,
       cost: "250 gp",
     }),

@@ -46,7 +46,7 @@ describe("itemToMarkdown", () => {
       [
         "*Common Shield*",
         "",
-        '**Type:** Shield | **Defense:** +2 "spiked" | **Charges:** 0 | **Cost:** 90 gp | **Slots:** 1',
+        '**Type:** Shield | **Defense:** +2 "spiked" | **Uses:** 0 | **Cost:** 90 gp | **Slots:** 1',
         "",
         "Counts as a light weapon.",
       ].join("\n")

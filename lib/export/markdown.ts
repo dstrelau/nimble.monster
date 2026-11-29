@@ -587,7 +587,7 @@ function generateItemStats(item: Item): string {
     type && `**Type:** ${type.label}`,
     item.damage && `**Damage:** ${item.damage}`,
     item.defense && `**Defense:** ${item.defense}`,
-    item.charges !== undefined && `**Charges:** ${item.charges}`,
+    item.charges !== undefined && `**Uses:** ${item.charges}`,
     item.cost && `**Cost:** ${item.cost}`,
     item.slots !== undefined && `**Slots:** ${item.slots}`,
   ]

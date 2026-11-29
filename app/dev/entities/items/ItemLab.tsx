@@ -133,7 +133,7 @@ export function ItemLab() {
 
       <LabSection
         title="Stats"
-        description="Type, damage, defense, charges, cost, and slots in the stat band."
+        description="Type, damage, defense, uses, cost, and slots in the stat band."
         fixtures={ITEM_FIELD_FIXTURES}
         {...cardProps}
       />

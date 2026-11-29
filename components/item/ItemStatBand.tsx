@@ -1,4 +1,4 @@
-import { Backpack, BatteryFull, Coins, Sword } from "lucide-react";
+import { Backpack, Coins, CopyCheck, Sword } from "lucide-react";
 import { DiceNotation } from "@/components/dice/DiceNotation";
 import { ArmorIcon, Stat } from "@/components/monster/Stat";
 import type { ItemStats } from "@/lib/services/items";
@@ -12,9 +12,12 @@ export function ItemStatBand({ stats }: { stats: ItemStats }) {
     { name: "damage", value: stats.damage, Icon: Sword },
     { name: "defense", value: stats.defense, Icon: ArmorIcon },
     {
-      name: "charges",
-      value: stats.charges !== undefined && plural(stats.charges, "charge"),
-      Icon: BatteryFull,
+      name: "uses",
+      value:
+        stats.type === "consumable" &&
+        stats.charges !== undefined &&
+        plural(stats.charges, "use"),
+      Icon: CopyCheck,
     },
     { name: "cost", value: stats.cost, Icon: Coins },
     {
@@ -34,7 +37,7 @@ export function ItemStatBand({ stats }: { stats: ItemStats }) {
           SvgIcon={Icon}
           className="text-base"
           // Stat fills icons by default, which hides the inner lines of
-          // Lucide outline icons such as the battery's bars.
+          // Lucide outline icons such as the check marks.
           iconClassName="size-6 mr-0.5 fill-none"
         >
           {name === "damage" && typeof value === "string" && (

@@ -79,8 +79,8 @@ type FormData = z.infer<typeof formSchema>;
 const toWholeNumber = (value?: string) =>
   value ? Number.parseInt(value, 10) : undefined;
 
-// Damage only applies to weapons and Defense to armor and shields, so values
-// left over from a previous type are dropped.
+// Damage only applies to weapons, Defense to armor and shields, and Uses to
+// consumables, so values left over from a previous type are dropped.
 const toItemStats = (
   data: Pick<
     FormData,
@@ -93,7 +93,7 @@ const toItemStats = (
     ((data.type === "armor" || data.type === "shield") &&
       data.defense?.trim()) ||
     undefined,
-  charges: toWholeNumber(data.charges),
+  charges: data.type === "consumable" ? toWholeNumber(data.charges) : undefined,
   cost: data.cost?.trim() || undefined,
   slots: toWholeNumber(data.slots),
 });
@@ -301,7 +301,9 @@ export default function BuildItemView({
                   </FormItem>
                 )}
               />
+            </div>
 
+            <div className="flex flex-wrap gap-4">
               <FormField
                 control={form.control}
                 name="kind"
@@ -310,6 +312,39 @@ export default function BuildItemView({
                     <FormLabel>Kind</FormLabel>
                     <FormControl>
                       <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="cost"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel>Cost</FormLabel>
+                    <FormControl>
+                      <Input placeholder="50 gp" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="slots"
+                render={({ field }) => (
+                  <FormItem className="w-20">
+                    <FormLabel>Slots</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -380,47 +415,26 @@ export default function BuildItemView({
                 />
               )}
 
-              <FormField
-                control={form.control}
-                name="cost"
-                render={({ field }) => (
-                  <FormItem className="flex-1">
-                    <FormLabel>Cost</FormLabel>
-                    <FormControl>
-                      <Input placeholder="50 gp" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="charges"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Charges</FormLabel>
-                    <FormControl>
-                      <Input type="number" min={0} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="slots"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Slots</FormLabel>
-                    <FormControl>
-                      <Input type="number" min={0} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {type === "consumable" && (
+                <FormField
+                  control={form.control}
+                  name="charges"
+                  render={({ field }) => (
+                    <FormItem className="w-20">
+                      <FormLabel>Uses</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
             </div>
 
             <FormField
