@@ -63,7 +63,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it.each(["monster", "item", "companion", "family"] as const)(
+it.each(["monster", "item", "companion", "family", "collection"] as const)(
   "exports a replaced %s card with condition text but no controls",
   async (entityType) => {
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(

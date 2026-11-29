@@ -33,6 +33,9 @@ vi.mock("@/lib/utils/slug", () => ({
 
 vi.mock("@/lib/utils/url", () => ({
   getCollectionUrl: vi.fn((c: { name: string }) => `/collections/${c.name}`),
+  getCollectionImageUrl: vi.fn(
+    (c: { name: string }) => `/collections/${c.name}/image`
+  ),
 }));
 
 const notFoundSentinel = Symbol("notFound");
@@ -93,12 +96,19 @@ vi.mock("@/components/class/ClassMiniCard", () => ({
     <div data-testid="class-card">{classEntity.name}</div>
   ),
 }));
+vi.mock("@/components/collection/CollectionImagePreview", () => ({
+  CollectionImagePreview: ({
+    collection,
+  }: {
+    collection: { name: string };
+  }) => <div data-testid="image-preview">{collection.name}</div>,
+}));
 vi.mock("@/app/collections/CollectionHeader", () => ({
   CollectionHeader: () => <div data-testid="collection-header" />,
 }));
 
 import { render, screen } from "@testing-library/react";
-import ShowCollectionView from "./page";
+import ShowCollectionView, { generateMetadata } from "./page";
 
 const CREATOR = {
   id: "user-uuid",
@@ -128,6 +138,7 @@ function makeCollection(overrides = {}) {
 }
 
 const params = Promise.resolve({ id: "test-collection-abc" });
+const searchParams = Promise.resolve({});
 
 describe("ShowCollectionView", () => {
   beforeEach(() => {
@@ -139,19 +150,21 @@ describe("ShowCollectionView", () => {
 
   it("calls notFound for invalid slug", async () => {
     const badParams = Promise.resolve({ id: "invalid-slug" });
-    await expect(ShowCollectionView({ params: badParams })).rejects.toBe(
-      notFoundSentinel
-    );
+    await expect(
+      ShowCollectionView({ params: badParams, searchParams })
+    ).rejects.toBe(notFoundSentinel);
   });
 
   it("calls notFound when collection does not exist", async () => {
     mockGetCollection.mockResolvedValue(null);
-    await expect(ShowCollectionView({ params })).rejects.toBe(notFoundSentinel);
+    await expect(ShowCollectionView({ params, searchParams })).rejects.toBe(
+      notFoundSentinel
+    );
   });
 
   it("shows empty message when collection has no entities", async () => {
     mockGetCollection.mockResolvedValue(makeCollection());
-    const jsx = await ShowCollectionView({ params });
+    const jsx = await ShowCollectionView({ params, searchParams });
     const { container } = render(jsx);
     expect(container.textContent).toContain("This collection is empty");
   });
@@ -172,7 +185,7 @@ describe("ShowCollectionView", () => {
       makeCollection({ monsters: [fakeMonster], items: [fakeItem] })
     );
 
-    const jsx = await ShowCollectionView({ params });
+    const jsx = await ShowCollectionView({ params, searchParams });
     render(jsx);
 
     expect(screen.getByTestId("monster-card")).toHaveTextContent("Goblin");
@@ -191,7 +204,7 @@ describe("ShowCollectionView", () => {
       })
     );
 
-    const jsx = await ShowCollectionView({ params });
+    const jsx = await ShowCollectionView({ params, searchParams });
     render(jsx);
 
     expect(screen.getByTestId("companion-card")).toHaveTextContent("Wolf");
@@ -212,7 +225,9 @@ describe("ShowCollectionView", () => {
       user: { id: "other", discordId: "discord-other" },
     });
 
-    await expect(ShowCollectionView({ params })).rejects.toBe(notFoundSentinel);
+    await expect(ShowCollectionView({ params, searchParams })).rejects.toBe(
+      notFoundSentinel
+    );
   });
 
   it("renders private collection for the creator", async () => {
@@ -223,8 +238,74 @@ describe("ShowCollectionView", () => {
       user: { id: "user-uuid", discordId: "discord-creator" },
     });
 
-    const jsx = await ShowCollectionView({ params });
+    const jsx = await ShowCollectionView({ params, searchParams });
     const { container } = render(jsx);
     expect(container.textContent).toContain("This collection is empty");
+  });
+
+  it("renders only the card for imagePreview=overview", async () => {
+    mockGetCollection.mockResolvedValue(makeCollection());
+    const jsx = await ShowCollectionView({
+      params,
+      searchParams: Promise.resolve({ imagePreview: "overview" }),
+    });
+    const { container } = render(jsx);
+    expect(container).toHaveTextContent("test collection");
+    expect(
+      container.querySelector('[data-testid="image-preview"]')
+    ).not.toBeNull();
+    expect(
+      container.querySelector('[data-testid="collection-header"]')
+    ).toBeNull();
+  });
+
+  it("rejects imagePreview for a private collection, even for the creator", async () => {
+    mockGetCollection.mockResolvedValue(
+      makeCollection({ visibility: "private" })
+    );
+    mockAuth.mockResolvedValue({
+      user: { id: "user-uuid", discordId: "discord-creator" },
+    });
+    await expect(
+      ShowCollectionView({
+        params,
+        searchParams: Promise.resolve({ imagePreview: "overview" }),
+      })
+    ).rejects.toBe(notFoundSentinel);
+  });
+});
+
+describe("generateMetadata image", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("advertises a versioned image for a public collection", async () => {
+    mockGetCollection.mockResolvedValue(makeCollection());
+    const metadata = await generateMetadata({ params });
+    expect(metadata.openGraph?.images).toEqual([
+      {
+        url: expect.stringMatching(
+          /^\/collections\/test collection\/image\?[0-9a-f]{16}$/
+        ),
+        alt: "test collection",
+      },
+    ]);
+    expect(metadata.twitter).toMatchObject({ card: "summary_large_image" });
+  });
+
+  it("does not advertise an image for a private collection", async () => {
+    mockGetCollection.mockResolvedValue(
+      makeCollection({ visibility: "private" })
+    );
+    const metadata = await generateMetadata({ params });
+    expect(metadata.openGraph?.images).toBeUndefined();
+    expect(metadata.twitter).toMatchObject({ card: "summary" });
+  });
+
+  it("ignores like counts so the image URL stays stable", async () => {
+    mockGetCollection.mockResolvedValueOnce(makeCollection({ likeCount: 1 }));
+    mockGetCollection.mockResolvedValueOnce(makeCollection({ likeCount: 9 }));
+    const a = await generateMetadata({ params });
+    const b = await generateMetadata({ params });
+    expect(a.openGraph?.images).toEqual(b.openGraph?.images);
   });
 });

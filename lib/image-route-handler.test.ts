@@ -4,7 +4,7 @@ import {
   generateEntityImageWithStorage,
   ImageGenerationDeniedError,
 } from "@/lib/image-generation";
-import { getFamilyUrl } from "@/lib/utils/url";
+import { getCollectionUrl, getFamilyUrl } from "@/lib/utils/url";
 import { createImageResponse } from "./image-route-handler";
 
 vi.mock("@/lib/image-generation", () => ({
@@ -112,6 +112,26 @@ describe("entity image generation authorization", () => {
       expect.objectContaining({
         entityType: "family",
         entityUrlPath: `${getFamilyUrl(family)}?imagePreview=overview`,
+      })
+    );
+  });
+
+  it("renders collections through the overview-card page", async () => {
+    const collection = {
+      id: "33333333-3333-4333-8333-333333333333",
+      name: "Example Collection",
+    };
+
+    await createImageResponse(
+      makeRequest({ "user-agent": "Discordbot/2.0" }),
+      collection,
+      "collection"
+    );
+
+    expect(generateEntityImageWithStorage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        entityType: "collection",
+        entityUrlPath: `${getCollectionUrl(collection)}?imagePreview=overview`,
       })
     );
   });

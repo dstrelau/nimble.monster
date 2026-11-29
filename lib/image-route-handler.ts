@@ -8,6 +8,7 @@ import {
   ImageRendererUnavailableError,
 } from "@/lib/image-generation";
 import {
+  getCollectionUrl,
   getCompanionUrl,
   getFamilyUrl,
   getItemUrl,
@@ -113,6 +114,8 @@ export async function createImageResponse<T extends Entity>(
             return getCompanionUrl(entity);
           case "family":
             return `${getFamilyUrl(entity)}?imagePreview=overview`;
+          case "collection":
+            return `${getCollectionUrl(entity)}?imagePreview=overview`;
           default:
             throw new Error(`Unsupported entity type: ${entityType}`);
         }

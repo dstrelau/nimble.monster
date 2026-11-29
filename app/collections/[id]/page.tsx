@@ -4,6 +4,7 @@ import { CollectionHeader } from "@/app/collections/CollectionHeader";
 import { Card as AncestryCard } from "@/components/ancestry/Card";
 import { Card as BackgroundCard } from "@/components/background/Card";
 import { ClassMiniCard } from "@/components/class/ClassMiniCard";
+import { CollectionImagePreview } from "@/components/collection/CollectionImagePreview";
 import { Card as CompanionCard } from "@/components/companion/Card";
 import { CustomRuleMiniCard } from "@/components/custom-rule/CustomRuleMiniCard";
 import { Card as ItemCard } from "@/components/item/Card";
@@ -15,11 +16,12 @@ import { SubclassMiniCard } from "@/components/subclass/SubclassMiniCard";
 import { auth } from "@/lib/auth";
 import * as db from "@/lib/db";
 import { listConditionsForDiscordId, listOfficialConditions } from "@/lib/db";
+import { getEntityImageVersion } from "@/lib/entity-image-version";
 import { toHazardMonsterView } from "@/lib/services/hazards";
 import { itemsSortedByName, monstersSortedByLevelInt } from "@/lib/utils";
 import { SITE_NAME } from "@/lib/utils/branding";
 import { deslugify, slugify } from "@/lib/utils/slug";
-import { getCollectionUrl } from "@/lib/utils/url";
+import { getCollectionImageUrl, getCollectionUrl } from "@/lib/utils/url";
 
 export async function generateMetadata({
   params,
@@ -50,6 +52,10 @@ export async function generateMetadata({
     itemCount > 0 ? `${itemCount} item${itemCount !== 1 ? "s" : ""}` : "";
   const countText = [monsterText, itemText].filter(Boolean).join(", ");
   const description = `${countText}${creatorText}`;
+  const imageUrl =
+    collection.visibility === "public"
+      ? `${getCollectionImageUrl(collection)}?${getEntityImageVersion({ ...collection, likeCount: undefined })}`
+      : undefined;
 
   return {
     title: collection.name,
@@ -59,21 +65,28 @@ export async function generateMetadata({
       description: description,
       type: "article",
       url: getCollectionUrl(collection),
+      ...(imageUrl
+        ? { images: [{ url: imageUrl, alt: collection.name }] }
+        : {}),
     },
     twitter: {
-      card: "summary",
+      card: imageUrl ? "summary_large_image" : "summary",
       title: collection.name,
       description: description,
+      ...(imageUrl ? { images: [imageUrl] } : {}),
     },
   };
 }
 
 export default async function ShowCollectionView({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ imagePreview?: string }>;
 }) {
   const { id } = await params;
+  const { imagePreview } = await searchParams;
   const session = await auth();
 
   const uid = deslugify(id);
@@ -83,6 +96,11 @@ export default async function ShowCollectionView({
 
   if (id !== slugify(collection)) {
     return permanentRedirect(getCollectionUrl(collection));
+  }
+
+  if (imagePreview === "overview") {
+    if (collection.visibility !== "public") return notFound();
+    return <CollectionImagePreview collection={collection} />;
   }
 
   const [officialConditions, userConditions] = await Promise.all([

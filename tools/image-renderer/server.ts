@@ -37,7 +37,7 @@ const renderRequestSchema = z
   .object({
     entityId: z.string().min(1).max(200),
     entityUrlPath: z.string().min(1).max(500),
-    entityType: z.enum(["monster", "companion", "family", "item"]),
+    entityType: z.enum(["monster", "companion", "family", "item", "collection"]),
     theme: z.enum(["light", "dark"]),
   })
   .strict();
@@ -61,12 +61,13 @@ function parseRequest(value: unknown): EntityImageRenderOptions | null {
     monster: ["/monsters/", "/hazards/"],
     companion: ["/companions/"],
     family: ["/families/"],
+    collection: ["/collections/"],
     item: ["/items/"],
   };
   const pathParts = entityUrlPath.split("?");
   const [pathname, search = ""] = pathParts;
   const validSearch =
-    entityType === "family"
+    entityType === "family" || entityType === "collection"
       ? search === "imagePreview=overview"
       : search.length === 0;
   if (

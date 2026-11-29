@@ -97,6 +97,13 @@ export function getCollectionUrl(collection: {
   return `/collections/${slugify(collection)}`;
 }
 
+export function getCollectionImageUrl(collection: {
+  name: string;
+  id: string;
+}): string {
+  return `/collections/${slugify(collection)}/image`;
+}
+
 export function getCollectionEditUrl(collection: {
   name: string;
   id: string;
