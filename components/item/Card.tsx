@@ -154,7 +154,6 @@ export const Card = ({
         selectable && selected && "ring-2 ring-amber-500"
       )}
       data-rarity={item.rarity}
-      id={selectable ? undefined : `item-${item.id}`}
       onClickCapture={noInteractive ? preventNonDiceInteraction : undefined}
       {...(selectable && selected && { "data-selected": "" })}
     >
@@ -339,5 +338,7 @@ export const Card = ({
     );
   }
 
-  return card;
+  // The id lives on a wrapper so the image renderer can pad around the card
+  // instead of inside it.
+  return <div id={`item-${item.id}`}>{card}</div>;
 };
