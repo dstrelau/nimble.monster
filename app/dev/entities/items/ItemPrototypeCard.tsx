@@ -74,7 +74,7 @@ export function ItemPrototypeCard({
           />
         )}
       </div>
-      <ItemStatBand stats={item} />
+      <ItemStatBand stats={item} rarity={item.rarity} />
       <CardContentWithGap className="relative z-10">
         <div className={cn(trimDescription && "line-clamp-6")}>
           <FormattedText content={item.description} conditions={[]} />

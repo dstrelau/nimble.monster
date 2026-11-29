@@ -236,7 +236,7 @@ export const Card = ({
         </CardHeader>
       )}
 
-      {!compact && <ItemStatBand stats={item} />}
+      {!compact && <ItemStatBand stats={item} rarity={item.rarity} />}
 
       {hideDescription || (
         <CardContent

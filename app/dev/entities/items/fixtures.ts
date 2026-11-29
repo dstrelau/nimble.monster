@@ -360,4 +360,43 @@ export const ITEM_FIELD_FIXTURES: {
       type: "other",
     }),
   },
+  {
+    label: "Very rare with stats",
+    item: createItem({
+      id: fixtureId(206),
+      name: "Staff of the Tempest",
+      kind: "Staff",
+      rarity: "very_rare",
+      imageIcon: "orb-wand",
+      imageColor: "violet-600",
+      imageBgColor: "violet-600",
+      imageBackdrop: "glow",
+      description:
+        "**Action, 1 use:** a storm erupts in a Range 4 area, dealing 4d8 lightning damage.",
+      type: "consumable",
+      damage: "4d8+INT lightning",
+      charges: 3,
+      cost: "5,000 gp",
+      slots: 2,
+    }),
+  },
+  {
+    label: "Legendary with stats",
+    item: createItem({
+      id: fixtureId(207),
+      name: "Dragonscale Plate",
+      kind: "Plate armor",
+      rarity: "legendary",
+      imageIcon: "chain-mail",
+      imageColor: "amber-500",
+      imageBgColor: "amber-500",
+      imageBackdrop: "glow",
+      description:
+        "You are immune to fire damage. **Reaction:** when hit by an attack, halve the damage.",
+      type: "armor",
+      defense: "15 (max 0)",
+      cost: "20,000 gp",
+      slots: 3,
+    }),
+  },
 ];
