@@ -8,15 +8,13 @@ export type FeatureFlag =
   | "draft-autosave"
   | "monster-statblock-editor"
   | "monster-custom-artwork"
-  | "field-guide"
-  | "item-card-redesign";
+  | "field-guide";
 
 export const FEATURE_FLAGS: readonly FeatureFlag[] = [
   "draft-autosave",
   "monster-statblock-editor",
   "monster-custom-artwork",
   "field-guide",
-  "item-card-redesign",
 ];
 
 /** Flags users may turn on or off for themselves from /my/settings. */
@@ -81,7 +79,6 @@ export async function getFeatureFlagUsers(): Promise<
     "monster-statblock-editor": [],
     "monster-custom-artwork": [],
     "field-guide": [],
-    "item-card-redesign": [],
   };
   for (const { feature, user } of rows) {
     if (isFeatureFlag(feature)) byFlag[feature].push(toUser(user));

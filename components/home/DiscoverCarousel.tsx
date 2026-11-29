@@ -11,7 +11,6 @@ import { Card as CompanionCard } from "@/components/companion/Card";
 import { CustomRuleMiniCard } from "@/components/custom-rule/CustomRuleMiniCard";
 import { EncounterCard } from "@/components/encounter/EncounterCard";
 import { Card as ItemCard } from "@/components/item/Card";
-import { ItemMiniCard } from "@/components/item/ItemMiniCard";
 import { MonsterCardWithOverflow } from "@/components/monster/MonsterCardWithOverflow";
 import { ReactionsBatch } from "@/components/ReactionsBatch";
 import { Card as SchoolCard } from "@/components/school/Card";
@@ -24,13 +23,11 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { useFeatureFlag } from "@/lib/contexts/FeatureFlagsContext";
 import type { DiscoverEntry } from "@/lib/services/discover";
 import { toHazardMonsterView } from "@/lib/services/hazards/converters";
 import { cn } from "@/lib/utils";
 
 function DiscoverCard({ entry }: { entry: DiscoverEntry }) {
-  const itemCardRedesign = useFeatureFlag("item-card-redesign");
   switch (entry.type) {
     case "monster":
       return (
@@ -43,15 +40,13 @@ function DiscoverCard({ entry }: { entry: DiscoverEntry }) {
         />
       );
     case "item":
-      return itemCardRedesign ? (
+      return (
         <ItemCard
           item={entry.entity}
           creator={entry.entity.creator}
           hideActions
           trimDescription
         />
-      ) : (
-        <ItemMiniCard item={entry.entity} trimDescription />
       );
     case "companion":
       return (
