@@ -492,6 +492,12 @@ export const createItem = async (
     rarity,
     visibility,
     remixedFromId,
+    type = "unspecified",
+    damage,
+    defense,
+    charges,
+    cost,
+    slots,
   } = input;
 
   // Get user by discordId
@@ -521,6 +527,12 @@ export const createItem = async (
     imageBackdrop,
     rarity,
     visibility,
+    type,
+    damage: damage ?? null,
+    defense: defense ?? null,
+    charges: charges ?? null,
+    cost: cost ?? null,
+    slots: slots ?? null,
     creatorId: user.id,
     remixedFromId: remixedFromId || null,
   });
@@ -559,6 +571,12 @@ export const updateItem = async (
     imageBackdrop,
     rarity,
     visibility,
+    type = "unspecified",
+    damage,
+    defense,
+    charges,
+    cost,
+    slots,
   } = input;
 
   // Get user by discordId
@@ -599,6 +617,12 @@ export const updateItem = async (
       imageBackdrop,
       rarity,
       visibility,
+      type,
+      damage: damage ?? null,
+      defense: defense ?? null,
+      charges: charges ?? null,
+      cost: cost ?? null,
+      slots: slots ?? null,
       updatedAt: new Date().toISOString(),
     })
     .where(eq(items.id, id));

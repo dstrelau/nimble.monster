@@ -6,6 +6,7 @@ import {
   resolveItemColor,
 } from "@/components/item/colors";
 import { ItemImageStage } from "@/components/item/ItemImageStage";
+import { ItemStatBand } from "@/components/item/ItemStatBand";
 import { Link } from "@/components/layout/Link";
 import { CardFooterLayout } from "@/components/shared/CardFooterLayout";
 import { FormattedText } from "@/components/shared/FormattedText";
@@ -248,6 +249,8 @@ export const Card = ({
           </CardHeader>
         </>
       )}
+
+      {redesign && <ItemStatBand stats={item} />}
 
       {hideDescription || (
         <CardContent

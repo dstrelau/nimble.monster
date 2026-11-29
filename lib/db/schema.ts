@@ -9,6 +9,7 @@ import {
   unique,
 } from "drizzle-orm/sqlite-core";
 import type { MonsterArtwork } from "@/lib/monster-artwork";
+import type { ItemType } from "@/lib/services/items/types";
 import type {
   CreatureKind,
   CreatureType,
@@ -385,6 +386,12 @@ export const items = sqliteTable(
     imageColor: text("image_color"),
     imageBgColor: text("image_bg_color"),
     imageBackdrop: text("image_backdrop"),
+    type: text("type").$type<ItemType>().notNull().default("unspecified"),
+    damage: text("damage"),
+    defense: text("defense"),
+    charges: integer("charges"),
+    cost: text("cost"),
+    slots: integer("slots"),
     likeCount: integer("like_count").notNull().default(0),
   },
   (table) => [index("idx_items_user_id").on(table.creatorId)]

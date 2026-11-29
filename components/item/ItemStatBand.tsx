@@ -1,0 +1,40 @@
+import { Backpack, BatteryMedium, Coins, Sword } from "lucide-react";
+import { ArmorIcon, Stat } from "@/components/monster/Stat";
+import type { ItemStats } from "@/lib/services/items";
+
+const plural = (count: number, noun: string) =>
+  `${count} ${noun}${count === 1 ? "" : "s"}`;
+
+/** The monster card's stat band, holding the item's numbers. */
+export function ItemStatBand({ stats }: { stats: ItemStats }) {
+  const entries = [
+    { name: "damage", value: stats.damage, Icon: Sword },
+    { name: "defense", value: stats.defense, Icon: ArmorIcon },
+    {
+      name: "charges",
+      value: stats.charges !== undefined && plural(stats.charges, "charge"),
+      Icon: BatteryMedium,
+    },
+    { name: "cost", value: stats.cost, Icon: Coins },
+    {
+      name: "slots",
+      value: stats.slots !== undefined && plural(stats.slots, "slot"),
+      Icon: Backpack,
+    },
+  ].filter((entry) => entry.value);
+  if (entries.length === 0) return null;
+  return (
+    <div className="relative z-10 flex flex-wrap items-center gap-x-4 gap-y-1 border-y bg-muted px-4 py-1.5 font-slab font-black">
+      {entries.map(({ name, value, Icon }) => (
+        <Stat
+          key={name}
+          name={`${name}-stat`}
+          value={value || ""}
+          SvgIcon={Icon}
+          className="text-base"
+          iconClassName="size-6 mr-0.5"
+        />
+      ))}
+    </div>
+  );
+}

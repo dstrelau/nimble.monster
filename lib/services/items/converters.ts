@@ -1,6 +1,6 @@
 import { toUser } from "@/lib/db/converters";
 import { uuidToIdentifier } from "@/lib/utils/slug";
-import type { Item, ItemMini, ItemRarity } from "./types";
+import type { Item, ItemMini, ItemRarity, ItemStats, ItemType } from "./types";
 
 interface ItemRow {
   id: string;
@@ -17,6 +17,12 @@ interface ItemRow {
   updatedAt: string | null;
   description: string;
   moreInfo: string | null;
+  type: string;
+  damage: string | null;
+  defense: string | null;
+  charges: number | null;
+  cost: string | null;
+  slots: number | null;
 }
 
 interface UserRow {
@@ -70,9 +76,26 @@ export const toItemMini = (i: ItemRow): ItemMini => ({
   updatedAt: i.updatedAt ? new Date(i.updatedAt) : new Date(),
 });
 
+export const toItemStats = (i: {
+  type: string;
+  damage: string | null;
+  defense: string | null;
+  charges: number | null;
+  cost: string | null;
+  slots: number | null;
+}): ItemStats => ({
+  type: i.type as ItemType,
+  damage: i.damage || undefined,
+  defense: i.defense || undefined,
+  charges: i.charges ?? undefined,
+  cost: i.cost || undefined,
+  slots: i.slots ?? undefined,
+});
+
 export const toItem = (i: ItemWithRelations): Item => {
   return {
     ...toItemMini(i),
+    ...toItemStats(i),
     likeCount: i.likeCount,
     description: i.description,
     moreInfo: i.moreInfo || undefined,
@@ -119,6 +142,13 @@ export const toJsonApiItem = (item: Item) => {
       rarity: item.rarity,
       description: item.description,
       moreInfo: item.moreInfo,
+      // JSON:API reserves `type` for the resource type.
+      itemType: item.type,
+      damage: item.damage,
+      defense: item.defense,
+      charges: item.charges,
+      cost: item.cost,
+      slots: item.slots,
     },
     relationships: {
       creator: {

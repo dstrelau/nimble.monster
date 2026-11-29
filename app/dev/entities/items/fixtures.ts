@@ -250,24 +250,10 @@ export const ITEM_ICON_MIX_FIXTURES = ICON_MIX.map(
   })
 );
 
-/** Proposed item fields, prototyped in the lab before any schema change. */
-export interface ItemFieldsPrototype {
-  type: "weapon" | "armor" | "shield" | "consumable" | "other";
-  cost?: string;
-  damage?: string;
-  properties?: string;
-  requirement?: string;
-  defense?: string;
-  charges?: number;
-  recharge?: string;
-  slots?: number;
-}
-
 // Values follow the official equipment tables and common homebrew phrasing.
 export const ITEM_FIELD_FIXTURES: {
   label: string;
   item: Item;
-  fields: ItemFieldsPrototype;
 }[] = [
   {
     label: "Weapon",
@@ -282,15 +268,11 @@ export const ITEM_FIELD_FIXTURES: {
       imageBackdrop: "glow",
       description:
         "In darkness the blade sheds dim light. **On crit:** the target is [[Blinded]] until the end of its next turn.",
-    }),
-    fields: {
       type: "weapon",
       damage: "2d6+STR slashing",
-      properties: "2-handed, Vicious",
-      requirement: "3 STR",
       cost: "1,200 gp",
       slots: 2,
-    },
+    }),
   },
   {
     label: "Armor",
@@ -304,13 +286,11 @@ export const ITEM_FIELD_FIXTURES: {
       imageBackdrop: "bare",
       description:
         "Light as a cotton shirt. Mithril removes the STR requirement and can be worn under clothes.",
-    }),
-    fields: {
       type: "armor",
       defense: "9+DEX (max 2)",
       cost: "800 gp",
       slots: 1,
-    },
+    }),
   },
   {
     label: "Shield",
@@ -324,14 +304,11 @@ export const ITEM_FIELD_FIXTURES: {
       imageBackdrop: "bare",
       description:
         "**Shield Bash.** Counts as a light weapon: 1d4+STR piercing.",
-    }),
-    fields: {
       type: "shield",
       defense: "+2",
-      requirement: "2 STR",
       cost: "90 gp",
       slots: 1,
-    },
+    }),
   },
   {
     label: "Charged item",
@@ -347,13 +324,10 @@ export const ITEM_FIELD_FIXTURES: {
       imageBackdrop: "icon",
       description:
         "**Action, 1 charge:** a creature within Range 3 heals 2d4+4 HP.",
-    }),
-    fields: {
       type: "other",
       charges: 3,
-      recharge: "Regains all charges after a Safe Rest in moonlight.",
       cost: "250 gp",
-    },
+    }),
   },
   {
     label: "Consumable",
@@ -367,11 +341,12 @@ export const ITEM_FIELD_FIXTURES: {
       imageBackdrop: "sunburst",
       imageBgColor: "amber-500",
       description: "**Action:** drink to heal 3d6+6 HP.",
+      type: "consumable",
+      cost: "150 gp",
     }),
-    fields: { type: "consumable", cost: "150 gp" },
   },
   {
-    label: "No new fields",
+    label: "No stats",
     item: createItem({
       id: fixtureId(205),
       name: "Ring of Trickery",
@@ -382,7 +357,7 @@ export const ITEM_FIELD_FIXTURES: {
       imageBackdrop: "bare",
       description:
         "You can cause a small object you're holding to become invisible for as long as you hold it in the hand wearing the ring.",
+      type: "other",
     }),
-    fields: { type: "other" },
   },
 ];

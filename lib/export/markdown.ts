@@ -1,4 +1,4 @@
-import type { Item } from "@/lib/services/items";
+import { ITEM_TYPES, type Item } from "@/lib/services/items/types";
 import type { BestiaryEntry, Hazard, Monster } from "@/lib/services/monsters";
 import {
   formatAttackDetails,
@@ -529,6 +529,14 @@ function generateItemFrontmatter(item: Item, tags: string[]): string {
   lines.push(`name: "${escapeYaml(item.name)}"`);
   if (item.kind) lines.push(`kind: "${escapeYaml(item.kind)}"`);
   if (item.rarity) lines.push(`rarity: ${item.rarity}`);
+  if (item.type && item.type !== "unspecified") {
+    lines.push(`type: ${item.type}`);
+  }
+  if (item.damage) lines.push(`damage: "${escapeYaml(item.damage)}"`);
+  if (item.defense) lines.push(`defense: "${escapeYaml(item.defense)}"`);
+  if (item.charges !== undefined) lines.push(`charges: ${item.charges}`);
+  if (item.cost) lines.push(`cost: "${escapeYaml(item.cost)}"`);
+  if (item.slots !== undefined) lines.push(`slots: ${item.slots}`);
   lines.push(`visibility: ${item.visibility}`);
 
   if (item.source) {
@@ -544,6 +552,8 @@ function generateItemBody(item: Item): string {
   const sections: string[] = [];
 
   sections.push(generateItemHeader(item));
+  const stats = generateItemStats(item);
+  if (stats) sections.push(stats);
   sections.push(item.description);
 
   if (item.moreInfo) {
@@ -567,6 +577,22 @@ function generateItemHeader(item: Item): string {
     return `# ${item.name}\n\n*${subtitle}*`;
   }
   return `# ${item.name}`;
+}
+
+function generateItemStats(item: Item): string {
+  const type = ITEM_TYPES.find(
+    (option) => option.value === item.type && option.value !== "unspecified"
+  );
+  return [
+    type && `**Type:** ${type.label}`,
+    item.damage && `**Damage:** ${item.damage}`,
+    item.defense && `**Defense:** ${item.defense}`,
+    item.charges !== undefined && `**Charges:** ${item.charges}`,
+    item.cost && `**Cost:** ${item.cost}`,
+    item.slots !== undefined && `**Slots:** ${item.slots}`,
+  ]
+    .filter(Boolean)
+    .join(" | ");
 }
 
 function generateItemMoreInfo(moreInfo: string): string {

@@ -12,6 +12,27 @@ export const RARITIES = [
 export type ItemRarity = (typeof RARITIES)[number]["value"];
 export type ItemRarityFilter = "all" | ItemRarity;
 
+export const ITEM_TYPES = [
+  { value: "unspecified", label: "Unspecified" },
+  { value: "weapon", label: "Weapon" },
+  { value: "armor", label: "Armor" },
+  { value: "shield", label: "Shield" },
+  { value: "consumable", label: "Consumable" },
+  { value: "other", label: "Other" },
+] as const;
+
+export type ItemType = (typeof ITEM_TYPES)[number]["value"];
+
+/** The numbers shown in the item card's stat band. */
+export interface ItemStats {
+  type?: ItemType;
+  damage?: string;
+  defense?: string;
+  charges?: number;
+  cost?: string;
+  slots?: number;
+}
+
 export interface ItemMini {
   id: string;
   name: string;
@@ -27,7 +48,7 @@ export interface ItemMini {
   updatedAt: Date;
 }
 
-export interface Item extends ItemMini {
+export interface Item extends ItemMini, ItemStats {
   likeCount?: number;
   description: string;
   moreInfo?: string;
@@ -71,7 +92,7 @@ export interface SearchItemsParams {
   limit?: number;
 }
 
-export interface CreateItemInput {
+export interface CreateItemInput extends ItemStats {
   name: string;
   kind?: string;
   description: string;
@@ -86,7 +107,7 @@ export interface CreateItemInput {
   remixedFromId?: string;
 }
 
-export interface UpdateItemInput {
+export interface UpdateItemInput extends ItemStats {
   name: string;
   kind?: string;
   description: string;

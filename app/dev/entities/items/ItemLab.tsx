@@ -13,7 +13,6 @@ import {
   ITEM_FIELD_FIXTURES,
   ITEM_ICON_MIX_FIXTURES,
   ITEM_RARITY_FIXTURES,
-  type ItemFieldsPrototype,
 } from "./fixtures";
 import { ItemPrototypeCard } from "./ItemPrototypeCard";
 
@@ -33,7 +32,6 @@ interface Fixture {
   label: string;
   description?: string;
   item: Item;
-  fields?: ItemFieldsPrototype;
 }
 
 function LabSection({
@@ -71,7 +69,6 @@ function LabSection({
             </div>
             <ItemPrototypeCard
               item={fixture.item}
-              fields={fixture.fields}
               trimDescription={trimDescription}
             />
           </article>
@@ -95,8 +92,7 @@ export function ItemLab() {
         <h1 className="font-slab font-black text-4xl">Items</h1>
         <p className="max-w-3xl text-muted-foreground">
           Development-only fixtures for the proposed item card: name and rarity
-          on the left, art on the right, then a stat band and rules block for
-          the new fields.
+          on the left, art on the right, then the stat band.
         </p>
       </header>
 
@@ -136,8 +132,8 @@ export function ItemLab() {
       </section>
 
       <LabSection
-        title="Proposed fields"
-        description="Damage, defense, charges, cost, and slots in the stat band; properties, requirement, and recharge in the rules block."
+        title="Stats"
+        description="Type, damage, defense, charges, cost, and slots in the stat band."
         fixtures={ITEM_FIELD_FIXTURES}
         {...cardProps}
       />

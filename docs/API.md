@@ -450,7 +450,10 @@ List public items with pagination and sorting.
         "kind": "Potion",
         "rarity": "common",
         "description": "Restores health when consumed",
-        "moreInfo": "..."
+        "moreInfo": "...",
+        "itemType": "consumable",
+        "cost": "50 gp",
+        "slots": 1
       },
       "relationships": {
         "creator": {
@@ -467,6 +470,17 @@ List public items with pagination and sorting.
   }
 }
 ```
+
+Item attributes:
+- `itemType` (string): `unspecified`, `weapon`, `armor`, `shield`,
+  `consumable`, or `other`
+- `damage` (string, optional): Weapon damage, e.g. `2d6+STR slashing`
+- `defense` (string, optional): Armor or shield defense, e.g. `9+DEX (max 2)`
+- `charges` (number, optional): Number of charges
+- `cost` (string, optional): Price as written, e.g. `50 gp`
+- `slots` (number, optional): Inventory slots
+
+Optional attributes are omitted when the item has no value.
 
 ### GET /api/items/:id
 
@@ -487,7 +501,10 @@ Retrieve a single item by ID (26-character identifier).
       "kind": "Potion",
       "rarity": "common",
       "description": "Restores health when consumed",
-      "moreInfo": "..."
+      "moreInfo": "...",
+      "itemType": "consumable",
+      "cost": "50 gp",
+      "slots": 1
     },
     "relationships": {
       "creator": {

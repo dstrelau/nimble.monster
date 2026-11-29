@@ -24,6 +24,7 @@ vi.mock("@/lib/services/items", () => ({
     { value: "very_rare" },
     { value: "legendary" },
   ],
+  ITEM_TYPES: [{ value: "unspecified" }, { value: "weapon" }],
   itemsService: {
     createItem: mockCreateItem,
     updateItem: mockUpdateItem,

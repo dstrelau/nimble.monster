@@ -79,6 +79,37 @@ describe("GET /api/items/[id]", () => {
     expect(data.included).toBeUndefined();
   });
 
+  it("returns item stats as attributes", async () => {
+    mockGetPublicItem.mockResolvedValue({
+      ...makeItem(),
+      kind: "Greatsword",
+      type: "weapon",
+      damage: "2d6+STR slashing",
+      charges: 0,
+      cost: "1,200 gp",
+      slots: 2,
+    });
+
+    const response = await GET(
+      new Request("http://localhost:3000/api/items/0psvtrh43w8xm9dfbf5b6nkcq1"),
+      createMockParams("0psvtrh43w8xm9dfbf5b6nkcq1")
+    );
+    const data = await response.json();
+
+    expect(data.data.type).toBe("items");
+    expect(data.data.attributes).toEqual({
+      name: "Sword",
+      kind: "Greatsword",
+      rarity: "common",
+      description: "desc",
+      itemType: "weapon",
+      damage: "2d6+STR slashing",
+      charges: 0,
+      cost: "1,200 gp",
+      slots: 2,
+    });
+  });
+
   it("includes creator resource when include=creator", async () => {
     mockGetPublicItem.mockResolvedValue(makeItem());
 

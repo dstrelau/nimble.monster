@@ -3,6 +3,7 @@ import type { Database } from "@/lib/db/drizzle";
 import type { AwardRow, SourceRow, UserRow } from "@/lib/db/schema";
 import { awards, items, itemsAwards, sources, users } from "@/lib/db/schema";
 import type { Source, User } from "@/lib/types";
+import { toItemStats } from "./converters";
 import type { Item, ItemRarity } from "./types";
 
 export const toUserFromRow = (u: UserRow): User => ({
@@ -65,6 +66,7 @@ export const toItemFromFullData = (data: ItemFullData): Item => ({
   description: data.item.description,
   moreInfo: data.item.moreInfo || undefined,
   imageBackdrop: data.item.imageBackdrop || undefined,
+  ...toItemStats(data.item),
   creator: toUserFromRow(data.creator),
   source: toSourceFromRow(data.source),
   awards: data.awards.map(toAwardFromRow),
