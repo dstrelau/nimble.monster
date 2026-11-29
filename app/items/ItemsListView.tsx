@@ -77,7 +77,7 @@ export const ItemsListView: React.FC = () => {
             <div className="flex flex-wrap items-center justify-center gap-4">
               {filteredItems.map((item) => (
                 <Card
-                  className="max-w-sm min-w-2xs"
+                  className="w-full sm:w-auto max-w-sm min-w-2xs"
                   key={item.id}
                   item={item}
                   creator={item.creator}
