@@ -117,13 +117,17 @@ export async function renderEntityImage(
     }
     await entityCard.dispose();
 
-    // Linked entities load after hydration; don't export their placeholders.
+    // Linked entities and icons load after hydration; don't export their
+    // placeholders.
     span?.setAttribute("page.render.phase", "content");
     const contentStartedAt = performance.now();
     await page.waitForFunction(
       (cardSelector) => {
         const card = document.querySelector(cardSelector);
-        return card && !card.querySelector('[data-slot="skeleton"]');
+        return (
+          card &&
+          !card.querySelector('[data-slot="skeleton"], [title="Loading..."]')
+        );
       },
       { timeout: 10_000 },
       selector

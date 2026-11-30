@@ -4,7 +4,11 @@ import {
   generateEntityImageWithStorage,
   ImageGenerationDeniedError,
 } from "@/lib/image-generation";
-import { getCollectionUrl, getFamilyUrl } from "@/lib/utils/url";
+import {
+  getCollectionUrl,
+  getFamilyUrl,
+  getSpellSchoolUrl,
+} from "@/lib/utils/url";
 import { createImageResponse } from "./image-route-handler";
 
 vi.mock("@/lib/image-generation", () => ({
@@ -132,6 +136,26 @@ describe("entity image generation authorization", () => {
       expect.objectContaining({
         entityType: "collection",
         entityUrlPath: `${getCollectionUrl(collection)}?imagePreview=overview`,
+      })
+    );
+  });
+
+  it("renders spell schools through the mini-card page", async () => {
+    const spellSchool = {
+      id: "44444444-4444-4444-8444-444444444444",
+      name: "Example Spells",
+    };
+
+    await createImageResponse(
+      makeRequest({ "user-agent": "Discordbot/2.0" }),
+      spellSchool,
+      "spellSchool"
+    );
+
+    expect(generateEntityImageWithStorage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        entityType: "spellSchool",
+        entityUrlPath: `${getSpellSchoolUrl(spellSchool)}?imagePreview=mini`,
       })
     );
   });

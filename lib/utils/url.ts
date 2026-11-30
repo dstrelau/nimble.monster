@@ -194,6 +194,13 @@ export function getSpellSchoolUrl(spellSchool: {
   return `/spell-schools/${slugify(spellSchool)}`;
 }
 
+export function getSpellSchoolImageUrl(spellSchool: {
+  name: string;
+  id: string;
+}): string {
+  return `/spell-schools/${slugify(spellSchool)}/image`;
+}
+
 export function getSpellSchoolEditUrl(spellSchool: {
   name: string;
   id: string;

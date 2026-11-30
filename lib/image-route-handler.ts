@@ -13,6 +13,7 @@ import {
   getFamilyUrl,
   getItemUrl,
   getMonsterUrl,
+  getSpellSchoolUrl,
 } from "./utils/url";
 
 type Entity = {
@@ -116,6 +117,8 @@ export async function createImageResponse<T extends Entity>(
             return `${getFamilyUrl(entity)}?imagePreview=overview`;
           case "collection":
             return `${getCollectionUrl(entity)}?imagePreview=overview`;
+          case "spellSchool":
+            return `${getSpellSchoolUrl(entity)}?imagePreview=mini`;
           default:
             throw new Error(`Unsupported entity type: ${entityType}`);
         }
