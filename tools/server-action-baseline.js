@@ -6,7 +6,7 @@ export const serverActionBaseline = {
   repositoryMarkers: {
     "lib/services/ancestries/repository.ts": 12,
     "lib/services/backgrounds/repository.ts": 12,
-    "lib/services/items/repository.ts": 14,
+    "lib/services/items/repository.ts": 13,
     "lib/services/monsters/repository.ts": 27,
   },
 };

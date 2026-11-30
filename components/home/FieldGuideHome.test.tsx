@@ -16,16 +16,8 @@ afterEach(() => {
   Object.assign(stats, { monsters: 0, items: 0, creators: 0 });
 });
 
-it("credits the artist and offers real destinations even without previews", async () => {
+it("offers real destinations even without previews", async () => {
   render(await FieldGuideHome({ signedIn: false }));
-  expect(
-    screen.getByText(
-      /Some artwork copyright Daniel F. Walthall, used with permission/
-    )
-  ).toBeInTheDocument();
-  expect(
-    screen.getByRole("link", { name: "CC BY 4.0 license" })
-  ).toHaveAttribute("href", "https://creativecommons.org/licenses/by/4.0/");
   expect(
     screen.getByRole("link", { name: "Build an encounter" })
   ).toHaveAttribute("href", "/encounters/new");
@@ -33,9 +25,11 @@ it("credits the artist and offers real destinations even without previews", asyn
     screen.getByRole("link", { name: "Look up conditions" })
   ).toHaveAttribute("href", "/rules/conditions");
   expect(
-    screen.getByRole("link", { name: "Share your creation" })
-  ).toHaveAttribute("href", "/my/library");
-  expect(screen.getByText("Sign in to publish.")).toBeInTheDocument();
+    screen.getByRole("button", { name: /Login to Create/ })
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole("link", { name: "Create" })
+  ).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Explore" })).toHaveAttribute(
     "href",
     "/monstery-monday"
@@ -55,5 +49,11 @@ it("rounds the banner's archive totals down", async () => {
     "href",
     "/monstery-monday"
   );
-  expect(screen.queryByText("Sign in to publish.")).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Create" })).toHaveAttribute(
+    "href",
+    "/my/library"
+  );
+  expect(
+    screen.queryByRole("button", { name: /Login to Create/ })
+  ).not.toBeInTheDocument();
 });

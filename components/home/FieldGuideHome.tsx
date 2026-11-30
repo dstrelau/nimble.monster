@@ -11,6 +11,7 @@ import Link from "next/link";
 import { DiscoverCarousel } from "@/components/home/DiscoverCarousel";
 import { InkArt, inkArtMaskUrls } from "@/components/home/InkArt";
 import { MonsteryMondayBanner } from "@/components/home/MonsteryMondayBanner";
+import { DiscordLoginButton } from "@/components/layout/DiscordLoginButton";
 import { GlobalSearchTrigger } from "@/components/layout/GlobalSearchDialog";
 import { Button } from "@/components/ui/button";
 import { getMonsteryMondayBannerStats } from "@/lib/services/collections/queries";
@@ -185,49 +186,29 @@ export async function FieldGuideHome({ signedIn }: FieldGuideHomeProps) {
 
       <section
         aria-labelledby="contribute-heading"
-        className="grid items-center gap-6 overflow-hidden rounded-lg border border-border bg-muted p-5 md:p-6 lg:grid-cols-[240px_1fr_auto]"
+        className="grid items-center gap-4 overflow-hidden rounded-lg border border-border bg-muted p-4 lg:grid-cols-[auto_1fr_auto]"
       >
-        <InkArt name="war-banner" className="mx-auto h-36 lg:h-40" />
+        <InkArt name="gelatinous-cube" className="mx-auto h-32 lg:h-36" />
         <div>
           <h2
             id="contribute-heading"
             className="font-slab text-2xl font-bold md:text-3xl"
           >
-            Made something your players loved?
+            Start building today
           </h2>
           <p className="mt-2">
-            Share a creature, an adventure, a rule—or a whole collection.
+            Curious kobolds, cursed cutlasses, crafty conjurers. Nexus is ready
+            for them all.
           </p>
         </div>
-        <div className="space-y-2">
+        {signedIn ? (
           <Button size="lg" asChild>
-            <Link href="/my/library">
-              Share your creation <ArrowRight aria-hidden="true" />
-            </Link>
+            <Link href="/my/library">Create</Link>
           </Button>
-          {!signedIn && <p className="text-sm">Sign in to publish.</p>}
-        </div>
+        ) : (
+          <DiscordLoginButton label="Login to Create" />
+        )}
       </section>
-
-      <p className="text-center text-xs text-muted-foreground">
-        Some artwork copyright Daniel F. Walthall, used with permission. Item
-        icons are adaptations (recolored) of art by Daniel F. Walthall,
-        originals found at{" "}
-        <a
-          href="https://www.drivethrurpg.com/product/181517"
-          className="underline underline-offset-2"
-        >
-          drivethrurpg.com/product/181517
-        </a>
-        , available under a{" "}
-        <a
-          href="https://creativecommons.org/licenses/by/4.0/"
-          className="underline underline-offset-2"
-        >
-          CC BY 4.0 license
-        </a>
-        .
-      </p>
     </div>
   );
 }

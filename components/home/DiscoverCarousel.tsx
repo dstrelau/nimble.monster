@@ -1,7 +1,7 @@
 "use client";
 
 import AutoScroll from "embla-carousel-auto-scroll";
-import { useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AdventureCard } from "@/components/adventure/AdventureList";
 import { Card as AncestryCard } from "@/components/ancestry/Card";
 import { Card as BackgroundCard } from "@/components/background/Card";
@@ -26,6 +26,30 @@ import {
 import type { DiscoverEntry } from "@/lib/services/discover";
 import { toHazardMonsterView } from "@/lib/services/hazards/converters";
 import { cn } from "@/lib/utils";
+
+// Slides in a row share one height, so a single tall card leaves a gap under
+// all the short ones. Cap them and fade out the cards that get cut.
+function ClippedSlide({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [clipped, setClipped] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => setClipped(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="relative max-h-80 overflow-hidden">
+      {children}
+      {clipped && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background to-transparent" />
+      )}
+    </div>
+  );
+}
 
 function DiscoverCard({ entry }: { entry: DiscoverEntry }) {
   switch (entry.type) {
@@ -152,7 +176,7 @@ export function DiscoverCarousel({ entries }: DiscoverCarouselProps) {
               id="discover-heading"
               className="font-slab text-3xl font-bold tracking-tight md:text-4xl"
             >
-              Official picks and community favorites.
+              Official picks and community favorites
             </h2>
             <div className="hidden shrink-0 gap-2 sm:flex">
               <CarouselPrevious
@@ -171,7 +195,9 @@ export function DiscoverCarousel({ entries }: DiscoverCarouselProps) {
                 key={`${entry.type}:${entry.entity.id}`}
                 className={cn("basis-auto", SLIDE_WIDTHS[entry.type])}
               >
-                <DiscoverCard entry={entry} />
+                <ClippedSlide>
+                  <DiscoverCard entry={entry} />
+                </ClippedSlide>
               </CarouselItem>
             ))}
           </CarouselContent>

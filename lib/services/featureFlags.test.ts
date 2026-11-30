@@ -53,7 +53,6 @@ describe("feature flags", () => {
     expect(isFeatureFlag("draft-autosave")).toBe(true);
     expect(isFeatureFlag("monster-statblock-editor")).toBe(true);
     expect(isFeatureFlag("monster-card-layout")).toBe(false);
-    expect(isFeatureFlag("field-guide")).toBe(true);
     expect(isFeatureFlag("random-tables")).toBe(false);
     expect(isFeatureFlag("unknown-feature")).toBe(false);
   });

@@ -78,34 +78,6 @@ export const listPublicItems = async (): Promise<ItemMini[]> => {
   return itemRows.map(toItemMiniFromRow);
 };
 
-export const getRandomRecentItems = async (
-  limit: number = 3
-): Promise<Item[]> => {
-  const db = await getDatabase();
-
-  // Get recent public items
-  const itemRows = await db
-    .select()
-    .from(items)
-    .where(eq(items.visibility, "public"))
-    .orderBy(desc(items.createdAt))
-    .limit(limit * 3);
-
-  if (itemRows.length === 0) return [];
-
-  const itemIds = itemRows.map((r) => r.id);
-  const itemDataMap = await loadItemFullData(db, itemIds);
-
-  // Convert to Item array
-  const convertedItems = itemIds
-    .map((id) => itemDataMap.get(id))
-    .filter((i): i is ItemFullData => i !== undefined)
-    .map(toItemFromFullData);
-
-  const shuffled = convertedItems.sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, limit);
-};
-
 export const findItem = async (id: string): Promise<Item | null> => {
   const db = await getDatabase();
 

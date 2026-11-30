@@ -6,7 +6,15 @@ import { call } from "@/lib/contract";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 
-export const DiscordLoginButton = ({ className }: { className?: string }) => {
+interface DiscordLoginButtonProps {
+  className?: string;
+  label?: string;
+}
+
+export const DiscordLoginButton = ({
+  className,
+  label = "Login with Discord",
+}: DiscordLoginButtonProps) => {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
   const handleSignIn = async () => {
@@ -39,7 +47,7 @@ export const DiscordLoginButton = ({ className }: { className?: string }) => {
           height="32"
           className="size-8"
         />
-        Login with Discord
+        {label}
       </Button>
       {error && (
         <p

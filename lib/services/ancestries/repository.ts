@@ -698,7 +698,12 @@ export const findAncestriesByIds = async (
 
   const db = await getDatabase();
   const dataMap = await loadAncestryFullData(db, validIds);
-  const session = await auth();
+  // Only non-public ancestries depend on who is asking, so a lookup of public
+  // ones never reads the request (and may run inside a "use cache" scope).
+  const needsViewer = [...dataMap.values()].some(
+    (d) => d.ancestry.visibility !== "public"
+  );
+  const session = needsViewer ? await auth() : null;
 
   return validIds
     .map((id) => dataMap.get(id))

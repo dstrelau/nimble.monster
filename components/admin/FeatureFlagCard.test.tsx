@@ -39,7 +39,7 @@ afterEach(() => {
 
 it("searches with a trimmed stable GET, excludes enabled users and retains the existing separate mutation", async () => {
   const { unmount } = render(
-    <FeatureFlagCard feature="field-guide" users={[enabled]} />
+    <FeatureFlagCard feature="draft-autosave" users={[enabled]} />
   );
   fireEvent.click(screen.getByRole("combobox"));
   const input = screen.getByPlaceholderText("Search users...");
@@ -66,7 +66,7 @@ it("searches with a trimmed stable GET, excludes enabled users and retains the e
   expect(fetchMock.mock.calls[1][0]).toBe("/_actions/updateFeatureFlag");
   expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual({
     userId: "candidate",
-    feature: "field-guide",
+    feature: "draft-autosave",
     enabled: true,
   });
   unmount();
@@ -74,7 +74,7 @@ it("searches with a trimmed stable GET, excludes enabled users and retains the e
 });
 
 it("handles failed reads without losing results, retries on a new query and cancels obsolete searches", async () => {
-  render(<FeatureFlagCard feature="field-guide" users={[]} />);
+  render(<FeatureFlagCard feature="draft-autosave" users={[]} />);
   fireEvent.click(screen.getByRole("combobox"));
   const input = screen.getByPlaceholderText("Search users...");
   expect(fetchMock).not.toHaveBeenCalled();

@@ -20,6 +20,7 @@ const ART = {
   bow: { width: 272, height: 420, label: "Bow" },
   staff: { width: 79, height: 420, label: "Staff" },
   mace: { width: 178, height: 420, label: "Mace" },
+  "gelatinous-cube": { width: 260, height: 288, label: "Gelatinous cube" },
   "floating-eye": {
     width: 781,
     height: 1000,

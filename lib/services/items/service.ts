@@ -119,10 +119,6 @@ export class ItemsService {
     return repository.listPublicItemsForUser(userId);
   }
 
-  async getRandomRecentItems(limit?: number): Promise<Item[]> {
-    return repository.getRandomRecentItems(limit);
-  }
-
   async listItemsForUser(discordId: string): Promise<Item[]> {
     return repository.listAllItemsForDiscordID(discordId);
   }

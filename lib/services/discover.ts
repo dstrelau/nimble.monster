@@ -155,10 +155,15 @@ async function loadEntries(
 /**
  * Random official content mixed with the most-liked community content,
  * across every likeable entity type, in random order.
+ *
+ * Cached for every visitor: the community query scans each entity table, and
+ * the picks are the same for everyone. It refreshes (with a new random draw)
+ * about every 15 minutes, the default cache lifetime.
  */
 export async function listDiscoverEntries(
   perGroup = 20
 ): Promise<DiscoverEntry[]> {
+  "use cache";
   const [official, community] = await Promise.all([
     pickIds("user_id = ?", "RANDOM()", perGroup),
     pickIds(

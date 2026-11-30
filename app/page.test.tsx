@@ -3,49 +3,31 @@ import { afterEach, expect, it, vi } from "vitest";
 import HomePage from "./page";
 
 const { account } = vi.hoisted(
-  (): {
-    account: { userId: string | undefined; enabled: boolean };
-  } => ({ account: { userId: "dev-user", enabled: false } })
+  (): { account: { userId: string | undefined } } => ({
+    account: { userId: undefined },
+  })
 );
 
 vi.mock("@/lib/auth", () => ({
   auth: async () => (account.userId ? { user: { id: account.userId } } : null),
 }));
-vi.mock("@/lib/services/featureFlags", () => ({
-  isFeatureFlagEnabled: async (id: string | undefined) =>
-    !!id && account.enabled,
-}));
 vi.mock("@/components/home/FieldGuideHome", () => ({
-  FieldGuideHome: () => <h1>Your next session starts here.</h1>,
-}));
-vi.mock("@/lib/services/families/repository", () => ({
-  getRandomFeaturedFamily: async () => null,
-}));
-vi.mock("@/lib/services/items", () => ({
-  itemsService: { getRandomRecentItems: async () => [] },
+  FieldGuideHome: ({ signedIn }: { signedIn: boolean }) => (
+    <h1>{signedIn ? "Signed in field guide" : "Signed out field guide"}</h1>
+  ),
 }));
 
 afterEach(cleanup);
 
-it("keeps the current homepage unless the account has opted in", async () => {
-  account.enabled = false;
+it("shows everyone the field guide, telling it whether they are signed in", async () => {
   render(await HomePage());
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-    "Your homebrew hub"
-  );
-  expect(
-    screen.queryByText("Your next session starts here.")
-  ).not.toBeInTheDocument();
-  cleanup();
-  account.enabled = true;
-  render(await HomePage());
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-    "Your next session starts here."
+    "Signed out field guide"
   );
   cleanup();
-  account.userId = undefined;
+  account.userId = "dev-user";
   render(await HomePage());
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-    "Your homebrew hub"
+    "Signed in field guide"
   );
 });
