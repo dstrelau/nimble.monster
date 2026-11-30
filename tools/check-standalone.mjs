@@ -40,7 +40,7 @@ try {
   const response = await fetch("http://127.0.0.1:3001/", {
     signal: AbortSignal.timeout(30000),
   });
-  if (!response.ok || !(await response.text()).includes("Browse Monsters")) {
+  if (!response.ok || !(await response.text()).includes("Browse monsters")) {
     throw new Error(`Standalone homepage failed: HTTP ${response.status}`);
   }
   process.stdout.write("Standalone smoke test: build-id and homepage HTTP 200\n");
