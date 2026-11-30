@@ -89,22 +89,29 @@ export function CardTab({
 
 export function MonsterCardLevelTab({ monster }: MonsterCardHeaderProps) {
   const hasArtwork = !!(monster.paperforgeId || monster.customArtwork);
+  const isPlain = !monster.hazard && !monster.members?.length;
+  const hasSize = isPlain && !monster.legendary && monster.size !== "medium";
+  // Medium is the default size, so only the level (or "Minion") is shown.
+  const descriptor = monster.hazard
+    ? "Hazard"
+    : monster.members?.length
+      ? "Legendary team"
+      : monster.legendary
+        ? `Legendary ${formatSizeKind(monster)}`
+        : [monster.minion && "Minion", hasSize && monster.size]
+            .filter(Boolean)
+            .join(", ");
+  const showLevel = monster.levelInt !== 0 || !descriptor;
 
   return (
     <CardTab hasArtwork={hasArtwork}>
-      {monster.levelInt !== 0 && (
+      {showLevel && (
         <>
           Lvl <Level level={monster.level} />
-          {monster.legendary ? " " : ", "}
+          {descriptor && (monster.legendary ? " " : ", ")}
         </>
       )}
-      {monster.hazard
-        ? "Hazard"
-        : monster.members?.length
-          ? "Legendary team"
-          : monster.legendary
-            ? `Legendary ${formatSizeKind(monster)}`
-            : `${monster.minion ? "Minion " : ""}${monster.size}`}
+      {descriptor}
       {!!monster.members?.length && monster.kind && ` ${monster.kind}`}
     </CardTab>
   );

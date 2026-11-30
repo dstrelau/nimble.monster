@@ -23,9 +23,7 @@ describe("monster card level tab", () => {
         />
       );
       expect(screen.getByText(/Lvl/)).toHaveTextContent(
-        legendary
-          ? "Lvl 1/2 Legendary Keeper of Forgotten Names"
-          : "Lvl 1/2, medium"
+        legendary ? "Lvl 1/2 Legendary Keeper of Forgotten Names" : "Lvl 1/2"
       );
       if (!legendary)
         expect(
@@ -33,6 +31,45 @@ describe("monster card level tab", () => {
         ).not.toBeInTheDocument();
     }
   );
+});
+
+describe("monster card level tab size", () => {
+  it.each([
+    [false, "medium", "Lvl 1"],
+    [false, "small", "Lvl 1, small"],
+    [true, "medium", "Lvl 1, Minion"],
+    [true, "small", "Lvl 1, Minion, small"],
+  ] as const)("minion=%s size=%s shows %s", (minion, size, text) => {
+    render(
+      <MonsterCardLevelTab
+        monster={{
+          ...TROLL_HUNTER,
+          legendary: false,
+          minion,
+          size,
+          level: "1",
+          levelInt: 1,
+        }}
+      />
+    );
+    expect(screen.getByText(/Lvl/)).toHaveTextContent(text);
+  });
+
+  it("shows only Minion for a level-0 medium minion", () => {
+    render(
+      <MonsterCardLevelTab
+        monster={{
+          ...TROLL_HUNTER,
+          legendary: false,
+          minion: true,
+          size: "medium",
+          level: "0",
+          levelInt: 0,
+        }}
+      />
+    );
+    expect(screen.getByText("Minion")).toBeInTheDocument();
+  });
 });
 
 describe("monster card header", () => {
