@@ -13,7 +13,10 @@ import {
 } from "@/app/%5Factions/_spellSchool/contract";
 import { IconPicker } from "@/app/items/IconPicker";
 import { ConditionValidationIcon } from "@/components/condition/ConditionValidationIcon";
-import { resolveItemColor } from "@/components/item/colors";
+import {
+  DEFAULT_SCHOOL_COLOR,
+  resolveItemColor,
+} from "@/components/item/colors";
 import { DiscordLoginButton } from "@/components/layout/DiscordLoginButton";
 import { Card } from "@/components/school/Card";
 import { BuildView } from "@/components/shared/BuildView";
@@ -141,7 +144,8 @@ export default function BuildSchoolView({
       name: existingSchool?.name ?? "",
       description: existingSchool?.description ?? "",
       imageIcon: existingSchool?.imageIcon ?? "",
-      imageColor: resolveItemColor(existingSchool?.imageColor) ?? "",
+      imageColor:
+        resolveItemColor(existingSchool?.imageColor) ?? DEFAULT_SCHOOL_COLOR,
       spells: existingSchool?.spells
         ? existingSchool.spells
             .sort((a, b) => {

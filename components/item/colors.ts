@@ -17,6 +17,9 @@ export const ITEM_COLOR_KEYS: string[] = [
   "stone-800", // charcoal
 ];
 
+// Near-black charcoal, for spell schools that have no color of their own.
+export const DEFAULT_SCHOOL_COLOR = "stone-800";
+
 export const FG_COLOR_CLASSES: Record<string, string> = {
   "pink-700":
     "fill-pink-700 stroke-pink-900 dark:fill-pink-900 dark:stroke-pink-700",

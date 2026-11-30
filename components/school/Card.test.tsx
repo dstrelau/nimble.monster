@@ -286,24 +286,21 @@ describe("card layout", () => {
     expect(screen.queryByText("Cantrips")).not.toBeInTheDocument();
   });
 
-  it("tints the card from the school's color and ignores unknown colors", () => {
+  it("tints the card from the school's color, defaulting to charcoal", () => {
     const { container, rerender } = render(
       <Card
         spellSchool={{ ...withoutLegacy, imageColor: "blue-600" }}
         link={false}
       />
     );
-    expect(container.querySelector("[data-slot=card]")).toHaveClass(
-      "[--backdrop-c1:var(--color-blue-600)]"
-    );
-    rerender(
-      <Card
-        spellSchool={{ ...withoutLegacy, imageColor: "not-a-color" }}
-        link={false}
-      />
-    );
-    expect(
-      container.querySelector("[data-slot=card]")?.className
-    ).not.toContain("--backdrop-c1");
+    const card = () => container.querySelector("[data-slot=card]");
+    expect(card()).toHaveClass("[--backdrop-c1:var(--color-blue-600)]");
+    for (const imageColor of [undefined, "not-a-color"]) {
+      rerender(
+        <Card spellSchool={{ ...withoutLegacy, imageColor }} link={false} />
+      );
+      expect(card()).toHaveClass("[--backdrop-c1:var(--color-stone-800)]");
+    }
+    expect(container.querySelector("svg.fill-white")).not.toBeInTheDocument();
   });
 });

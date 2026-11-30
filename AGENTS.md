@@ -51,6 +51,7 @@
 
 - Browser-test affected routes/entity types for UI or data-loading changes: loading finishes, active navigation is correct, requests succeed, and no relevant browser/server errors occur. For shared server/client output, test both client navigation and full reload after compilation settles; investigate hydration errors rather than dismissing them as HMR.
 - Load the browser skill and use installed `agent-browser` against the managed service. Capture at 2× scale (`agent-browser set viewport 1280 720 2`). Save review media in `.amp/in/artifacts/`, inspect it, and embed screenshots for UI fixes when practical. Keep scratch output in `tmp/`.
+- Dark mode: next-themes sets `data-theme` on `<html>` (not a `dark` class, so adding the class does nothing). Toggle it in agent-browser by storing the theme, then reloading: `agent-browser eval "localStorage.setItem('theme','dark')"` followed by `agent-browser open <url>`; use `'light'` to switch back. Confirm with `agent-browser eval "document.documentElement.dataset.theme"`.
 - For entity lists, server-load/dehydrate only the active entity's initial page plus shared counts; use client requests for filtering/pagination, not every entity dataset.
 - Audit shared URL/rendering helper call sites before changing them. Keep section-specific navigation links local rather than changing canonical entity URLs.
 - Verify debugging hypotheses with logs/network evidence. Inspect raw CDP events before concluding security headers such as `Origin` are absent.

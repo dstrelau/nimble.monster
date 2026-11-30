@@ -12,6 +12,7 @@ import { EntityReactions } from "@/components/EntityReactions";
 import { GameIcon } from "@/components/icons/GameIcon";
 import {
   BACKDROP_COLOR_CLASSES,
+  DEFAULT_SCHOOL_COLOR,
   resolveItemColor,
 } from "@/components/item/colors";
 import { Link } from "@/components/layout/Link";
@@ -299,11 +300,10 @@ export function Card({
     return target.kind === kind ? `${target.distance}.` : undefined;
   };
 
-  const color = resolveItemColor(spellSchool.imageColor);
+  const color =
+    resolveItemColor(spellSchool.imageColor) ?? DEFAULT_SCHOOL_COLOR;
   // The same tint as the header gradient's start, so pips and icons match it.
   const accent = "text-(--spell-accent)";
-  const hero = (text: string) =>
-    color ? `${text} text-white` : cn(text, "text-center");
 
   const current = spellSchool.spells.filter((s) => s.version !== 2);
   const regularSpells = current.filter((s) => !s.utility);
@@ -331,12 +331,10 @@ export function Card({
   const card = (
     <UICard
       className={cn(
-        color && BACKDROP_COLOR_CLASSES[color],
+        BACKDROP_COLOR_CLASSES[color],
         // Accents: the header's start tint on the light card; lightened with
         // white on the dark card, where the dark tint falls below 3:1.
-        color
-          ? "[--spell-accent:color-mix(in_oklab,var(--backdrop-c1)_80%,black)] dark:[--spell-accent:color-mix(in_oklab,var(--backdrop-c1)_65%,white)]"
-          : "[--spell-accent:var(--muted-foreground)]",
+        "[--spell-accent:color-mix(in_oklab,var(--backdrop-c1)_80%,black)] dark:[--spell-accent:color-mix(in_oklab,var(--backdrop-c1)_65%,white)]",
         mini && "mx-auto w-full max-w-sm",
         className,
         selectable && selected && "ring-2 ring-amber-500"
@@ -345,36 +343,25 @@ export function Card({
     >
       <div className="-mt-4">
         <div
-          className={cn(
-            "relative space-y-1.5 overflow-hidden rounded-t-xl px-4 pt-4",
-            color ? "pb-4" : "pb-0"
-          )}
-          style={
-            color
-              ? {
-                  background:
-                    // Lightness is capped so white text keeps 4.5:1 on pale colors.
-                    "linear-gradient(135deg, color-mix(in oklab, oklch(from var(--backdrop-c1) min(l, 0.675) c h) 80%, black), color-mix(in oklab, var(--backdrop-c1) 45%, black))",
-                }
-              : undefined
-          }
+          className="relative space-y-1.5 overflow-hidden rounded-t-xl px-4 pt-4 pb-4"
+          style={{
+            background:
+              // Lightness is capped so white text keeps 4.5:1 on pale colors.
+              "linear-gradient(135deg, color-mix(in oklab, oklch(from var(--backdrop-c1) min(l, 0.675) c h) 80%, black), color-mix(in oklab, var(--backdrop-c1) 45%, black))",
+          }}
         >
-          {color && spellSchool.imageIcon && (
+          {spellSchool.imageIcon && (
             <GameIcon
               iconId={spellSchool.imageIcon}
               aria-hidden="true"
               className="pointer-events-none absolute -top-6 -right-6 size-44 fill-white opacity-20"
             />
           )}
-          <CardTitle
-            className={hero(
-              "relative text-3xl font-bold uppercase leading-tight font-slab"
-            )}
-          >
+          <CardTitle className="relative text-3xl font-bold uppercase leading-tight font-slab text-white">
             {effectiveLink ? (
               <Link
                 href={getSpellSchoolUrl(spellSchool)}
-                className={color ? "text-inherit" : undefined}
+                className="text-inherit"
               >
                 {spellSchool.name}
               </Link>
@@ -383,15 +370,10 @@ export function Card({
             )}
           </CardTitle>
           {mini || (
-            <CardDescription className={color ? "text-white/90" : undefined}>
+            <CardDescription className="text-white/90">
               {spellSchool.description && (
                 <FormattedText
-                  className={cn(
-                    "relative text-base italic [&_p_~_p]:mt-0.5",
-                    color
-                      ? "text-white/90"
-                      : "text-center text-muted-foreground"
-                  )}
+                  className="relative text-base italic [&_p_~_p]:mt-0.5 text-white/90"
                   content={spellSchool.description}
                   conditions={conditions.allConditions}
                 />
