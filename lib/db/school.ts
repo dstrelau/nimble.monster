@@ -66,6 +66,8 @@ const toSpellSchoolMini = (s: SpellSchoolRow): SpellSchoolMini => ({
   id: s.id,
   name: s.name,
   visibility: s.visibility as "public" | "private",
+  imageIcon: s.imageIcon ?? undefined,
+  imageColor: s.imageColor ?? undefined,
   createdAt: s.createdAt ? new Date(s.createdAt) : new Date(),
   likeCount: s.likeCount,
 });
@@ -448,6 +450,8 @@ export interface CreateSpellSchoolInput {
   name: string;
   description?: string;
   visibility: "public" | "private";
+  imageIcon?: string;
+  imageColor?: string;
   spells?: Array<{
     name: string;
     tier: number;
@@ -487,6 +491,8 @@ export const createSpellSchool = async (
     name: input.name,
     description: input.description || undefined,
     visibility: input.visibility,
+    imageIcon: input.imageIcon || undefined,
+    imageColor: input.imageColor || undefined,
     creatorId: userResult[0].id,
   });
 
@@ -563,6 +569,8 @@ export const updateSpellSchool = async (
       name: input.name,
       description: input.description || undefined,
       visibility: input.visibility,
+      imageIcon: input.imageIcon || null,
+      imageColor: input.imageColor || null,
       updatedAt: new Date().toISOString(),
     })
     .where(eq(spellSchools.id, input.id));

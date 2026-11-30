@@ -503,6 +503,8 @@ export async function commitOfficialSpellSchoolsAction(sessionKey: string) {
       id: school.id,
       name: school.attributes.name,
       description: school.attributes.description,
+      imageIcon: school.attributes.imageIcon,
+      imageColor: school.attributes.imageColor,
       spells: school.attributes.spells.map((s) => ({
         ...s,
         target: s.target

@@ -51,6 +51,10 @@ export function compareSpellSchools(
   if (uploaded.name !== existing.name) return "updated";
   if ((uploaded.description ?? "") !== (existing.description ?? ""))
     return "updated";
+  if ((uploaded.imageIcon ?? "") !== (existing.imageIcon ?? ""))
+    return "updated";
+  if ((uploaded.imageColor ?? "") !== (existing.imageColor ?? ""))
+    return "updated";
   if (!compareSpells(uploaded.spells, existing.spells)) return "updated";
 
   return "unchanged";

@@ -34,6 +34,8 @@ export const upsertOfficialSpellSchool = async (input: {
   id?: string;
   name: string;
   description?: string;
+  imageIcon?: string;
+  imageColor?: string;
   spells: Array<{
     name: string;
     tier: number;
@@ -71,6 +73,8 @@ export const upsertOfficialSpellSchool = async (input: {
       .update(spellSchools)
       .set({
         description: input.description || null,
+        imageIcon: input.imageIcon || null,
+        imageColor: input.imageColor || null,
         sourceId: input.sourceId || null,
         updatedAt: new Date().toISOString(),
       })
@@ -81,6 +85,8 @@ export const upsertOfficialSpellSchool = async (input: {
       id: schoolId,
       name: input.name,
       description: input.description || null,
+      imageIcon: input.imageIcon || null,
+      imageColor: input.imageColor || null,
       visibility: "public",
       creatorId: OFFICIAL_USER_ID,
       sourceId: input.sourceId || null,
@@ -203,6 +209,8 @@ export const findOfficialSpellSchoolsByNames = async (
       createdAt: row.createdAt ? new Date(row.createdAt) : new Date(),
       updatedAt: row.updatedAt ? new Date(row.updatedAt) : new Date(),
       description: row.description || undefined,
+      imageIcon: row.imageIcon ?? undefined,
+      imageColor: row.imageColor ?? undefined,
       spells: mappedSpells,
       creator: {
         id: OFFICIAL_USER_ID,

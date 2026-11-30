@@ -18,6 +18,7 @@ vi.mock("next-auth/react", () => ({
   }),
 }));
 vi.mock("@/components/school/Card", () => ({ Card: () => null }));
+vi.mock("@/app/items/IconPicker", () => ({ IconPicker: () => null }));
 vi.mock("@/components/condition/ConditionValidationIcon", () => ({
   ConditionValidationIcon: () => null,
 }));

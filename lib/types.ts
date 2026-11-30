@@ -508,6 +508,8 @@ export interface SpellSchoolMini {
   name: string;
   visibility: SpellSchoolVisibility;
   spellCount?: number;
+  imageIcon?: string;
+  imageColor?: string;
   createdAt: Date;
   likeCount?: number;
 }

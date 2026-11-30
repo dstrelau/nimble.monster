@@ -11,7 +11,9 @@ import {
   createSpellSchool,
   updateSpellSchool,
 } from "@/app/%5Factions/_spellSchool/contract";
+import { IconPicker } from "@/app/items/IconPicker";
 import { ConditionValidationIcon } from "@/components/condition/ConditionValidationIcon";
+import { resolveItemColor } from "@/components/item/colors";
 import { DiscordLoginButton } from "@/components/layout/DiscordLoginButton";
 import { Card } from "@/components/school/Card";
 import { BuildView } from "@/components/shared/BuildView";
@@ -106,6 +108,8 @@ const formSchema = z.object({
   id: z.union([z.literal(""), z.uuid()]),
   name: z.string().min(1, "School name is required"),
   description: z.string().optional(),
+  imageIcon: z.string().optional(),
+  imageColor: z.string().optional(),
   spells: z.array(spellSchema),
   visibility: z.enum(["public", "private"]),
 });
@@ -136,6 +140,8 @@ export default function BuildSchoolView({
       id: existingSchool?.id ?? "",
       name: existingSchool?.name ?? "",
       description: existingSchool?.description ?? "",
+      imageIcon: existingSchool?.imageIcon ?? "",
+      imageColor: resolveItemColor(existingSchool?.imageColor) ?? "",
       spells: existingSchool?.spells
         ? existingSchool.spells
             .sort((a, b) => {
@@ -222,6 +228,8 @@ export default function BuildSchoolView({
       id: watchedValues.id || Math.random().toString(36).slice(2),
       name: watchedValues.name || "Untitled School",
       description: watchedValues.description || undefined,
+      imageIcon: watchedValues.imageIcon || undefined,
+      imageColor: watchedValues.imageColor || undefined,
       visibility: watchedValues.visibility,
       spells: spells.sort((a, b) => {
         if (a.tier !== b.tier) return a.tier - b.tier;
@@ -322,6 +330,28 @@ export default function BuildSchoolView({
                     </FormLabel>
                     <FormControl>
                       <Textarea className="min-h-[100px]" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="imageIcon"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Icon</FormLabel>
+                    <FormControl>
+                      <IconPicker
+                        selectedIcon={field.value || undefined}
+                        selectedColor={watchedValues.imageColor || undefined}
+                        onIconSelect={(iconId) => field.onChange(iconId || "")}
+                        onColorSelect={(color) =>
+                          form.setValue("imageColor", color || "")
+                        }
+                        showColorPicker={true}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

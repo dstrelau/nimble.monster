@@ -11,6 +11,8 @@
       "attributes": {
         "name": "Hexbinder Spells",
         "description": "",
+        "imageIcon": "cauldron",
+        "imageColor": "fuchsia-600",
         "spells": [
           {
             "name": "Misery",

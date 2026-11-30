@@ -34,6 +34,8 @@ export interface JSONAPISpellSchool {
   attributes: {
     name: string;
     description?: string;
+    imageIcon?: string;
+    imageColor?: string;
     spells: JSONAPISpell[];
   };
 }
@@ -117,6 +119,14 @@ export function validateOfficialSpellSchoolsJSON(data: unknown): {
       throw new Error(
         `Invalid spell school at index ${index} ("${attrs.name}"): description must be a string`
       );
+    }
+
+    for (const field of ["imageIcon", "imageColor"] as const) {
+      if (attrs[field] !== undefined && typeof attrs[field] !== "string") {
+        throw new Error(
+          `Invalid spell school at index ${index} ("${attrs.name}"): ${field} must be a string`
+        );
+      }
     }
 
     if (!Array.isArray(attrs.spells)) {

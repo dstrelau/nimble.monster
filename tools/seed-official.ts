@@ -173,6 +173,8 @@ async function seedSpellSchools(json: unknown): Promise<number> {
       id: school.id,
       name: school.attributes.name,
       description: school.attributes.description,
+      imageIcon: school.attributes.imageIcon,
+      imageColor: school.attributes.imageColor,
       // Target normalization mirrors app/admin/actions.ts.
       spells: school.attributes.spells.map((s) => ({
         ...s,

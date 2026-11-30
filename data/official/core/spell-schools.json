@@ -10,7 +10,9 @@
       "type": "spell-schools",
       "attributes": {
         "name": "Fire Spells",
-        "description": "Wield the destructive and empowering forces of flame.",
+        "description": "Deal high, consistent damage at long range. Some fire spells can inflict Smoldering and gain additional destructive effects against Smoldering enemies.",
+        "imageIcon": "flame",
+        "imageColor": "red-700",
         "spells": [
           {
             "name": "Hearth & Home",
@@ -125,7 +127,9 @@
       "type": "spell-schools",
       "attributes": {
         "name": "Ice Spells",
-        "description": "Command the freezing cold to hinder and shatter your foes.",
+        "description": "Deal medium damage at long range, with a focus on controlling the battlefield and protecting the spellcaster. Some ice spells have additional effects against Hampered targets.",
+        "imageIcon": "snowflake-1",
+        "imageColor": "sky-700",
         "spells": [
           {
             "name": "Cryosleep",
@@ -246,7 +250,9 @@
       "type": "spell-schools",
       "attributes": {
         "name": "Lightning Spells",
-        "description": "Channel the raw power of storms and electricity.",
+        "description": "Deal very high damage at medium range with a focus on teleporting around the battlefield and taking advantage of creatures equipped with metal. However, some lightning spells may fail to find ground and damage the spellcaster instead.",
+        "imageIcon": "lightning-branches",
+        "imageColor": "blue-600",
         "spells": [
           {
             "name": "Sparkfetch",
@@ -368,7 +374,9 @@
       "type": "spell-schools",
       "attributes": {
         "name": "Necrotic Spells",
-        "description": "Draw upon the forces of death and shadow.",
+        "description": "Summon horrible minions or manipulate and trap targets. Some risky necrotic spells prey upon damaged creatures, sapping their very life force—but frequently fail to distinguish between friend and foe.",
+        "imageIcon": "skull-crack",
+        "imageColor": "olive-600",
         "spells": [
           {
             "name": "Shadow Blast",
@@ -521,7 +529,9 @@
       "type": "spell-schools",
       "attributes": {
         "name": "Radiant Spells",
-        "description": "Harness divine light to heal, protect, and punish.",
+        "description": "Can obliterate the unholy, the fearful, and those who would dare harm you or your allies. Equally effective at a distance or in melee. Other spells can protect, mend Wounds, and even restore creatures back to life!",
+        "imageIcon": "sunbeams",
+        "imageColor": "amber-500",
         "spells": [
           {
             "name": "Lifebinding Spirit",
@@ -659,7 +669,9 @@
       "type": "spell-schools",
       "attributes": {
         "name": "Wind Spells",
-        "description": "Control the air itself to move, protect, and cut.",
+        "description": "Aid in moving friend and foe alike around the battlefield. They can also slice and cut through entire groups of foes and viciously deal extra damage on critical hits.",
+        "imageIcon": "whirlwind",
+        "imageColor": "teal-700",
         "spells": [
           {
             "name": "Lesser Windform",

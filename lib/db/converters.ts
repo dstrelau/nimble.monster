@@ -160,6 +160,8 @@ interface SpellSchoolRow {
   name: string;
   description: string | null;
   visibility: string | null;
+  imageIcon?: string | null;
+  imageColor?: string | null;
   createdAt: string | null;
   updatedAt: string | null;
   creator: UserRow;
@@ -447,11 +449,16 @@ export const toSubclass = (s: SubclassRow): Subclass => {
 };
 
 export const toSpellSchoolMini = (
-  s: Pick<SpellSchoolRow, "id" | "name" | "visibility" | "createdAt">
+  s: Pick<
+    SpellSchoolRow,
+    "id" | "name" | "visibility" | "createdAt" | "imageIcon" | "imageColor"
+  >
 ): SpellSchoolMini => ({
   id: s.id,
   name: s.name,
   visibility: s.visibility as SpellSchoolMini["visibility"],
+  imageIcon: s.imageIcon ?? undefined,
+  imageColor: s.imageColor ?? undefined,
   createdAt: s.createdAt ? new Date(s.createdAt) : new Date(),
 });
 

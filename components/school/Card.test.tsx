@@ -213,3 +213,97 @@ describe("legacy spell sections", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe("card layout", () => {
+  const withoutLegacy = {
+    ...school,
+    spells: school.spells.filter((s) => s.version !== 2),
+  };
+
+  it("never shows a stat bar", () => {
+    const { rerender } = render(
+      <Card spellSchool={withoutLegacy} link={false} mini />
+    );
+    expect(screen.queryByText("1 cantrip")).not.toBeInTheDocument();
+    expect(screen.queryByText("Tiers 1–3")).not.toBeInTheDocument();
+    rerender(<Card spellSchool={withoutLegacy} link={false} />);
+    expect(screen.queryByText("1 cantrip")).not.toBeInTheDocument();
+  });
+
+  it.each([false, true])(
+    "omits Single Target but keeps other target types (mini: %s)",
+    (mini) => {
+      const spell = withoutLegacy.spells[0];
+      render(
+        <Card
+          spellSchool={{
+            ...withoutLegacy,
+            spells: [
+              {
+                ...spell,
+                id: "a",
+                name: "Bolt",
+                target: { type: "single", kind: "range", distance: 6 },
+              },
+              {
+                ...spell,
+                id: "b",
+                name: "Chain",
+                target: { type: "single+", kind: "range", distance: 6 },
+              },
+              {
+                ...spell,
+                id: "c",
+                name: "Burst",
+                target: { type: "aoe", kind: "reach", distance: 2 },
+              },
+            ],
+          }}
+          link={false}
+          mini={mini}
+        />
+      );
+      expect(screen.queryByText(/Single Target(?!\+)/)).toBeNull();
+      expect(screen.getByText(/Single Target\+/)).toBeInTheDocument();
+      expect(screen.getByText(/AoE/)).toBeInTheDocument();
+    }
+  );
+
+  it("marks each mini spell with its tier number, C for cantrips", () => {
+    render(<Card spellSchool={withoutLegacy} link={false} mini />);
+    expect(screen.getByText("C")).toBeInTheDocument();
+    expect(screen.getByText("3")).toBeInTheDocument();
+    expect(screen.queryByText("Tier 3")).not.toBeInTheDocument();
+  });
+
+  it("groups full-card spells under tier headings, not mini cards", () => {
+    const { rerender } = render(
+      <Card spellSchool={withoutLegacy} link={false} />
+    );
+    expect(screen.getByText("Cantrips")).toBeInTheDocument();
+    expect(screen.getByText("Tier 3")).toBeInTheDocument();
+    rerender(<Card spellSchool={withoutLegacy} link={false} mini />);
+    expect(screen.queryByText("Cantrips")).not.toBeInTheDocument();
+  });
+
+  it("tints the card from the school's color and ignores unknown colors", () => {
+    const { container, rerender } = render(
+      <Card
+        spellSchool={{ ...withoutLegacy, imageColor: "blue-600" }}
+        link={false}
+      />
+    );
+    expect(container.querySelector("[data-slot=card]")).toHaveClass(
+      "[--backdrop-c1:var(--color-blue-600)]"
+    );
+    rerender(
+      <Card
+        spellSchool={{ ...withoutLegacy, imageColor: "not-a-color" }}
+        link={false}
+      />
+    );
+    expect(
+      container.querySelector("[data-slot=card]")?.className
+    ).not.toContain("--backdrop-c1");
+  });
+});

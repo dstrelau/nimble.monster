@@ -47,7 +47,8 @@ export type EntityImageType =
   | "companion"
   | "family"
   | "item"
-  | "collection";
+  | "collection"
+  | "spellSchool";
 export type EntityImageTheme = "light" | "dark";
 export type GenerationStatus = "generating" | "completed" | "failed";
 export type SubclassVisibility = "public" | "private";
@@ -583,6 +584,8 @@ export const spellSchools = sqliteTable(
     createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
     updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`),
     likeCount: integer("like_count").notNull().default(0),
+    imageIcon: text("image_icon"),
+    imageColor: text("image_color"),
   },
   (table) => [index("idx_spell_schools_user_id").on(table.creatorId)]
 );

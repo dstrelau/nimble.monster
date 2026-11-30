@@ -268,6 +268,8 @@ const toSpellSchoolMiniFromRow = (
   name: s.name,
   visibility: (s.visibility ?? "public") as "public" | "private",
   spellCount,
+  imageIcon: s.imageIcon ?? undefined,
+  imageColor: s.imageColor ?? undefined,
   createdAt: s.createdAt ? new Date(s.createdAt) : new Date(),
   likeCount: s.likeCount,
 });

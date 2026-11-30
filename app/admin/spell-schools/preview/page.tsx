@@ -66,7 +66,13 @@ export default async function PreviewSpellSchoolsPage({
   const existingMap = await findOfficialSpellSchoolsByNames(spellSchoolNames);
 
   const items: SpellSchoolWithDiff[] = sessionData.spellSchools.map((sc) => {
-    const { name, description, spells: jsonSpells } = sc.attributes;
+    const {
+      name,
+      description,
+      imageIcon,
+      imageColor,
+      spells: jsonSpells,
+    } = sc.attributes;
 
     const spells: Spell[] = jsonSpells.map((s, i) => ({
       id: `preview-${i}`,
@@ -90,6 +96,8 @@ export default async function PreviewSpellSchoolsPage({
       id: "",
       name,
       description,
+      imageIcon,
+      imageColor,
       visibility: "public",
       spells,
       creator: {
