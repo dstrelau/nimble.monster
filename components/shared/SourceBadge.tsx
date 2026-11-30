@@ -2,7 +2,6 @@ import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { ReferencePopover } from "@/components/shared/ReferencePopover";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import type { Source } from "@/lib/types";
 
 interface SourceBadgeProps {
@@ -19,13 +18,7 @@ export const SourceBadge = ({
       label={source.name}
       trigger={
         <Badge variant="outline" asChild>
-          <Button
-            type="button"
-            variant="link"
-            className="h-auto px-2 py-0.5 text-xs"
-          >
-            {source.abbreviation}
-          </Button>
+          <button type="button">{source.abbreviation}</button>
         </Badge>
       }
     >
