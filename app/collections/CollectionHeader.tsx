@@ -87,7 +87,7 @@ export function CollectionHeader({
   return (
     <div className="flex justify-between items-start mb-6">
       <div className="w-full">
-        <div className="flex justify-between items-start">
+        <div className="flex flex-wrap justify-between items-start gap-2">
           <div className="flex gap-2 items-center">
             <h1 className="text-3xl font-black">{collection.name}</h1>
             {collection.visibility === "private" && (
@@ -97,7 +97,7 @@ export function CollectionHeader({
               />
             )}
           </div>
-          <div className="flex gap-2 print:hidden">
+          <div className="flex flex-wrap gap-2 print:hidden">
             <EntityReactions
               entityType="collection"
               entityId={collection.id}
