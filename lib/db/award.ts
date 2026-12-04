@@ -14,6 +14,7 @@ import type {
   Subclass,
 } from "@/lib/types";
 import { toItem } from "../services/items/converters";
+import { loadItemRemixSources } from "../services/items/loader";
 import { toMonster } from "../services/monsters/converters";
 import {
   parseJsonField,
@@ -860,6 +861,11 @@ async function loadItemsForAward(
     awardsByItem.set(row.itemId, existing);
   }
 
+  const remixSources = await loadItemRemixSources(
+    db,
+    itemRows.map((row) => row.items.remixedFromId)
+  );
+
   return itemRows
     .map((row) =>
       toItem({
@@ -869,6 +875,9 @@ async function loadItemsForAward(
         itemAwards: (awardsByItem.get(row.items.id) || []).map((a) => ({
           award: a,
         })),
+        remixedFrom: row.items.remixedFromId
+          ? (remixSources.get(row.items.remixedFromId) ?? null)
+          : null,
       })
     )
     .sort((a, b) => a.name.localeCompare(b.name));

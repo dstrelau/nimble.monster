@@ -43,11 +43,33 @@ const toAwardFromRow = (a: AwardRow) => ({
   updatedAt: a.updatedAt ? new Date(a.updatedAt) : new Date(),
 });
 
+export interface ItemRemixSource {
+  id: string;
+  name: string;
+  creator: UserRow;
+}
+
 export interface ItemFullData {
   item: typeof items.$inferSelect;
   creator: UserRow;
   source: SourceRow | null;
   awards: AwardRow[];
+  remixedFrom: ItemRemixSource | null;
+}
+
+// Loads the items that the given items were remixed from, keyed by item id.
+export async function loadItemRemixSources(
+  db: Database,
+  remixedFromIds: Array<string | null>
+): Promise<Map<string, ItemRemixSource>> {
+  const ids = [...new Set(remixedFromIds.filter((id) => id !== null))];
+  if (!ids.length) return new Map();
+  const rows = await db
+    .select({ id: items.id, name: items.name, creator: users })
+    .from(items)
+    .innerJoin(users, eq(items.creatorId, users.id))
+    .where(inArray(items.id, ids));
+  return new Map(rows.map((row) => [row.id, row]));
 }
 
 export const toItemFromFullData = (data: ItemFullData): Item => ({
@@ -70,6 +92,12 @@ export const toItemFromFullData = (data: ItemFullData): Item => ({
   creator: toUserFromRow(data.creator),
   source: toSourceFromRow(data.source),
   awards: data.awards.map(toAwardFromRow),
+  remixedFromId: data.item.remixedFromId,
+  remixedFrom: data.remixedFrom && {
+    id: data.remixedFrom.id,
+    name: data.remixedFrom.name,
+    creator: toUserFromRow(data.remixedFrom.creator),
+  },
 });
 
 export async function loadItemFullData(
@@ -94,6 +122,10 @@ export async function loadItemFullData(
     existing.push(row.award);
     awardsByItem.set(row.itemId, existing);
   }
+  const remixSources = await loadItemRemixSources(
+    db,
+    itemRows.map((row) => row.items.remixedFromId)
+  );
   const result = new Map<string, ItemFullData>();
   for (const row of itemRows)
     result.set(row.items.id, {
@@ -101,6 +133,9 @@ export async function loadItemFullData(
       creator: row.users,
       source: row.sources,
       awards: awardsByItem.get(row.items.id) || [],
+      remixedFrom: row.items.remixedFromId
+        ? (remixSources.get(row.items.remixedFromId) ?? null)
+        : null,
     });
   return result;
 }

@@ -104,6 +104,7 @@ import type {
 import type { CursorData } from "@/lib/utils/cursor";
 import { decodeCursor, encodeCursor } from "@/lib/utils/cursor";
 import { isValidUUID } from "@/lib/utils/validation";
+import { type ItemRemixSource, loadItemRemixSources } from "../items/loader";
 import type { Item, ItemMini, ItemRarity } from "../items/types";
 import type {
   BestiaryEntry,
@@ -720,6 +721,7 @@ interface ItemFullData {
   creator: UserRow;
   source: SourceRow | null;
   awards: AwardRow[];
+  remixedFrom: ItemRemixSource | null;
 }
 
 const toItemFromFullData = (data: ItemFullData): Item => ({
@@ -739,6 +741,12 @@ const toItemFromFullData = (data: ItemFullData): Item => ({
   creator: toUserFromRow(data.creator),
   source: toSourceFromRow(data.source),
   awards: data.awards.map(toAwardFromRow),
+  remixedFromId: data.item.remixedFromId,
+  remixedFrom: data.remixedFrom && {
+    id: data.remixedFrom.id,
+    name: data.remixedFrom.name,
+    creator: toUserFromRow(data.remixedFrom.creator),
+  },
 });
 
 export const listPublicCollections = async ({
@@ -1677,12 +1685,20 @@ export const findPublicCollectionById = async (
       awardsByItem.set(row.itemId, existing);
     }
 
+    const remixSources = await loadItemRemixSources(
+      db,
+      itemRows.map((row) => row.items.remixedFromId)
+    );
+
     for (const row of itemRows) {
       const fullData: ItemFullData = {
         item: row.items,
         creator: row.users,
         source: row.sources,
         awards: awardsByItem.get(row.items.id) || [],
+        remixedFrom: row.items.remixedFromId
+          ? (remixSources.get(row.items.remixedFromId) ?? null)
+          : null,
       };
       itemsData.push(toItemFromFullData(fullData));
     }

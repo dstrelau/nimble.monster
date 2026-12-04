@@ -2,6 +2,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Item } from "@/lib/services/items";
 import type { User } from "@/lib/types";
+import { getItemUrl } from "@/lib/utils/url";
 import { Card } from "./Card";
 
 const cardFooterLayoutMock = vi.hoisted(() => vi.fn((_props: unknown) => null));
@@ -81,6 +82,67 @@ describe("Item Card", () => {
     expect(cardFooterLayoutMock.mock.calls[0]?.[0]).toEqual(
       expect.objectContaining({ attributionSize: "print" })
     );
+  });
+
+  describe("remix attribution", () => {
+    const original = {
+      id: "00000000-0000-4000-8000-000000000004",
+      name: "Ring of Truth",
+      creator: {
+        id: "original-creator",
+        discordId: "1234",
+        username: "original",
+        displayName: "Original Author",
+      },
+    };
+    const remix: Item = {
+      id: "00000000-0000-4000-8000-000000000005",
+      name: "Ring of Lies",
+      description: "Description",
+      rarity: "rare",
+      visibility: "public",
+      creator,
+      remixedFrom: original,
+      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+    };
+
+    it("links the original item and its creator when they differ", () => {
+      const { getByText, getByRole } = render(
+        <Card item={remix} creator={creator} hideActions />
+      );
+      expect(getByText(/remixed from/)).toBeInTheDocument();
+      expect(getByRole("link", { name: "Ring of Truth" })).toHaveAttribute(
+        "href",
+        getItemUrl(original)
+      );
+      expect(
+        getByRole("link", { name: /Original Author/ })
+      ).toBeInTheDocument();
+    });
+
+    it("omits the creator when remixing your own item", () => {
+      const { queryByText, getByText } = render(
+        <Card
+          item={{ ...remix, remixedFrom: { ...original, creator } }}
+          creator={creator}
+          hideActions
+        />
+      );
+      expect(getByText("Ring of Truth")).toBeInTheDocument();
+      expect(queryByText("Creator")).toBeNull();
+    });
+
+    it.each([
+      ["compact", { compact: true }],
+      ["noInteractive", { noInteractive: true }],
+      ["selectable", { selectable: true }],
+    ])("is hidden when %s", (_name, props) => {
+      const { queryByText } = render(
+        <Card item={remix} creator={creator} hideActions {...props} />
+      );
+      expect(queryByText(/remixed from/)).toBeNull();
+    });
   });
 
   describe("layout", () => {

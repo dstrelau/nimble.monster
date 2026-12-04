@@ -17,6 +17,13 @@ const ITEM_LAB_CREATOR: User = {
   displayName: "Fixture Maker",
 };
 
+const ITEM_LAB_ORIGINAL_CREATOR: User = {
+  id: "item-lab-original-creator",
+  discordId: "item-lab-original",
+  username: "original-maker",
+  displayName: "Original Maker",
+};
+
 const ITEM_LAB_SOURCE: Source = {
   id: "item-lab-source",
   name: "The Fixture Compendium",
@@ -137,6 +144,40 @@ export const ITEM_CONTENT_FIXTURES = [
       imageBackdrop: "icon",
       source: ITEM_LAB_SOURCE,
       awards: [ITEM_LAB_AWARD],
+    }),
+  },
+  {
+    label: "Remixed from another creator",
+    description: "The remix line names the original item and its creator.",
+    item: createItem({
+      id: fixtureId(24),
+      name: "Moonlit Compass",
+      kind: "Navigation tool",
+      rarity: "uncommon",
+      imageIcon: "emerald",
+      imageBackdrop: "bare",
+      description: "Points toward the nearest open door after dark.",
+      remixedFromId: fixtureId(25),
+      remixedFrom: {
+        id: fixtureId(25),
+        name: "Wayfinder's Compass",
+        creator: ITEM_LAB_ORIGINAL_CREATOR,
+      },
+    }),
+  },
+  {
+    label: "Remixed from own item",
+    description: "The remix line omits the creator when it matches the card's.",
+    item: createItem({
+      id: fixtureId(26),
+      name: "Rope, Improved",
+      description: "A sturdy length of rope that ties itself.",
+      remixedFromId: fixtureId(20),
+      remixedFrom: {
+        id: fixtureId(20),
+        name: "Rope",
+        creator: ITEM_LAB_CREATOR,
+      },
     }),
   },
   ...Object.entries(ITEM_EXAMPLES)

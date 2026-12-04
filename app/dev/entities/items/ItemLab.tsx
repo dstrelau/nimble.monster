@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Card } from "@/components/item/Card";
 import { ModeToggle } from "@/components/layout/ModeToggle";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -15,7 +16,6 @@ import {
   ITEM_ICON_MIX_FIXTURES,
   ITEM_RARITY_FIXTURES,
 } from "./fixtures";
-import { ItemPrototypeCard } from "./ItemPrototypeCard";
 
 type CardWidth = "narrow" | "standard" | "wide";
 
@@ -68,8 +68,11 @@ function LabSection({
                 </p>
               )}
             </div>
-            <ItemPrototypeCard
+            <Card
               item={fixture.item}
+              creator={fixture.item.creator}
+              link={false}
+              hideActions
               trimDescription={trimDescription}
             />
           </article>
@@ -92,8 +95,7 @@ export function ItemLab() {
         </p>
         <h1 className="font-slab font-black text-4xl">Items</h1>
         <p className="max-w-3xl text-muted-foreground">
-          Development-only fixtures for the proposed item card: name and rarity
-          on the left, art on the right, then the stat band.
+          Development-only fixtures rendered with the production item card.
         </p>
       </header>
 

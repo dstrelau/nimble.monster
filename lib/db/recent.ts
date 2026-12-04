@@ -1,5 +1,9 @@
 import { desc, eq, inArray } from "drizzle-orm";
 import { toItem } from "@/lib/services/items/converters";
+import {
+  type ItemRemixSource,
+  loadItemRemixSources,
+} from "@/lib/services/items/loader";
 import type { MonsterMini } from "@/lib/services/monsters/types";
 import type { CollectionOverview, Family, User } from "@/lib/types";
 import { toMonster } from "../services/monsters/converters";
@@ -90,6 +94,7 @@ interface ItemFullData {
   creator: UserRow;
   source: SourceRow | null;
   awards: AwardRow[];
+  remixedFrom: ItemRemixSource | null;
 }
 
 interface CompanionFullData {
@@ -213,6 +218,11 @@ async function loadItemsFullData(
     awardsByItem.set(row.itemId, existing);
   }
 
+  const remixSources = await loadItemRemixSources(
+    db,
+    itemRows.map((row) => row.items.remixedFromId)
+  );
+
   const result = new Map<string, ItemFullData>();
   for (const row of itemRows) {
     result.set(row.items.id, {
@@ -220,6 +230,9 @@ async function loadItemsFullData(
       creator: row.users,
       source: row.sources,
       awards: awardsByItem.get(row.items.id) || [],
+      remixedFrom: row.items.remixedFromId
+        ? (remixSources.get(row.items.remixedFromId) ?? null)
+        : null,
     });
   }
 
@@ -445,6 +458,7 @@ export async function getRecentPublicContent(
             creator: fullData.creator,
             source: fullData.source,
             itemAwards: fullData.awards.map((a) => ({ award: a })),
+            remixedFrom: fullData.remixedFrom,
           }),
         };
       })

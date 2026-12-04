@@ -1,5 +1,5 @@
 "use client";
-import { FileText } from "lucide-react";
+import { FileText, Shuffle } from "lucide-react";
 import { EntityReactions } from "@/components/EntityReactions";
 import {
   resolveItemBackdrop,
@@ -8,6 +8,7 @@ import {
 import { ItemImageStage } from "@/components/item/ItemImageStage";
 import { ItemStatBand } from "@/components/item/ItemStatBand";
 import { Link } from "@/components/layout/Link";
+import { UserAvatar } from "@/components/layout/UserAvatar";
 import { CardFooterLayout } from "@/components/shared/CardFooterLayout";
 import { FormattedText } from "@/components/shared/FormattedText";
 import { MoreInfoSection } from "@/components/shared/MoreInfoSection";
@@ -33,6 +34,7 @@ import {
   getItemImageUrl,
   getItemMarkdownUrl,
   getItemUrl,
+  getUserUrl,
 } from "@/lib/utils/url";
 
 export const getRarityLabel = (rarity?: string): string | undefined =>
@@ -263,6 +265,32 @@ export const Card = ({
               conditions={allConditions}
               noInteractive={noInteractive}
             />
+          )}
+
+          {!compact && !selectable && !noInteractive && item.remixedFrom && (
+            <div className="flex flex-wrap gap-1 items-center text-sm text-muted-foreground">
+              <Shuffle className="size-3 stroke-muted-foreground" />
+              remixed from{" "}
+              <Link href={getItemUrl(item.remixedFrom)} className="font-medium">
+                {item.remixedFrom.name}
+              </Link>
+              {creator.discordId !== item.remixedFrom.creator.discordId && (
+                <span className="inline-flex items-baseline gap-1">
+                  by
+                  <Link
+                    href={getUserUrl(item.remixedFrom.creator)}
+                    className="font-medium inline-flex items-baseline gap-0.5"
+                  >
+                    <UserAvatar
+                      user={item.remixedFrom.creator}
+                      size={14}
+                      className="inline"
+                    />
+                    <span>{item.remixedFrom.creator.displayName}</span>
+                  </Link>
+                </span>
+              )}
+            </div>
           )}
         </CardContent>
       )}

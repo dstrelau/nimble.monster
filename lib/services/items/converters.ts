@@ -23,6 +23,7 @@ interface ItemRow {
   charges: number | null;
   cost: string | null;
   slots: number | null;
+  remixedFromId?: string | null;
 }
 
 interface UserRow {
@@ -60,6 +61,7 @@ interface ItemWithRelations extends ItemRow {
     updatedAt?: string | null;
   } | null;
   itemAwards?: Array<{ award: AwardRow }>;
+  remixedFrom?: { id: string; name: string; creator: UserRow } | null;
 }
 
 export const toItemMini = (i: ItemRow): ItemMini => ({
@@ -101,6 +103,14 @@ export const toItem = (i: ItemWithRelations): Item => {
     moreInfo: i.moreInfo || undefined,
     imageBackdrop: i.imageBackdrop || undefined,
     creator: toUser(i.creator),
+    remixedFromId: i.remixedFromId ?? null,
+    remixedFrom: i.remixedFrom
+      ? {
+          id: i.remixedFrom.id,
+          name: i.remixedFrom.name,
+          creator: toUser(i.remixedFrom.creator),
+        }
+      : null,
     source: i.source
       ? {
           ...i.source,
