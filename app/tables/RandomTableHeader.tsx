@@ -49,7 +49,7 @@ export function RandomTableHeader({
   return (
     <div className="mb-6 flex items-start justify-between">
       <div className="w-full">
-        <div className="flex items-start justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-2">
             <h1 className="font-black text-3xl">{randomTable.name}</h1>
             {randomTable.visibility === "private" && (
@@ -59,7 +59,7 @@ export function RandomTableHeader({
               />
             )}
           </div>
-          <div className="flex gap-2 print:hidden">
+          <div className="flex flex-wrap gap-2 print:hidden">
             {addToCollection}
             {showEditDeleteButtons && (
               <>

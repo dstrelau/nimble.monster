@@ -50,10 +50,10 @@ export function FamilyHeader({
   return (
     <div className="flex justify-between items-start mb-6">
       <div className="w-full">
-        <div className="flex justify-between items-start">
+        <div className="flex flex-wrap justify-between items-start gap-2">
           <h1 className="text-3xl font-bold">{family.name}</h1>
           {showEditDeleteButtons && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm" asChild>
                 <Link href={getFamilyEditUrl(family)}>
                   <Pencil className="w-4 h-4" />
