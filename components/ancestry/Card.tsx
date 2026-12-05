@@ -4,6 +4,7 @@ import { Link } from "@/components/layout/Link";
 import { CardTab } from "@/components/monster/MonsterCardHeader";
 import { CardFooterLayout } from "@/components/shared/CardFooterLayout";
 import { FormattedText } from "@/components/shared/FormattedText";
+import { SelectableCardFrame } from "@/components/shared/SelectableCardFrame";
 import { VisibilityBadge } from "@/components/shared/VisibilityBadge";
 import { CardContent, Card as ShadcnCard } from "@/components/ui/card";
 import { useConditions } from "@/lib/hooks/useConditions";
@@ -123,22 +124,15 @@ export const Card = ({
 
   if (selectable) {
     return (
-      <div
-        className={cn(
-          "flex h-full w-full flex-col cursor-pointer relative text-left transition-[filter] duration-150 hover:drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]",
-          selected && "drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]"
-        )}
+      <SelectableCardFrame
+        label={`Select ${ancestry.name}`}
+        selected={selected}
+        onSelect={onSelect}
+        className="flex h-full flex-col"
       >
-        <button
-          type="button"
-          aria-label={`Select ${ancestry.name}`}
-          aria-pressed={selected}
-          className="absolute inset-0 z-30 rounded-xl focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-          onClick={onSelect}
-        />
         {tab}
         {card}
-      </div>
+      </SelectableCardFrame>
     );
   }
 

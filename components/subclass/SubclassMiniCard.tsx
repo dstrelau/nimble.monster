@@ -2,6 +2,7 @@
 
 import { EntityReactions } from "@/components/EntityReactions";
 import { Link } from "@/components/layout/Link";
+import { SelectableCardFrame } from "@/components/shared/SelectableCardFrame";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -79,7 +80,7 @@ export function SubclassMiniCard({
         ))}
       </CardContent>
       <CardFooterLayout
-        className={cn(selectable && "relative z-20")}
+        className={cn(selectable && "relative z-40")}
         creator={subclass.creator}
         source={subclass.source}
         awards={subclass.awards}
@@ -106,21 +107,13 @@ export function SubclassMiniCard({
 
   if (selectable) {
     return (
-      <div
-        className={cn(
-          "w-full cursor-pointer relative text-left transition-[filter] duration-150 hover:drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]",
-          selected && "drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]"
-        )}
+      <SelectableCardFrame
+        label={`Select ${subclass.namePreface ? `${subclass.namePreface} ` : ""}${subclass.name}`}
+        selected={selected}
+        onSelect={onSelect}
       >
-        <button
-          type="button"
-          aria-label={`Select ${subclass.namePreface ? `${subclass.namePreface} ` : ""}${subclass.name}`}
-          aria-pressed={selected}
-          className="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-          onClick={onSelect}
-        />
         {card}
-      </div>
+      </SelectableCardFrame>
     );
   }
 

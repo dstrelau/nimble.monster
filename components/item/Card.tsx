@@ -12,6 +12,7 @@ import { UserAvatar } from "@/components/layout/UserAvatar";
 import { CardFooterLayout } from "@/components/shared/CardFooterLayout";
 import { FormattedText } from "@/components/shared/FormattedText";
 import { MoreInfoSection } from "@/components/shared/MoreInfoSection";
+import { SelectableCardFrame } from "@/components/shared/SelectableCardFrame";
 import {
   ShareMenu,
   ShareMenuCopyURLItem,
@@ -347,22 +348,15 @@ export const Card = ({
 
   if (selectable) {
     return (
-      <div
-        className={cn(
-          "cursor-pointer relative text-left transition-[filter] duration-150 hover:drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]",
-          selected && "drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]"
-        )}
+      <SelectableCardFrame
+        label={`Select ${item.name}`}
+        selected={selected}
+        onSelect={onSelect}
         id={`item-${item.id}`}
+        className="w-auto"
       >
-        <button
-          type="button"
-          aria-label={`Select ${item.name}`}
-          aria-pressed={selected}
-          className="absolute inset-0 z-30 rounded-xl focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-          onClick={onSelect}
-        />
         {card}
-      </div>
+      </SelectableCardFrame>
     );
   }
 
