@@ -3,11 +3,14 @@ import { ReactionsBatch } from "@/components/ReactionsBatch";
 
 import { FilterBar } from "@/components/shared/FilterBar";
 import { EmptyState } from "@/components/shared/GridStates";
+import {
+  NAME_DATE_LIKES_SORT_ITEMS,
+  SortSelect,
+} from "@/components/shared/SortSelect";
 import { SourceFilter } from "@/components/shared/SourceFilter";
 import { useSchoolFilters } from "@/lib/hooks/useSchoolFilters";
 import type { SpellSchool } from "@/lib/types";
 import { Card } from "./Card";
-import { SchoolSortSelect } from "./SchoolSortSelect";
 
 interface SchoolsListViewProps {
   spellSchools: SpellSchool[];
@@ -35,7 +38,11 @@ export function SchoolsListView({ spellSchools }: SchoolsListViewProps) {
           onSourceChange={setSource}
           entityType="spell_schools"
         />
-        <SchoolSortSelect value={sortOption} onChange={setSortOption} />
+        <SortSelect
+          items={NAME_DATE_LIKES_SORT_ITEMS}
+          value={sortOption}
+          onChange={setSortOption}
+        />
       </FilterBar>
 
       {filteredSchools.length === 0 ? (

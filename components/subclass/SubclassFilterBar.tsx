@@ -1,10 +1,13 @@
 "use client";
 
 import { FilterBar } from "@/components/shared/FilterBar";
+import {
+  NAME_DATE_LIKES_SORT_ITEMS,
+  SortSelect,
+} from "@/components/shared/SortSelect";
 import { SourceFilter } from "@/components/shared/SourceFilter";
 import type { SubclassSortOption } from "@/lib/types";
 import { SubclassClassSelect } from "./SubclassClassSelect";
-import { SubclassSortSelect } from "./SubclassSortSelect";
 
 interface SubclassFilterBarProps {
   searchTerm: string | null;
@@ -38,7 +41,11 @@ export const SubclassFilterBar: React.FC<SubclassFilterBarProps> = ({
         onSourceChange={onSourceChange}
         entityType="subclasses"
       />
-      <SubclassSortSelect value={sortOption} onChange={onSortChange} />
+      <SortSelect
+        items={NAME_DATE_LIKES_SORT_ITEMS}
+        value={sortOption}
+        onChange={onSortChange}
+      />
     </FilterBar>
   );
 };

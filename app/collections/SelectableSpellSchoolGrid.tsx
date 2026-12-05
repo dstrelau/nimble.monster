@@ -3,13 +3,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Card } from "@/components/school/Card";
-import { SchoolSortSelect } from "@/components/school/SchoolSortSelect";
 import { FilterBar } from "@/components/shared/FilterBar";
 import {
   EmptyState,
   ErrorState,
   LoadingState,
 } from "@/components/shared/GridStates";
+import {
+  NAME_DATE_LIKES_SORT_ITEMS,
+  SortSelect,
+} from "@/components/shared/SortSelect";
 import { publicSpellSchoolsQueryOptions } from "@/lib/queryOptions";
 import type { SpellSchool, SpellSchoolSortOption } from "@/lib/types";
 
@@ -71,7 +74,11 @@ export function SelectableSpellSchoolGrid({
   return (
     <div className="space-y-6">
       <FilterBar searchTerm={searchTerm} onSearch={setSearchTerm}>
-        <SchoolSortSelect value={sortOption} onChange={setSortOption} />
+        <SortSelect
+          items={NAME_DATE_LIKES_SORT_ITEMS}
+          value={sortOption}
+          onChange={setSortOption}
+        />
       </FilterBar>
 
       {isLoading ? (

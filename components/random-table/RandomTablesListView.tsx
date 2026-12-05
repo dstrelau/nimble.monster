@@ -7,6 +7,7 @@ import type React from "react";
 import {
   isRandomTableSortOption,
   publicRandomTablesInfiniteQueryOptions,
+  type RandomTableSortOption,
 } from "@/app/tables/actions";
 import { RandomTableCard } from "@/components/random-table/RandomTableCard";
 import { FilterBar } from "@/components/shared/FilterBar";
@@ -16,7 +17,14 @@ import {
   LoadingState,
 } from "@/components/shared/GridStates";
 import { LoadMoreButton } from "@/components/shared/LoadMoreButton";
-import { RandomTableSortSelect } from "./RandomTableSortSelect";
+import { SortSelect } from "@/components/shared/SortSelect";
+
+const SORT_ITEMS: { value: RandomTableSortOption; label: string }[] = [
+  { value: "name", label: "Name (A-Z)" },
+  { value: "-name", label: "Name (Z-A)" },
+  { value: "-createdAt", label: "Newest first" },
+  { value: "createdAt", label: "Oldest first" },
+];
 
 export const RandomTablesListView: React.FC = () => {
   const [rawSearchQuery, setSearchQuery] = useQueryState("search");
@@ -51,7 +59,7 @@ export const RandomTablesListView: React.FC = () => {
         searchTerm={searchQuery}
         onSearch={(v) => setSearchQuery(v ? v : null)}
       >
-        <RandomTableSortSelect value={sort} onChange={setSortQuery} />
+        <SortSelect items={SORT_ITEMS} value={sort} onChange={setSortQuery} />
       </FilterBar>
 
       {!randomTables || randomTables.length === 0 ? (

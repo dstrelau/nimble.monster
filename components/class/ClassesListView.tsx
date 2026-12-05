@@ -7,14 +7,11 @@ import { useMemo } from "react";
 import { ReactionsBatch } from "@/components/ReactionsBatch";
 import { FilterBar } from "@/components/shared/FilterBar";
 import { EmptyState } from "@/components/shared/GridStates";
-import { SourceFilter } from "@/components/shared/SourceFilter";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  NAME_DATE_LIKES_SORT_ITEMS,
+  SortSelect,
+} from "@/components/shared/SortSelect";
+import { SourceFilter } from "@/components/shared/SourceFilter";
 import type { Class } from "@/lib/types";
 import { ClassMiniCard } from "./ClassMiniCard";
 
@@ -25,16 +22,6 @@ const SortOptions = [
   "created-desc",
   "likes-desc",
 ] as const;
-
-type SortOption = (typeof SortOptions)[number];
-
-const SORT_LABELS: { value: SortOption; label: string }[] = [
-  { value: "name-asc", label: "Name A-Z" },
-  { value: "name-desc", label: "Name Z-A" },
-  { value: "created-desc", label: "Newest First" },
-  { value: "created-asc", label: "Oldest First" },
-  { value: "likes-desc", label: "Most Liked" },
-];
 
 interface ClassesListViewProps {
   classes: Class[];
@@ -97,24 +84,11 @@ export const ClassesListView: React.FC<ClassesListViewProps> = ({
           onSourceChange={setSourceQuery}
           entityType="classes"
         />
-        <Select
+        <SortSelect
+          items={NAME_DATE_LIKES_SORT_ITEMS}
           value={sortQuery}
-          onValueChange={(v) => {
-            const opt = SortOptions.find((o) => o === v);
-            if (opt) setSortQuery(opt);
-          }}
-        >
-          <SelectTrigger className="w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SORT_LABELS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          onChange={setSortQuery}
+        />
       </FilterBar>
 
       {filtered.length === 0 ? (
