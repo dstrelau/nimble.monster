@@ -155,7 +155,12 @@ export const listCollectionsWithMonstersForUser = async (
     })
     .from(monstersCollections)
     .innerJoin(monsters, eq(monstersCollections.monsterId, monsters.id))
-    .where(inArray(monstersCollections.collectionId, collectionIds));
+    .where(
+      and(
+        inArray(monstersCollections.collectionId, collectionIds),
+        or(eq(monsters.visibility, "public"), eq(monsters.creatorId, user.id))
+      )
+    );
 
   // Get items for each collection
   const itemLinks = await db
@@ -165,7 +170,12 @@ export const listCollectionsWithMonstersForUser = async (
     })
     .from(itemsCollections)
     .innerJoin(items, eq(itemsCollections.itemId, items.id))
-    .where(inArray(itemsCollections.collectionId, collectionIds));
+    .where(
+      and(
+        inArray(itemsCollections.collectionId, collectionIds),
+        or(eq(items.visibility, "public"), eq(items.creatorId, user.id))
+      )
+    );
 
   // Get spell schools for each collection
   const schoolLinks = await db
@@ -178,7 +188,15 @@ export const listCollectionsWithMonstersForUser = async (
       spellSchools,
       eq(spellSchoolsCollections.spellSchoolId, spellSchools.id)
     )
-    .where(inArray(spellSchoolsCollections.collectionId, collectionIds));
+    .where(
+      and(
+        inArray(spellSchoolsCollections.collectionId, collectionIds),
+        or(
+          eq(spellSchools.visibility, "public"),
+          eq(spellSchools.creatorId, user.id)
+        )
+      )
+    );
 
   // Get spell counts for schools in these collections
   const schoolIds = [...new Set(schoolLinks.map((l) => l.school.id))];
@@ -202,7 +220,15 @@ export const listCollectionsWithMonstersForUser = async (
     })
     .from(companionsCollections)
     .innerJoin(companions, eq(companionsCollections.companionId, companions.id))
-    .where(inArray(companionsCollections.collectionId, collectionIds));
+    .where(
+      and(
+        inArray(companionsCollections.collectionId, collectionIds),
+        or(
+          eq(companions.visibility, "public"),
+          eq(companions.creatorId, user.id)
+        )
+      )
+    );
 
   // Get ancestries for each collection
   const ancestryLinks = await db
@@ -233,7 +259,15 @@ export const listCollectionsWithMonstersForUser = async (
       backgrounds,
       eq(backgroundsCollections.backgroundId, backgrounds.id)
     )
-    .where(inArray(backgroundsCollections.collectionId, collectionIds));
+    .where(
+      and(
+        inArray(backgroundsCollections.collectionId, collectionIds),
+        or(
+          eq(backgrounds.visibility, "public"),
+          eq(backgrounds.creatorId, user.id)
+        )
+      )
+    );
 
   // Get subclasses for each collection
   const subclassLinks = await db
@@ -243,7 +277,15 @@ export const listCollectionsWithMonstersForUser = async (
     })
     .from(subclassesCollections)
     .innerJoin(subclasses, eq(subclassesCollections.subclassId, subclasses.id))
-    .where(inArray(subclassesCollections.collectionId, collectionIds));
+    .where(
+      and(
+        inArray(subclassesCollections.collectionId, collectionIds),
+        or(
+          eq(subclasses.visibility, "public"),
+          eq(subclasses.creatorId, user.id)
+        )
+      )
+    );
 
   // Get classes for each collection
   const classLinks = await db
@@ -253,7 +295,12 @@ export const listCollectionsWithMonstersForUser = async (
     })
     .from(classesCollections)
     .innerJoin(classes, eq(classesCollections.classId, classes.id))
-    .where(inArray(classesCollections.collectionId, collectionIds));
+    .where(
+      and(
+        inArray(classesCollections.collectionId, collectionIds),
+        or(eq(classes.visibility, "public"), eq(classes.creatorId, user.id))
+      )
+    );
 
   const customRulesByCollection = await listCustomRuleMinisByCollection(
     collectionIds,
@@ -1547,7 +1594,22 @@ async function loadCollectionFull(
     db
       .select({ backgroundId: backgroundsCollections.backgroundId })
       .from(backgroundsCollections)
-      .where(eq(backgroundsCollections.collectionId, collection.id)),
+      .innerJoin(
+        backgrounds,
+        eq(backgroundsCollections.backgroundId, backgrounds.id)
+      )
+      .where(
+        and(
+          eq(backgroundsCollections.collectionId, collection.id),
+          // Background has no visibility field, so filter on the row here.
+          publicOnly
+            ? eq(backgrounds.visibility, "public")
+            : or(
+                eq(backgrounds.visibility, "public"),
+                eq(backgrounds.creatorId, creator.id)
+              )
+        )
+      ),
     db
       .select({ subclassId: subclassesCollections.subclassId })
       .from(subclassesCollections)
@@ -1566,6 +1628,17 @@ async function loadCollectionFull(
       .where(eq(randomTablesCollections.collectionId, collection.id)),
   ]);
 
+  // Entities can turn private after being linked. Public viewers only see
+  // public ones; the collection's owner also sees their own private ones.
+  const visible = <E extends { visibility: string; creator: { id: string } }>(
+    entities: E[]
+  ) =>
+    entities.filter(
+      (e) =>
+        e.visibility === "public" ||
+        (!publicOnly && e.creator.id === creator.id)
+    );
+
   const [
     collectionMonsters,
     collectionItems,
@@ -1578,16 +1651,22 @@ async function loadCollectionFull(
     collectionCustomRules,
     collectionRandomTables,
   ] = await Promise.all([
-    findBestiaryEntriesByIds(monsterLinks.map((l) => l.monsterId)),
-    findItemsByIds(itemLinks.map((l) => l.itemId)),
-    findSpellSchoolsByIds(schoolLinks.map((l) => l.schoolId)),
-    findCompanionsByIds(companionLinks.map((l) => l.companionId)),
-    findAncestriesByIds(ancestryLinks.map((l) => l.ancestryId)),
+    findBestiaryEntriesByIds(monsterLinks.map((l) => l.monsterId)).then(
+      visible
+    ),
+    findItemsByIds(itemLinks.map((l) => l.itemId)).then(visible),
+    findSpellSchoolsByIds(schoolLinks.map((l) => l.schoolId)).then(visible),
+    findCompanionsByIds(companionLinks.map((l) => l.companionId)).then(visible),
+    findAncestriesByIds(ancestryLinks.map((l) => l.ancestryId)).then(visible),
     findBackgroundsByIds(backgroundLinks.map((l) => l.backgroundId)),
-    findSubclassesByIds(subclassLinks.map((l) => l.subclassId)),
-    findClassesByIds(classLinks.map((l) => l.classId)),
-    findCustomRulesByIds(customRuleLinks.map((l) => l.customRuleId)),
-    findRandomTablesByIds(randomTableLinks.map((l) => l.randomTableId)),
+    findSubclassesByIds(subclassLinks.map((l) => l.subclassId)).then(visible),
+    findClassesByIds(classLinks.map((l) => l.classId)).then(visible),
+    findCustomRulesByIds(customRuleLinks.map((l) => l.customRuleId)).then(
+      visible
+    ),
+    findRandomTablesByIds(randomTableLinks.map((l) => l.randomTableId)).then(
+      visible
+    ),
   ]);
 
   const legendaryCount = collectionMonsters.filter(
@@ -1613,16 +1692,8 @@ async function loadCollectionFull(
     backgrounds: collectionBackgrounds,
     subclasses: collectionSubclasses,
     classes: collectionClasses,
-    customRules: collectionCustomRules.filter(
-      (r) =>
-        r.visibility === "public" ||
-        (!publicOnly && r.creator.id === creator.id)
-    ),
-    randomTables: collectionRandomTables.filter(
-      (t) =>
-        t.visibility === "public" ||
-        (!publicOnly && t.creator.id === creator.id)
-    ),
+    customRules: collectionCustomRules,
+    randomTables: collectionRandomTables,
     spellSchools: collectionSchools,
     legendaryCount,
     standardCount,
