@@ -3,7 +3,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CopyPlus } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import {
+  type SaveCollectionInput,
+  saveCollection,
+} from "@/app/%5Factions/_editors/contract";
 import { addAncestryToCollection } from "@/app/%5Factions/addAncestryToCollection/contract";
 import { addBackgroundToCollection } from "@/app/%5Factions/addBackgroundToCollection/contract";
 import { addCompanionToCollection } from "@/app/%5Factions/addCompanionToCollection/contract";
@@ -14,34 +17,14 @@ import { addRandomTableToCollection } from "@/app/%5Factions/addRandomTableToCol
 import { addSpellSchoolToCollection } from "@/app/%5Factions/addSpellSchoolToCollection/contract";
 import { addSubclassToCollection } from "@/app/%5Factions/addSubclassToCollection/contract";
 import { ownCollectionsQueryOptions } from "@/app/collections/ownCollectionsQueryOptions";
+import {
+  AddToCollectionPicker,
+  type NewCollectionInput,
+} from "@/components/collection/AddToCollectionPicker";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage,
-} from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { call } from "@/lib/contract";
-
-interface AddToCollectionForm {
-  collectionId: string;
-}
+import type { CollectionOverview } from "@/lib/types";
 
 type AddToCollectionDialogProps =
   | { type: "monster"; monsterId: string }
@@ -67,151 +50,192 @@ export const AddToCollectionDialog = (props: AddToCollectionDialogProps) => {
   );
 };
 
+const entityLabels: Record<AddToCollectionDialogProps["type"], string> = {
+  monster: "monster",
+  hazard: "hazard",
+  item: "item",
+  spellSchool: "spell school",
+  companion: "companion",
+  ancestry: "ancestry",
+  background: "background",
+  subclass: "subclass",
+  customRule: "custom rule",
+  randomTable: "reference table",
+};
+
+function isInCollection(
+  collection: CollectionOverview,
+  props: AddToCollectionDialogProps
+): boolean {
+  switch (props.type) {
+    case "monster":
+    case "hazard":
+      return collection.monsters.some((m) => m.id === props.monsterId);
+    case "item":
+      return collection.items.some((i) => i.id === props.itemId);
+    case "spellSchool":
+      return collection.spellSchools.some((s) => s.id === props.spellSchoolId);
+    case "companion":
+      return collection.companions.some((c) => c.id === props.companionId);
+    case "ancestry":
+      return collection.ancestries.some((a) => a.id === props.ancestryId);
+    case "background":
+      return collection.backgrounds.some((b) => b.id === props.backgroundId);
+    case "subclass":
+      return collection.subclasses.some((s) => s.id === props.subclassId);
+    case "customRule":
+      return collection.customRules.some((r) => r.id === props.customRuleId);
+    case "randomTable":
+      return collection.randomTables.some((t) => t.id === props.randomTableId);
+  }
+}
+
+type AddTarget =
+  | { collectionId: string; newCollection?: undefined }
+  | { newCollection: NewCollectionInput; collectionId?: undefined };
+
+type ContentIds = Required<
+  Pick<
+    SaveCollectionInput,
+    | "monsterIds"
+    | "itemIds"
+    | "companionIds"
+    | "ancestryIds"
+    | "backgroundIds"
+    | "subclassIds"
+    | "spellSchoolIds"
+    | "classIds"
+    | "customRuleIds"
+    | "randomTableIds"
+  >
+>;
+
+const NO_CONTENT: ContentIds = {
+  monsterIds: [],
+  itemIds: [],
+  companionIds: [],
+  ancestryIds: [],
+  backgroundIds: [],
+  subclassIds: [],
+  spellSchoolIds: [],
+  classIds: [],
+  customRuleIds: [],
+  randomTableIds: [],
+};
+
+function contentIds(props: AddToCollectionDialogProps): Partial<ContentIds> {
+  switch (props.type) {
+    case "monster":
+    case "hazard":
+      return { monsterIds: [props.monsterId] };
+    case "item":
+      return { itemIds: [props.itemId] };
+    case "spellSchool":
+      return { spellSchoolIds: [props.spellSchoolId] };
+    case "companion":
+      return { companionIds: [props.companionId] };
+    case "ancestry":
+      return { ancestryIds: [props.ancestryId] };
+    case "background":
+      return { backgroundIds: [props.backgroundId] };
+    case "subclass":
+      return { subclassIds: [props.subclassId] };
+    case "customRule":
+      return { customRuleIds: [props.customRuleId] };
+    case "randomTable":
+      return { randomTableIds: [props.randomTableId] };
+  }
+}
+
+function addToExistingCollection(
+  props: AddToCollectionDialogProps,
+  collectionId: string
+) {
+  switch (props.type) {
+    case "monster":
+    case "hazard":
+      return call(addMonsterToCollection, {
+        monsterId: props.monsterId,
+        collectionId,
+      });
+    case "item":
+      return call(addItemToCollection, { itemId: props.itemId, collectionId });
+    case "spellSchool":
+      return call(addSpellSchoolToCollection, {
+        spellSchoolId: props.spellSchoolId,
+        collectionId,
+      });
+    case "companion":
+      return call(addCompanionToCollection, {
+        companionId: props.companionId,
+        collectionId,
+      });
+    case "ancestry":
+      return call(addAncestryToCollection, {
+        ancestryId: props.ancestryId,
+        collectionId,
+      });
+    case "background":
+      return call(addBackgroundToCollection, {
+        backgroundId: props.backgroundId,
+        collectionId,
+      });
+    case "subclass":
+      return call(addSubclassToCollection, {
+        subclassId: props.subclassId,
+        collectionId,
+      });
+    case "customRule":
+      return call(addCustomRuleToCollection, {
+        customRuleId: props.customRuleId,
+        collectionId,
+      });
+    case "randomTable":
+      return call(addRandomTableToCollection, {
+        randomTableId: props.randomTableId,
+        collectionId,
+      });
+  }
+}
+
 const SessionCollectionDialog = (
   props: AddToCollectionDialogProps & { userId: string }
 ) => {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
 
-  const availableCollections = useQuery(
-    ownCollectionsQueryOptions(props.userId)
-  );
-
-  const form = useForm<AddToCollectionForm>({
-    defaultValues: {
-      collectionId: "",
-    },
-  });
-
-  const selectedCollectionId = form.watch("collectionId");
-  const selectedCollection = availableCollections.data?.collections?.find(
-    (c) => c.id === selectedCollectionId
-  );
-
-  const isAlreadyInCollection = (() => {
-    if (!selectedCollection) return false;
-    switch (props.type) {
-      case "monster":
-        return selectedCollection.monsters.some(
-          (m) => m.id === props.monsterId
-        );
-      case "hazard":
-        return selectedCollection.monsters.some(
-          (m) => m.id === props.monsterId
-        );
-      case "item":
-        return selectedCollection.items.some((i) => i.id === props.itemId);
-      case "spellSchool":
-        return selectedCollection.spellSchools.some(
-          (s) => s.id === props.spellSchoolId
-        );
-      case "companion":
-        return selectedCollection.companions.some(
-          (c) => c.id === props.companionId
-        );
-      case "ancestry":
-        return selectedCollection.ancestries.some(
-          (a) => a.id === props.ancestryId
-        );
-      case "background":
-        return selectedCollection.backgrounds.some(
-          (b) => b.id === props.backgroundId
-        );
-      case "subclass":
-        return selectedCollection.subclasses.some(
-          (s) => s.id === props.subclassId
-        );
-      case "customRule":
-        return selectedCollection.customRules.some(
-          (r) => r.id === props.customRuleId
-        );
-      case "randomTable":
-        return selectedCollection.randomTables.some(
-          (t) => t.id === props.randomTableId
-        );
-    }
-  })();
+  const ownCollections = useQuery(ownCollectionsQueryOptions(props.userId));
+  const collections = ownCollections.data?.collections;
 
   const mutation = useMutation({
-    mutationFn: async (data: AddToCollectionForm) => {
-      switch (props.type) {
-        case "monster":
-        case "hazard":
-          return call(addMonsterToCollection, {
-            monsterId: props.monsterId,
-            collectionId: data.collectionId,
-          });
-        case "item":
-          return call(addItemToCollection, {
-            itemId: props.itemId,
-            collectionId: data.collectionId,
-          });
-        case "spellSchool":
-          return call(addSpellSchoolToCollection, {
-            spellSchoolId: props.spellSchoolId,
-            collectionId: data.collectionId,
-          });
-        case "companion":
-          return call(addCompanionToCollection, {
-            companionId: props.companionId,
-            collectionId: data.collectionId,
-          });
-        case "ancestry":
-          return call(addAncestryToCollection, {
-            ancestryId: props.ancestryId,
-            collectionId: data.collectionId,
-          });
-        case "background":
-          return call(addBackgroundToCollection, {
-            backgroundId: props.backgroundId,
-            collectionId: data.collectionId,
-          });
-        case "subclass":
-          return call(addSubclassToCollection, {
-            subclassId: props.subclassId,
-            collectionId: data.collectionId,
-          });
-        case "customRule":
-          return call(addCustomRuleToCollection, {
-            customRuleId: props.customRuleId,
-            collectionId: data.collectionId,
-          });
-        case "randomTable":
-          return call(addRandomTableToCollection, {
-            randomTableId: props.randomTableId,
-            collectionId: data.collectionId,
-          });
+    mutationFn: async (target: AddTarget) => {
+      if (target.newCollection) {
+        // Creates the collection with the entity already in it, in one request.
+        await call(saveCollection, {
+          ...target.newCollection,
+          ...NO_CONTENT,
+          ...contentIds(props),
+        });
+      } else {
+        await addToExistingCollection(props, target.collectionId);
       }
     },
     onSuccess: () => {
       setOpen(false);
-      form.reset();
       return queryClient.invalidateQueries({
         queryKey: ownCollectionsQueryOptions(props.userId).queryKey,
       });
     },
   });
 
-  const onSubmit = (data: AddToCollectionForm) => {
-    mutation.mutate(data);
-  };
-
-  const entityType: Record<AddToCollectionDialogProps["type"], string> = {
-    monster: "monster",
-    hazard: "hazard",
-    item: "item",
-    spellSchool: "spell school",
-    companion: "companion",
-    ancestry: "ancestry",
-    background: "background",
-    subclass: "subclass",
-    customRule: "custom rule",
-    randomTable: "reference table",
-  };
-  const entityLabel = entityType[props.type];
-
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) mutation.reset();
+      }}
+    >
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <CopyPlus />
@@ -219,58 +243,22 @@ const SessionCollectionDialog = (
         </Button>
       </DialogTrigger>
       <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Add to Collection</DialogTitle>
-          <DialogDescription className="sr-only">
-            Select a collection to add this item to.
-          </DialogDescription>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="collectionId"
-              rules={{ required: "Please select a collection" }}
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a collection" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {availableCollections.data?.collections?.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>
-                            {c.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {selectedCollectionId && isAlreadyInCollection && (
-              <div className="text-warning text-sm">
-                This {entityLabel} is already in the selected collection
-              </div>
-            )}
-            {mutation.isError && (
-              <p role="alert" className="text-destructive text-sm">
-                {mutation.error.message}
-              </p>
-            )}
-            <div className="flex justify-end">
-              <Button
-                type="submit"
-                disabled={mutation.isPending || isAlreadyInCollection}
-              >
-                {mutation.isPending ? "Adding..." : "Add"}
-              </Button>
-            </div>
-          </form>
-        </Form>
+        <AddToCollectionPicker
+          entityLabel={entityLabels[props.type]}
+          collections={collections}
+          loadFailed={ownCollections.isError}
+          containingIds={
+            new Set(
+              collections
+                ?.filter((c) => isInCollection(c, props))
+                .map((c) => c.id)
+            )
+          }
+          isPending={mutation.isPending}
+          errorMessage={mutation.error?.message}
+          onAdd={(collectionId) => mutation.mutate({ collectionId })}
+          onCreate={(newCollection) => mutation.mutate({ newCollection })}
+        />
       </DialogContent>
     </Dialog>
   );

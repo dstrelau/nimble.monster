@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ownCollectionsQueryOptions } from "@/app/collections/ownCollectionsQueryOptions";
@@ -16,42 +17,6 @@ const { mockReadFetch, mockFetch, mockSession } = vi.hoisted(() => ({
 }));
 
 vi.mock("next-auth/react", () => ({ useSession: mockSession }));
-
-// Mock shadcn Select to use a plain HTML select (Radix portals don't work in jsdom)
-vi.mock("@/components/ui/select", () => ({
-  Select: ({
-    children,
-    onValueChange,
-    value,
-  }: {
-    children: React.ReactNode;
-    onValueChange: (v: string) => void;
-    value: string;
-  }) => (
-    <select
-      data-testid="collection-select"
-      value={value}
-      onChange={(e) => onValueChange(e.target.value)}
-    >
-      <option value="">Select a collection</option>
-      {children}
-    </select>
-  ),
-  SelectTrigger: ({ children }: { children: React.ReactNode }) => (
-    <>{children}</>
-  ),
-  SelectValue: () => null,
-  SelectContent: ({ children }: { children: React.ReactNode }) => (
-    <>{children}</>
-  ),
-  SelectItem: ({
-    children,
-    value,
-  }: {
-    children: React.ReactNode;
-    value: string;
-  }) => <option value={value}>{children}</option>,
-}));
 
 import { AddToCollectionDialog } from "./AddToCollectionDialog";
 
@@ -71,6 +36,7 @@ const COLLECTIONS = {
     {
       id: "col-1",
       name: "My Monsters",
+      visibility: "private",
       createdAt: "2026-09-01T12:00:00.000Z",
       monsters: [{ id: "m-existing", createdAt: "2026-09-02T12:00:00.000Z" }],
       items: [
@@ -102,11 +68,13 @@ const COLLECTIONS = {
         { id: "s-existing", createdAt: "2026-09-10T12:00:00.000Z" },
       ],
       classes: [{ id: "cl-existing", createdAt: "2026-09-11T12:00:00.000Z" }],
+      customRules: [{ id: "r-existing" }],
       randomTables: [{ id: "t-existing" }],
     },
     {
       id: "col-2",
       name: "Empty Collection",
+      visibility: "public",
       monsters: [],
       items: [],
       companions: [],
@@ -115,10 +83,116 @@ const COLLECTIONS = {
       subclasses: [],
       spellSchools: [],
       classes: [],
+      customRules: [],
       randomTables: [],
     },
   ],
 };
+
+interface EntityCase {
+  type: string;
+  // Props for a fresh entity, in no collection.
+  fresh: React.ComponentProps<typeof AddToCollectionDialog>;
+  // Props for the entity already in col-1.
+  existing: React.ComponentProps<typeof AddToCollectionDialog>;
+  url: string;
+  body: Record<string, string>;
+  contentField: string;
+  contentId: string;
+}
+
+const ENTITIES: EntityCase[] = [
+  {
+    type: "monster",
+    fresh: { type: "monster", monsterId: "entity-1" },
+    existing: { type: "monster", monsterId: "m-existing" },
+    url: "/_actions/addMonsterToCollection",
+    body: { monsterId: "entity-1" },
+    contentField: "monsterIds",
+    contentId: "entity-1",
+  },
+  {
+    type: "hazard",
+    fresh: { type: "hazard", monsterId: "entity-1" },
+    existing: { type: "hazard", monsterId: "m-existing" },
+    url: "/_actions/addMonsterToCollection",
+    body: { monsterId: "entity-1" },
+    contentField: "monsterIds",
+    contentId: "entity-1",
+  },
+  {
+    type: "item",
+    fresh: { type: "item", itemId: "entity-1" },
+    existing: { type: "item", itemId: "i-existing" },
+    url: "/_actions/addItemToCollection",
+    body: { itemId: "entity-1" },
+    contentField: "itemIds",
+    contentId: "entity-1",
+  },
+  {
+    type: "spellSchool",
+    fresh: { type: "spellSchool", spellSchoolId: "entity-1" },
+    existing: { type: "spellSchool", spellSchoolId: "s-existing" },
+    url: "/_actions/addSpellSchoolToCollection",
+    body: { spellSchoolId: "entity-1" },
+    contentField: "spellSchoolIds",
+    contentId: "entity-1",
+  },
+  {
+    type: "companion",
+    fresh: { type: "companion", companionId: "entity-1" },
+    existing: { type: "companion", companionId: "c-existing" },
+    url: "/_actions/addCompanionToCollection",
+    body: { companionId: "entity-1" },
+    contentField: "companionIds",
+    contentId: "entity-1",
+  },
+  {
+    type: "ancestry",
+    fresh: { type: "ancestry", ancestryId: "entity-1" },
+    existing: { type: "ancestry", ancestryId: "a-existing" },
+    url: "/_actions/addAncestryToCollection",
+    body: { ancestryId: "entity-1" },
+    contentField: "ancestryIds",
+    contentId: "entity-1",
+  },
+  {
+    type: "background",
+    fresh: { type: "background", backgroundId: "entity-1" },
+    existing: { type: "background", backgroundId: "b-existing" },
+    url: "/_actions/addBackgroundToCollection",
+    body: { backgroundId: "entity-1" },
+    contentField: "backgroundIds",
+    contentId: "entity-1",
+  },
+  {
+    type: "subclass",
+    fresh: { type: "subclass", subclassId: "entity-1" },
+    existing: { type: "subclass", subclassId: "sc-existing" },
+    url: "/_actions/addSubclassToCollection",
+    body: { subclassId: "entity-1" },
+    contentField: "subclassIds",
+    contentId: "entity-1",
+  },
+  {
+    type: "customRule",
+    fresh: { type: "customRule", customRuleId: "entity-1" },
+    existing: { type: "customRule", customRuleId: "r-existing" },
+    url: "/_actions/addCustomRuleToCollection",
+    body: { customRuleId: "entity-1" },
+    contentField: "customRuleIds",
+    contentId: "entity-1",
+  },
+  {
+    type: "randomTable",
+    fresh: { type: "randomTable", randomTableId: "entity-1" },
+    existing: { type: "randomTable", randomTableId: "t-existing" },
+    url: "/_actions/addRandomTableToCollection",
+    body: { randomTableId: "entity-1" },
+    contentField: "randomTableIds",
+    contentId: "entity-1",
+  },
+];
 
 describe("AddToCollectionDialog", () => {
   beforeEach(() => {
@@ -222,9 +296,7 @@ describe("AddToCollectionDialog", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
     await screen.findByText("My Monsters");
-    fireEvent.change(screen.getByTestId("collection-select"), {
-      target: { value: "col-1" },
-    });
+    fireEvent.click(screen.getByRole("radio", { name: /Empty Collection/ }));
     mockSession.mockReturnValue({
       status: "authenticated",
       data: { user: { id: "other" } },
@@ -237,7 +309,10 @@ describe("AddToCollectionDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
     await waitFor(() => expect(mockReadFetch).toHaveBeenCalledTimes(2));
     expect(screen.queryByText("My Monsters")).not.toBeInTheDocument();
-    expect(screen.getByTestId("collection-select")).toHaveValue("");
+    expect(
+      await screen.findByText(/don't have any collections yet/)
+    ).toBeVisible();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     mockSession.mockReturnValue({ status: "unauthenticated", data: null });
     rerender(<AddToCollectionDialog type="monster" monsterId="m1" />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -253,16 +328,16 @@ describe("AddToCollectionDialog", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
     await screen.findByText("Empty Collection");
-    fireEvent.change(screen.getByTestId("collection-select"), {
-      target: { value: "col-2" },
-    });
+    fireEvent.click(screen.getByRole("radio", { name: /Empty Collection/ }));
     mockReadFetch.mockResolvedValueOnce(
       Response.json({ error: "Temporary failure" }, { status: 503 })
     );
     await client.invalidateQueries({
       queryKey: ownCollectionsQueryOptions("owner").queryKey,
     });
-    expect(screen.getByTestId("collection-select")).toHaveValue("col-2");
+    expect(
+      screen.getByRole("radio", { name: /Empty Collection/ })
+    ).toBeChecked();
     expect(screen.getByText("Empty Collection")).toBeInTheDocument();
     await client.invalidateQueries({
       queryKey: ownCollectionsQueryOptions("owner").queryKey,
@@ -273,7 +348,9 @@ describe("AddToCollectionDialog", () => {
           ?.status
       ).toBe("success")
     );
-    expect(screen.getByTestId("collection-select")).toHaveValue("col-2");
+    expect(
+      screen.getByRole("radio", { name: /Empty Collection/ })
+    ).toBeChecked();
   });
 
   it("cancels an in-flight read on account change and never displays its late result", async () => {
@@ -304,260 +381,121 @@ describe("AddToCollectionDialog", () => {
     expect(screen.queryByText("My Monsters")).not.toBeInTheDocument();
   });
 
-  it("opens dialog with select and submit button", async () => {
+  it("shows each collection with its privacy and contents", async () => {
     render(<AddToCollectionDialog type="monster" monsterId="m1" />, {
       wrapper: createWrapper(),
     });
-
     fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
+    await screen.findByText("My Monsters");
 
-    await waitFor(() => {
-      expect(screen.getByTestId("collection-select")).toBeInTheDocument();
-    });
-
-    // Dialog title should be visible (there are two "Add to Collection" texts: trigger + title)
-    expect(screen.getAllByText("Add to Collection")).toHaveLength(2);
-    expect(screen.getByRole("button", { name: /^add$/i })).toBeInTheDocument();
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    // Only the private collection gets a badge.
+    expect(screen.getAllByText("Private")).toHaveLength(1);
+    expect(screen.queryByText("Public")).not.toBeInTheDocument();
+    // Contents are icons and counts, announced for screen readers.
+    const contents = screen.getByRole("list", { name: "Contents" });
+    expect(within(contents).getAllByRole("listitem")).toHaveLength(10);
+    expect(within(contents).getByTitle("1 monster")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^add$/i })).toBeDisabled();
   });
 
-  it("shows 'already in collection' warning for duplicate", async () => {
-    render(<AddToCollectionDialog type="monster" monsterId="m-existing" />, {
+  it("enables Add once a collection is chosen", async () => {
+    render(<AddToCollectionDialog type="monster" monsterId="m1" />, {
       wrapper: createWrapper(),
     });
-
     fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
+    await screen.findByText("My Monsters");
+    fireEvent.click(screen.getByRole("radio", { name: /Empty Collection/ }));
+    expect(screen.getByRole("button", { name: /^add$/i })).toBeEnabled();
+  });
 
-    await waitFor(() => {
-      expect(screen.getByTestId("collection-select")).toBeInTheDocument();
+  it("filters collections by name and reports no matches", async () => {
+    render(<AddToCollectionDialog type="monster" monsterId="m1" />, {
+      wrapper: createWrapper(),
     });
+    fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
+    await screen.findByText("My Monsters");
 
-    // Wait for collections to load, then select one with the existing monster
-    await waitFor(() => {
-      expect(screen.getByText("My Monsters")).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText("Search"), {
+      target: { value: "empty" },
     });
+    expect(screen.queryByText("My Monsters")).not.toBeInTheDocument();
+    expect(screen.getByText("Empty Collection")).toBeInTheDocument();
 
-    fireEvent.change(screen.getByTestId("collection-select"), {
-      target: { value: "col-1" },
+    fireEvent.change(screen.getByPlaceholderText("Search"), {
+      target: { value: "zzz" },
     });
+    expect(screen.getByText(/No collections match/)).toBeVisible();
+  });
 
-    await waitFor(() => {
+  it("keeps a chosen collection out of the selection once search hides it", async () => {
+    render(<AddToCollectionDialog type="monster" monsterId="m1" />, {
+      wrapper: createWrapper(),
+    });
+    fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
+    await screen.findByText("My Monsters");
+    fireEvent.click(screen.getByRole("radio", { name: /My Monsters/ }));
+    fireEvent.change(screen.getByPlaceholderText("Search"), {
+      target: { value: "empty" },
+    });
+    expect(screen.getByRole("button", { name: /^add$/i })).toBeDisabled();
+  });
+
+  it.each(ENTITIES)(
+    "marks a collection that already holds the $type as added and unselectable",
+    async ({ existing }) => {
+      render(<AddToCollectionDialog {...existing} />, {
+        wrapper: createWrapper(),
+      });
+      fireEvent.click(
+        screen.getByRole("button", { name: /add to collection/i })
+      );
+      await screen.findByText("My Monsters");
+
+      expect(screen.getByText("Already added")).toBeVisible();
       expect(
-        screen.getByText(/already in the selected collection/)
+        screen.queryByRole("radio", { name: /My Monsters/ })
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("radio", { name: /Empty Collection/ })
       ).toBeInTheDocument();
-    });
+    }
+  );
 
-    expect(screen.getByRole("button", { name: /^add$/i })).toBeDisabled();
-  });
-
-  it.each<
-    | "hazard"
-    | "item"
-    | "spellSchool"
-    | "companion"
-    | "ancestry"
-    | "background"
-    | "subclass"
-  >([
-    "hazard",
-    "item",
-    "spellSchool",
-    "companion",
-    "ancestry",
-    "background",
-    "subclass",
-  ])("detects a duplicate %s", async (type) => {
-    render(
-      type === "item" ? (
-        <AddToCollectionDialog type="item" itemId="i-existing" />
-      ) : type === "spellSchool" ? (
-        <AddToCollectionDialog type="spellSchool" spellSchoolId="s-existing" />
-      ) : type === "companion" ? (
-        <AddToCollectionDialog type="companion" companionId="c-existing" />
-      ) : type === "ancestry" ? (
-        <AddToCollectionDialog type="ancestry" ancestryId="a-existing" />
-      ) : type === "background" ? (
-        <AddToCollectionDialog type="background" backgroundId="b-existing" />
-      ) : type === "subclass" ? (
-        <AddToCollectionDialog type="subclass" subclassId="sc-existing" />
-      ) : (
-        <AddToCollectionDialog type="hazard" monsterId="m-existing" />
-      ),
-      {
+  it.each(ENTITIES)(
+    "adds a $type through stable JSON transport",
+    async ({ fresh, url, body }) => {
+      render(<AddToCollectionDialog {...fresh} />, {
         wrapper: createWrapper(),
-      }
-    );
+      });
+      fireEvent.click(
+        screen.getByRole("button", { name: /add to collection/i })
+      );
+      await screen.findByText("Empty Collection");
+      fireEvent.click(screen.getByRole("radio", { name: /Empty Collection/ }));
+      fireEvent.click(screen.getByRole("button", { name: /^add$/i }));
 
-    fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
-    await screen.findByText("My Monsters");
-
-    fireEvent.change(screen.getByTestId("collection-select"), {
-      target: { value: "col-1" },
-    });
-
-    expect(
-      await screen.findByText(
-        `This ${type === "spellSchool" ? "spell school" : type} is already in the selected collection`
-      )
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^add$/i })).toBeDisabled();
-  });
-
-  it("detects a duplicate reference table", async () => {
-    render(
-      <AddToCollectionDialog type="randomTable" randomTableId="t-existing" />,
-      { wrapper: createWrapper() }
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
-    await screen.findByText("My Monsters");
-    fireEvent.change(screen.getByTestId("collection-select"), {
-      target: { value: "col-1" },
-    });
-
-    expect(
-      await screen.findByText(
-        "This reference table is already in the selected collection"
-      )
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^add$/i })).toBeDisabled();
-  });
-
-  it("adds a reference table through stable JSON transport", async () => {
-    render(
-      <AddToCollectionDialog type="randomTable" randomTableId="entity-1" />,
-      { wrapper: createWrapper() }
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
-    await screen.findByText("Empty Collection");
-    fireEvent.change(screen.getByTestId("collection-select"), {
-      target: { value: "col-2" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /^add$/i }));
-
-    await waitFor(() => expect(mockFetch).toHaveBeenCalledOnce());
-    expect(mockFetch).toHaveBeenCalledWith(
-      "/_actions/addRandomTableToCollection",
-      expect.objectContaining({
-        method: "POST",
-        body: JSON.stringify({
-          randomTableId: "entity-1",
-          collectionId: "col-2",
-        }),
-      })
-    );
-  });
-
-  it.each<
-    | "monster"
-    | "hazard"
-    | "item"
-    | "spellSchool"
-    | "companion"
-    | "ancestry"
-    | "background"
-    | "subclass"
-  >([
-    "monster",
-    "hazard",
-    "item",
-    "spellSchool",
-    "companion",
-    "ancestry",
-    "background",
-    "subclass",
-  ])("adds a %s through stable JSON transport", async (type) => {
-    render(
-      type === "item" ? (
-        <AddToCollectionDialog type="item" itemId="entity-1" />
-      ) : type === "spellSchool" ? (
-        <AddToCollectionDialog type="spellSchool" spellSchoolId="entity-1" />
-      ) : type === "companion" ? (
-        <AddToCollectionDialog type="companion" companionId="entity-1" />
-      ) : type === "ancestry" ? (
-        <AddToCollectionDialog type="ancestry" ancestryId="entity-1" />
-      ) : type === "background" ? (
-        <AddToCollectionDialog type="background" backgroundId="entity-1" />
-      ) : type === "subclass" ? (
-        <AddToCollectionDialog type="subclass" subclassId="entity-1" />
-      ) : (
-        <AddToCollectionDialog type={type} monsterId="entity-1" />
-      ),
-      {
-        wrapper: createWrapper(),
-      }
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
-    await screen.findByText("Empty Collection");
-
-    fireEvent.change(screen.getByTestId("collection-select"), {
-      target: { value: "col-2" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /^add$/i }));
-
-    await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledOnce();
-    });
-    expect(mockFetch).toHaveBeenCalledWith(
-      type === "item"
-        ? "/_actions/addItemToCollection"
-        : type === "spellSchool"
-          ? "/_actions/addSpellSchoolToCollection"
-          : type === "companion"
-            ? "/_actions/addCompanionToCollection"
-            : type === "ancestry"
-              ? "/_actions/addAncestryToCollection"
-              : type === "background"
-                ? "/_actions/addBackgroundToCollection"
-                : type === "subclass"
-                  ? "/_actions/addSubclassToCollection"
-                  : "/_actions/addMonsterToCollection",
-      {
+      await waitFor(() => expect(mockFetch).toHaveBeenCalledOnce());
+      expect(mockFetch).toHaveBeenCalledWith(url, {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          type === "item"
-            ? { itemId: "entity-1", collectionId: "col-2" }
-            : type === "spellSchool"
-              ? { spellSchoolId: "entity-1", collectionId: "col-2" }
-              : type === "companion"
-                ? { companionId: "entity-1", collectionId: "col-2" }
-                : type === "ancestry"
-                  ? { ancestryId: "entity-1", collectionId: "col-2" }
-                  : type === "background"
-                    ? { backgroundId: "entity-1", collectionId: "col-2" }
-                    : type === "subclass"
-                      ? { subclassId: "entity-1", collectionId: "col-2" }
-                      : { monsterId: "entity-1", collectionId: "col-2" }
-        ),
-      }
-    );
-    await waitFor(() =>
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    );
-    expect(mockReadFetch).toHaveBeenCalledTimes(2);
-  });
+        body: JSON.stringify({ ...body, collectionId: "col-2" }),
+      });
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+      );
+      expect(mockReadFetch).toHaveBeenCalledTimes(2);
+    }
+  );
 
-  it.each([
-    ["monster", "http"],
-    ["monster", "network"],
-    ["item", "http"],
-    ["item", "network"],
-    ["spellSchool", "http"],
-    ["spellSchool", "network"],
-    ["companion", "http"],
-    ["companion", "network"],
-    ["ancestry", "http"],
-    ["ancestry", "network"],
-    ["background", "http"],
-    ["background", "network"],
-    ["subclass", "http"],
-    ["subclass", "network"],
-  ])(
-    "retains %s selection after %s failure and permits manual retry",
-    async (type, failure) => {
+  it.each(
+    ["http", "network"].flatMap((failure) =>
+      ENTITIES.map((entity) => [entity.type, entity, failure] as const)
+    )
+  )(
+    "retains the %s selection after %s failure and permits manual retry",
+    async (_type, { fresh }, failure) => {
       let rejectRequest: (error: Error) => void = () => {};
       let resolveRequest: (response: Response) => void = () => {};
       mockFetch.mockReturnValueOnce(
@@ -566,33 +504,14 @@ describe("AddToCollectionDialog", () => {
           rejectRequest = reject;
         })
       );
-      render(
-        type === "item" ? (
-          <AddToCollectionDialog type="item" itemId="entity-1" />
-        ) : type === "spellSchool" ? (
-          <AddToCollectionDialog type="spellSchool" spellSchoolId="entity-1" />
-        ) : type === "companion" ? (
-          <AddToCollectionDialog type="companion" companionId="entity-1" />
-        ) : type === "ancestry" ? (
-          <AddToCollectionDialog type="ancestry" ancestryId="entity-1" />
-        ) : type === "background" ? (
-          <AddToCollectionDialog type="background" backgroundId="entity-1" />
-        ) : type === "subclass" ? (
-          <AddToCollectionDialog type="subclass" subclassId="entity-1" />
-        ) : (
-          <AddToCollectionDialog type="monster" monsterId="entity-1" />
-        ),
-        {
-          wrapper: createWrapper(),
-        }
-      );
+      render(<AddToCollectionDialog {...fresh} />, {
+        wrapper: createWrapper(),
+      });
       fireEvent.click(
         screen.getByRole("button", { name: /add to collection/i })
       );
       await screen.findByText("Empty Collection");
-      fireEvent.change(screen.getByTestId("collection-select"), {
-        target: { value: "col-2" },
-      });
+      fireEvent.click(screen.getByRole("radio", { name: /Empty Collection/ }));
       fireEvent.click(screen.getByRole("button", { name: /^add$/i }));
       expect(
         await screen.findByRole("button", { name: "Adding..." })
@@ -603,7 +522,9 @@ describe("AddToCollectionDialog", () => {
       expect(await screen.findByRole("alert")).toHaveTextContent(
         failure === "http" ? "Forbidden" : "Failed to fetch"
       );
-      expect(screen.getByTestId("collection-select")).toHaveValue("col-2");
+      expect(
+        screen.getByRole("radio", { name: /Empty Collection/ })
+      ).toBeChecked();
       expect(mockFetch).toHaveBeenCalledOnce();
       fireEvent.click(screen.getByRole("button", { name: /^add$/i }));
       await waitFor(() =>
@@ -612,4 +533,168 @@ describe("AddToCollectionDialog", () => {
       expect(mockFetch).toHaveBeenCalledTimes(2);
     }
   );
+
+  it.each(ENTITIES)(
+    "creates a collection holding the $type in one request",
+    async ({ fresh, contentField, contentId }) => {
+      mockFetch.mockResolvedValue(
+        Response.json({ id: "new-id", name: "Ashen Road" }, { status: 201 })
+      );
+      render(<AddToCollectionDialog {...fresh} />, {
+        wrapper: createWrapper(),
+      });
+      fireEvent.click(
+        screen.getByRole("button", { name: /add to collection/i })
+      );
+      await screen.findByText("Empty Collection");
+      fireEvent.click(screen.getByRole("button", { name: /new collection/i }));
+
+      expect(
+        screen.getByRole("button", { name: /create and add/i })
+      ).toBeDisabled();
+      fireEvent.change(screen.getByLabelText("Name"), {
+        target: { value: "  Ashen Road  " },
+      });
+      fireEvent.click(screen.getByRole("button", { name: /create and add/i }));
+
+      await waitFor(() => expect(mockFetch).toHaveBeenCalledOnce());
+      expect(mockFetch.mock.calls[0][0]).toBe("/_actions/saveCollection");
+      expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({
+        name: "Ashen Road",
+        visibility: "private",
+        monsterIds: [],
+        itemIds: [],
+        companionIds: [],
+        ancestryIds: [],
+        backgroundIds: [],
+        subclassIds: [],
+        spellSchoolIds: [],
+        classIds: [],
+        customRuleIds: [],
+        randomTableIds: [],
+        [contentField]: [contentId],
+      });
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+      );
+      expect(mockReadFetch).toHaveBeenCalledTimes(2);
+    }
+  );
+
+  it("creates a public collection when the toggle is on and can go back to the list", async () => {
+    mockFetch.mockResolvedValue(
+      Response.json({ id: "new-id", name: "Ashen Road" }, { status: 201 })
+    );
+    render(<AddToCollectionDialog type="monster" monsterId="m1" />, {
+      wrapper: createWrapper(),
+    });
+    fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
+    await screen.findByText("My Monsters");
+    fireEvent.click(screen.getByRole("button", { name: /new collection/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^back$/i }));
+    expect(screen.getByText("My Monsters")).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: /new collection/i }));
+    fireEvent.change(screen.getByLabelText("Name"), {
+      target: { value: "Ashen Road" },
+    });
+    fireEvent.click(screen.getByRole("switch", { name: /public/i }));
+    fireEvent.click(screen.getByRole("button", { name: /create and add/i }));
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledOnce());
+    expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toMatchObject({
+      visibility: "public",
+      monsterIds: ["m1"],
+    });
+  });
+
+  it("shows the full dialog with skeletons while collections load", async () => {
+    let finish: (response: Response) => void = () => {};
+    mockReadFetch.mockReturnValueOnce(
+      new Promise<Response>((resolve) => {
+        finish = resolve;
+      })
+    );
+    render(<AddToCollectionDialog type="monster" monsterId="m1" />, {
+      wrapper: createWrapper(),
+    });
+    fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
+
+    // Search, sort and the footer are there from the first frame; nothing
+    // can be picked or created until the list arrives.
+    expect(screen.getByPlaceholderText("Search")).toBeVisible();
+    expect(screen.getByRole("button", { name: /^add$/i })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: /new collection/i })
+    ).toBeDisabled();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(3);
+    expect(screen.queryByLabelText("Name")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText("Search"), {
+      target: { value: "empty" },
+    });
+    finish(Response.json(COLLECTIONS));
+    await screen.findByText("Empty Collection");
+    // The search typed while loading still applies.
+    expect(screen.queryByText("My Monsters")).not.toBeInTheDocument();
+    expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(0);
+    expect(
+      screen.getByRole("button", { name: /new collection/i })
+    ).toBeEnabled();
+  });
+
+  it("shows an error instead of skeletons when collections fail to load", async () => {
+    mockReadFetch.mockResolvedValue(
+      Response.json({ error: "Temporary failure" }, { status: 503 })
+    );
+    render(<AddToCollectionDialog type="monster" monsterId="m1" />, {
+      wrapper: createWrapper(),
+    });
+    fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Your collections couldn't be loaded"
+    );
+    expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(0);
+  });
+
+  it("opens straight on the create form when there are no collections", async () => {
+    mockReadFetch.mockImplementation(async () =>
+      Response.json({ success: true, collections: [] })
+    );
+    render(<AddToCollectionDialog type="monster" monsterId="m1" />, {
+      wrapper: createWrapper(),
+    });
+    fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
+
+    expect(await screen.findByLabelText("Name")).toBeVisible();
+    expect(
+      screen.getByText(/You don't have any collections yet/)
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: /^back$/i })
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the create form and shows the error when creating fails", async () => {
+    mockFetch.mockResolvedValue(
+      Response.json({ error: "Name already taken" }, { status: 409 })
+    );
+    render(<AddToCollectionDialog type="monster" monsterId="m1" />, {
+      wrapper: createWrapper(),
+    });
+    fireEvent.click(screen.getByRole("button", { name: /add to collection/i }));
+    await screen.findByText("My Monsters");
+    fireEvent.click(screen.getByRole("button", { name: /new collection/i }));
+    fireEvent.change(screen.getByLabelText("Name"), {
+      target: { value: "Ashen Road" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /create and add/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Name already taken"
+    );
+    expect(screen.getByLabelText("Name")).toHaveValue("Ashen Road");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
 });

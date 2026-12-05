@@ -44,6 +44,11 @@ const DEV_PAGES = [
       "Collection plate card across every entity type and edge case.",
   },
   {
+    href: "/dev/add-to-collection",
+    name: "Add to collection",
+    description: "Add to Collection dialog with search, sort and create.",
+  },
+  {
     href: "/dev/entities/items",
     name: "Items",
     description: "Item entity lab.",

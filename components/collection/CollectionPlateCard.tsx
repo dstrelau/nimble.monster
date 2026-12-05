@@ -1,7 +1,7 @@
 "use client";
-import type { LucideIcon } from "lucide-react";
-import { Crown, TriangleAlert, Users } from "lucide-react";
+import { Crown, Users } from "lucide-react";
 import NextLink from "next/link";
+import { CollectionCounts } from "@/components/collection/CollectionCounts";
 import { EntityReactions } from "@/components/EntityReactions";
 import {
   resolveItemBackdrop,
@@ -17,7 +17,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { RARITIES } from "@/lib/services/items";
 import type { CollectionOverview, User } from "@/lib/types";
-import { ENTITY_TYPE_ICONS } from "@/lib/types/entity-links";
 import { cn, itemsSortedByName, monstersSortedByLevelInt } from "@/lib/utils";
 import {
   getAncestryUrl,
@@ -89,62 +88,6 @@ export const CollectionPlateCard = ({
   const items = itemsSortedByName(collection.items);
   const classes = collection.classes ?? [];
   const creatures = monsters.filter((m) => !m.hazard);
-
-  const counts: { label: string; count: number; Icon: LucideIcon }[] = [
-    {
-      label: "monster",
-      count: creatures.length,
-      Icon: ENTITY_TYPE_ICONS.monster,
-    },
-    {
-      label: "hazard",
-      count: monsters.length - creatures.length,
-      Icon: TriangleAlert,
-    },
-    { label: "item", count: items.length, Icon: ENTITY_TYPE_ICONS.item },
-    {
-      label: "class",
-      count: classes.length,
-      Icon: ENTITY_TYPE_ICONS.class,
-    },
-    {
-      label: "subclass",
-      count: collection.subclasses.length,
-      Icon: ENTITY_TYPE_ICONS.subclass,
-    },
-    {
-      label: "ancestry",
-      count: collection.ancestries.length,
-      Icon: ENTITY_TYPE_ICONS.ancestry,
-    },
-    {
-      label: "background",
-      count: collection.backgrounds.length,
-      Icon: ENTITY_TYPE_ICONS.background,
-    },
-    {
-      label: "spell school",
-      count: collection.spellSchools.length,
-      Icon: ENTITY_TYPE_ICONS.school,
-    },
-    {
-      label: "companion",
-      count: collection.companions.length,
-      Icon: ENTITY_TYPE_ICONS.companion,
-    },
-    {
-      label: "rule",
-      count: collection.customRules.length,
-      Icon: ENTITY_TYPE_ICONS.rule,
-    },
-    {
-      label: "reference table",
-      count: collection.randomTables.length,
-      Icon: ENTITY_TYPE_ICONS.table,
-    },
-  ];
-
-  const shownCounts = counts.filter(({ count }) => count > 0);
 
   const lineup = [
     ...creatures
@@ -287,27 +230,7 @@ export const CollectionPlateCard = ({
             {title}
           </Link>
         </h3>
-        {shownCounts.length > 0 && (
-          <ul
-            aria-label="Contents"
-            className="mt-2 flex flex-wrap gap-x-3 gap-y-1 leading-5"
-          >
-            {shownCounts.map(({ label, count, Icon }) => (
-              <li
-                key={label}
-                title={plural(count, label)}
-                className="flex items-center gap-1 font-semibold tabular-nums"
-              >
-                <Icon aria-hidden className="size-4 opacity-80" />
-                {count}
-                <span className="sr-only">
-                  {" "}
-                  {count === 1 ? label : `${label}s`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <CollectionCounts collection={collection} className="mt-2" />
       </div>
       {lineup.length > 0 && (
         <div className="-mt-7 flex px-5" aria-hidden>

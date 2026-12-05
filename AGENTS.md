@@ -44,6 +44,7 @@
 - Use OpenTelemetry; do not leave permanent `console.*` calls. Avoid redundant headings, subtitles, and placeholder copy.
 - Public API changes must remain backwards compatible, including shared serializers; follow `app/api/AGENTS.md`. Document API changes in `docs/API.md`.
 - Reuse `parseInclude`, `jsonApiError`, and `jsonApiHeaders` from `lib/api.ts`; follow `app/api/monsters/route.ts`. Include tokens are relationship names (`creator`, not `creators`). Reuse `collectCreators`/`toJsonApiUser` from `lib/services/users/converters.ts`.
+- Loading states: render the static parts of a UI (title, search, sort, footer buttons) immediately, and use `Skeleton` placeholders only for the dynamic parts that are still loading. Keep the loaded size the same as the loading size so nothing shifts; do not hold the UI back behind a spinner, a loading message, or a delay. See `AddToCollectionPicker` in `components/collection`.
 - Add changelog entries only when the user explicitly asks for one.
 - Do not add tests for `/dev` lab pages (`app/dev/**`), including their fixtures. Verify them in the browser instead.
 
