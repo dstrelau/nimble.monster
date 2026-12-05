@@ -34,6 +34,13 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -59,7 +66,7 @@ import type {
   Subclass,
   SubclassMini,
 } from "@/lib/types";
-import { UNKNOWN_USER } from "@/lib/types";
+import { UNKNOWN_USER, ValidCollectionDisplayOrders } from "@/lib/types";
 import { getCollectionUrl } from "@/lib/utils/url";
 import { VisibilityToggle } from "./[id]/edit/VisibilityToggle";
 import { SelectableAncestryGrid } from "./SelectableAncestryGrid";
@@ -76,10 +83,16 @@ const formSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().optional(),
   visibility: z.enum(["public", "private"]),
+  displayOrder: z.enum(ValidCollectionDisplayOrders),
   monsteryMondaySequence: z.string(),
 });
 
 type FormData = z.infer<typeof formSchema>;
+
+const DISPLAY_ORDER_LABELS: Record<FormData["displayOrder"], string> = {
+  alphabetical: "Alphabetical",
+  type: "By Type",
+};
 
 interface Props {
   collection: Collection;
@@ -257,6 +270,7 @@ export function CreateEditCollection({
       name: collection.name,
       description: collection.description || "",
       visibility: collection.visibility,
+      displayOrder: collection.displayOrder ?? "type",
       monsteryMondaySequence: String(monsteryMonday?.sequence ?? ""),
     },
   });
@@ -272,6 +286,7 @@ export function CreateEditCollection({
     : watchedValues.name !== collection.name ||
       watchedValues.description !== (collection.description || "") ||
       watchedValues.visibility !== collection.visibility ||
+      watchedValues.displayOrder !== (collection.displayOrder ?? "type") ||
       featured !== monsteryMonday?.featured ||
       (featured &&
         watchedValues.monsteryMondaySequence !==
@@ -344,6 +359,7 @@ export function CreateEditCollection({
         id: isCreating ? undefined : collection.id,
         name: data.name,
         visibility: data.visibility,
+        displayOrder: data.displayOrder,
         description: data.description || undefined,
         monsterIds: currentMonsters.map((entity) => entity.id),
         itemIds: currentItems.map((entity) => entity.id),
@@ -468,6 +484,31 @@ export function CreateEditCollection({
                   value={field.value}
                   onChangeAction={field.onChange}
                 />
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="displayOrder"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Display Order</FormLabel>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {ValidCollectionDisplayOrders.map((value) => (
+                        <SelectItem key={value} value={value}>
+                          {DISPLAY_ORDER_LABELS[value]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
               )}
             />
 

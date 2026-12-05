@@ -26,6 +26,10 @@ export const ValidCollectionVisibilities = [
 export type CollectionVisibilityType =
   (typeof ValidCollectionVisibilities)[number];
 
+export const ValidCollectionDisplayOrders = ["alphabetical", "type"] as const;
+export type CollectionDisplayOrderType =
+  (typeof ValidCollectionDisplayOrders)[number];
+
 export const TAILWIND_COLORS = [
   "red",
   "orange",
@@ -173,6 +177,8 @@ export interface CollectionOverview {
   customRules: CustomRuleMini[];
   randomTables: RandomTableMini[];
   visibility: CollectionVisibilityType;
+  // Missing means type; only loaded where a collection is displayed.
+  displayOrder?: CollectionDisplayOrderType;
   createdAt?: Date;
 }
 

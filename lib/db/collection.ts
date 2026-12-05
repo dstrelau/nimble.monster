@@ -38,6 +38,7 @@ import {
   backgrounds,
   backgroundsCollections,
   type ClassRow,
+  type CollectionDisplayOrder,
   type CollectionRow,
   type CompanionRow,
   classes,
@@ -480,6 +481,7 @@ export interface CreateCollectionInput {
   name: string;
   description?: string;
   visibility: "public" | "private";
+  displayOrder?: CollectionDisplayOrder;
   monsterIds?: string[];
   discordId: string;
 }
@@ -520,6 +522,7 @@ export const createCollection = async (
     name: input.name,
     description: input.description || undefined,
     visibility: input.visibility,
+    displayOrder: input.displayOrder,
     creatorId: user.id,
   });
 
@@ -578,6 +581,7 @@ export const updateCollection = async (
       name: input.name,
       description: input.description || undefined,
       visibility: input.visibility,
+      displayOrder: input.displayOrder,
       updatedAt: new Date().toISOString(),
     })
     .where(eq(collections.id, input.id));
@@ -1477,6 +1481,7 @@ async function loadCollectionOverview(
     likeCount: collection.likeCount,
     description: collection.description || undefined,
     visibility: collection.visibility as "public" | "private",
+    displayOrder: collection.displayOrder,
     creator: toUser(creator),
     monsters: collectionMonsters.map(toMonsterMini),
     items: collectionItems.map(toItemMini),
@@ -1598,6 +1603,7 @@ async function loadCollectionFull(
     likeCount: collection.likeCount,
     description: collection.description || undefined,
     visibility: collection.visibility as "public" | "private",
+    displayOrder: collection.displayOrder,
     creator: toUser(creator),
     monsters: collectionMonsters,
     items: collectionItems,

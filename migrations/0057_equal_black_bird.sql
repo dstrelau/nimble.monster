@@ -1,0 +1,1 @@
+ALTER TABLE `collections` ADD `display_order` text DEFAULT 'type' NOT NULL;

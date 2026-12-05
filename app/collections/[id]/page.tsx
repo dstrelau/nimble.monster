@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import type { ReactNode } from "react";
 import { CollectionHeader } from "@/app/collections/CollectionHeader";
 import { Card as AncestryCard } from "@/components/ancestry/Card";
 import { Card as BackgroundCard } from "@/components/background/Card";
@@ -18,10 +19,33 @@ import * as db from "@/lib/db";
 import { listConditionsForDiscordId, listOfficialConditions } from "@/lib/db";
 import { getEntityImageVersion } from "@/lib/entity-image-version";
 import { toHazardMonsterView } from "@/lib/services/hazards";
-import { itemsSortedByName, monstersSortedByLevelInt } from "@/lib/utils";
 import { SITE_NAME } from "@/lib/utils/branding";
 import { deslugify, slugify } from "@/lib/utils/slug";
 import { getCollectionImageUrl, getCollectionUrl } from "@/lib/utils/url";
+
+// By Type display order.
+const SECTIONS = [
+  "Monsters",
+  "Hazards",
+  "Items",
+  "Companions",
+  "Ancestries",
+  "Backgrounds",
+  "Subclasses",
+  "Spells",
+  "Classes",
+  "Rules",
+  "Tables",
+] as const;
+
+interface CollectionEntry {
+  section: (typeof SECTIONS)[number];
+  name: string;
+  card: ReactNode;
+}
+
+const GRID_CLASSES =
+  "grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 items-start";
 
 export async function generateMetadata({
   params,
@@ -128,6 +152,86 @@ export default async function ShowCollectionView({
     collection.customRules.length === 0 &&
     collection.randomTables.length === 0;
 
+  const entries: CollectionEntry[] = [
+    ...collection.monsters.map(
+      (m): CollectionEntry => ({
+        section: m.hazard ? "Hazards" : "Monsters",
+        name: m.name,
+        card: (
+          <MonsterCard
+            key={m.id}
+            monster={m.hazard ? toHazardMonsterView(m) : m}
+            creator={m.creator}
+          />
+        ),
+      })
+    ),
+    ...collection.items.map((item) => ({
+      section: "Items" as const,
+      name: item.name,
+      card: (
+        <ItemCard
+          key={item.id}
+          item={item}
+          creator={item.creator}
+          trimDescription
+        />
+      ),
+    })),
+    ...collection.companions.map((c) => ({
+      section: "Companions" as const,
+      name: c.name,
+      card: <CompanionCard key={c.id} companion={c} creator={c.creator} />,
+    })),
+    ...collection.ancestries.map((ancestry) => ({
+      section: "Ancestries" as const,
+      name: ancestry.name,
+      card: <AncestryCard key={ancestry.id} ancestry={ancestry} />,
+    })),
+    ...collection.backgrounds.map((background) => ({
+      section: "Backgrounds" as const,
+      name: background.name,
+      card: <BackgroundCard key={background.id} background={background} />,
+    })),
+    ...collection.subclasses.map((subclass) => ({
+      section: "Subclasses" as const,
+      name: subclass.name,
+      card: <SubclassMiniCard key={subclass.id} subclass={subclass} />,
+    })),
+    ...collection.spellSchools.map((school) => ({
+      section: "Spells" as const,
+      name: school.name,
+      card: <SchoolCard key={school.id} spellSchool={school} mini={true} />,
+    })),
+    ...collection.classes.map((c) => ({
+      section: "Classes" as const,
+      name: c.name,
+      card: <ClassMiniCard key={c.id} classEntity={c} />,
+    })),
+    ...collection.customRules.map((rule) => ({
+      section: "Rules" as const,
+      name: rule.name,
+      card: <CustomRuleMiniCard key={rule.id} customRule={rule} />,
+    })),
+    ...collection.randomTables.map((table) => ({
+      section: "Tables" as const,
+      name: table.name,
+      card: <RandomTableCard key={table.id} randomTable={table} />,
+    })),
+  ];
+  const byName = (a: CollectionEntry, b: CollectionEntry) =>
+    a.name.localeCompare(b.name);
+  const alphabetical = collection.displayOrder === "alphabetical";
+  const sections = alphabetical
+    ? []
+    : SECTIONS.map((title) => ({
+        title,
+        cards: entries
+          .filter((e) => e.section === title)
+          .sort(byName)
+          .map((e) => e.card),
+      })).filter(({ cards }) => cards.length > 0);
+
   return (
     <div>
       <CollectionHeader
@@ -174,47 +278,24 @@ export default async function ShowCollectionView({
             },
           ]}
         >
-          <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 items-start">
-            {monstersSortedByLevelInt(collection.monsters).map((m) => (
-              <MonsterCard
-                key={m.id}
-                monster={m.hazard ? toHazardMonsterView(m) : m}
-                creator={m.creator}
-              />
-            ))}
-            {itemsSortedByName(collection.items).map((item) => (
-              <ItemCard
-                key={item.id}
-                item={item}
-                creator={item.creator}
-                trimDescription
-              />
-            ))}
-            {collection.companions.map((c) => (
-              <CompanionCard key={c.id} companion={c} creator={c.creator} />
-            ))}
-            {collection.ancestries.map((ancestry) => (
-              <AncestryCard key={ancestry.id} ancestry={ancestry} />
-            ))}
-            {collection.backgrounds.map((background) => (
-              <BackgroundCard key={background.id} background={background} />
-            ))}
-            {collection.subclasses.map((subclass) => (
-              <SubclassMiniCard key={subclass.id} subclass={subclass} />
-            ))}
-            {collection.spellSchools.map((school) => (
-              <SchoolCard key={school.id} spellSchool={school} mini={true} />
-            ))}
-            {collection.classes.map((c) => (
-              <ClassMiniCard key={c.id} classEntity={c} />
-            ))}
-            {collection.customRules.map((rule) => (
-              <CustomRuleMiniCard key={rule.id} customRule={rule} />
-            ))}
-            {collection.randomTables.map((table) => (
-              <RandomTableCard key={table.id} randomTable={table} />
-            ))}
-          </div>
+          {!alphabetical ? (
+            <div className="flex flex-col gap-8">
+              {sections.map(({ title, cards }) => (
+                <section key={title}>
+                  {sections.length > 1 && (
+                    <h2 className="font-slab font-bold text-2xl mb-4">
+                      {title}
+                    </h2>
+                  )}
+                  <div className={GRID_CLASSES}>{cards}</div>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <div className={GRID_CLASSES}>
+              {entries.sort(byName).map((e) => e.card)}
+            </div>
+          )}
         </ReactionsBatch>
       )}
     </div>

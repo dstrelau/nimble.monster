@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { ValidCollectionVisibilities } from "@/lib/types";
+import {
+  ValidCollectionDisplayOrders,
+  ValidCollectionVisibilities,
+} from "@/lib/types";
 import { isValidUUID } from "@/lib/utils/validation";
 
 const uuid = z.string().refine(isValidUUID, "Invalid UUID");
@@ -42,6 +45,7 @@ export const saveCollectionSchema = sharedEditorSchema
     classIds: uuidArray,
     customRuleIds: uuidArray,
     randomTableIds: uuidArray,
+    displayOrder: z.enum(ValidCollectionDisplayOrders).optional(),
     monsteryMonday: z.boolean().optional(),
     monsteryMondaySequence: z
       .number()

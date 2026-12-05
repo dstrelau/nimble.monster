@@ -28,6 +28,7 @@ export type SizeType =
   | "huge"
   | "gargantuan";
 export type CollectionVisibility = "public" | "private";
+export type CollectionDisplayOrder = "alphabetical" | "type";
 export type EncounterVisibility = "public" | "private";
 export type RandomTableVisibility = "public" | "private";
 export type FamilyVisibility = "public" | "secret" | "private";
@@ -138,6 +139,10 @@ export const collections = sqliteTable(
     visibility: text("visibility")
       .$type<CollectionVisibility>()
       .default("public"),
+    displayOrder: text("display_order")
+      .$type<CollectionDisplayOrder>()
+      .notNull()
+      .default("type"),
   },
   (table) => [
     index("idx_collections_user_id").on(table.creatorId),

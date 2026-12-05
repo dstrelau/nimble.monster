@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockAuth } = vi.hoisted(() => ({ mockAuth: vi.fn() }));
 const {
@@ -107,7 +107,7 @@ vi.mock("@/app/collections/CollectionHeader", () => ({
   CollectionHeader: () => <div data-testid="collection-header" />,
 }));
 
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import ShowCollectionView, { generateMetadata } from "./page";
 
 const CREATOR = {
@@ -141,6 +141,8 @@ const params = Promise.resolve({ id: "test-collection-abc" });
 const searchParams = Promise.resolve({});
 
 describe("ShowCollectionView", () => {
+  afterEach(cleanup);
+
   beforeEach(() => {
     vi.clearAllMocks();
     mockAuth.mockResolvedValue(null);
@@ -190,6 +192,86 @@ describe("ShowCollectionView", () => {
 
     expect(screen.getByTestId("monster-card")).toHaveTextContent("Goblin");
     expect(screen.getByTestId("item-card")).toHaveTextContent("Sword");
+  });
+
+  describe("display order", () => {
+    const entities = {
+      monsters: [
+        { id: "m1", name: "Goblin", levelInt: 1, creator: CREATOR },
+        {
+          id: "h1",
+          name: "Spike Pit",
+          levelInt: 2,
+          hazard: true,
+          creator: CREATOR,
+        },
+        { id: "m2", name: "Ogre", levelInt: 3, creator: CREATOR },
+        { id: "m3", name: "Bat", levelInt: 3, creator: CREATOR },
+      ],
+      items: [
+        { id: "i1", name: "Sword", creator: CREATOR },
+        { id: "i2", name: "Axe", creator: CREATOR },
+      ],
+      ancestries: [{ id: "a1", name: "Elf" }],
+    };
+    const cardTexts = (root: ParentNode | null | undefined) =>
+      [...(root?.querySelectorAll("[data-testid$='-card']") ?? [])].map(
+        (el) => el.textContent
+      );
+
+    it("groups cards under a heading per type by default", async () => {
+      mockGetCollection.mockResolvedValue(makeCollection(entities));
+
+      const jsx = await ShowCollectionView({ params, searchParams });
+      render(jsx);
+
+      const headings = screen.getAllByRole("heading");
+      expect(headings.map((h) => h.textContent)).toEqual([
+        "Monsters",
+        "Hazards",
+        "Items",
+        "Ancestries",
+      ]);
+      // Each section is sorted by name.
+      expect(headings.map((h) => cardTexts(h.closest("section")))).toEqual([
+        ["Bat", "Goblin", "Ogre"],
+        ["Spike Pit"],
+        ["Axe", "Sword"],
+        ["Elf"],
+      ]);
+    });
+
+    it("omits the heading when a collection has only one type", async () => {
+      mockGetCollection.mockResolvedValue(
+        makeCollection({ items: entities.items })
+      );
+
+      const jsx = await ShowCollectionView({ params, searchParams });
+      const { container } = render(jsx);
+
+      expect(screen.queryByRole("heading")).toBeNull();
+      expect(cardTexts(container)).toEqual(["Axe", "Sword"]);
+    });
+
+    it("sorts one flat grid by name across types when alphabetical", async () => {
+      mockGetCollection.mockResolvedValue(
+        makeCollection({ ...entities, displayOrder: "alphabetical" })
+      );
+
+      const jsx = await ShowCollectionView({ params, searchParams });
+      const { container } = render(jsx);
+
+      expect(screen.queryByRole("heading")).toBeNull();
+      expect(cardTexts(container)).toEqual([
+        "Axe",
+        "Bat",
+        "Elf",
+        "Goblin",
+        "Ogre",
+        "Spike Pit",
+        "Sword",
+      ]);
+    });
   });
 
   it("renders new entity type cards", async () => {

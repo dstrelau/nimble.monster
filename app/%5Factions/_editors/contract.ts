@@ -1,5 +1,8 @@
 import { defineRoute } from "@/lib/contract";
-import type { CollectionVisibilityType } from "@/lib/types";
+import type {
+  CollectionDisplayOrderType,
+  CollectionVisibilityType,
+} from "@/lib/types";
 
 export interface EncounterMonsterInput {
   monsterId: string;
@@ -23,6 +26,8 @@ export interface SaveCollectionInput {
   name: string;
   visibility: CollectionVisibilityType;
   description?: string;
+  /** Omit to leave unchanged (by type for a new collection). */
+  displayOrder?: CollectionDisplayOrderType;
   monsterIds: string[];
   itemIds: string[];
   companionIds: string[];

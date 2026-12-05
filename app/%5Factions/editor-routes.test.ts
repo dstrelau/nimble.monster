@@ -174,6 +174,25 @@ describe("encounter and collection save routes", () => {
     expect(mockRevalidatePath).toHaveBeenCalledWith("/my/collections");
   });
 
+  it("saves a collection's display order and rejects unknown values", async () => {
+    mockUpdateCollection.mockResolvedValue({ id, name: collectionInput.name });
+
+    const saved = await saveCollectionPost(
+      request({ ...collectionInput, id, displayOrder: "type" })
+    );
+    expect(saved.status).toBe(200);
+    expect(mockUpdateCollection).toHaveBeenCalledWith(
+      expect.objectContaining({ id, displayOrder: "type" })
+    );
+
+    mockUpdateCollection.mockClear();
+    const rejected = await saveCollectionPost(
+      request({ ...collectionInput, id, displayOrder: "random" })
+    );
+    expect(rejected.status).toBe(400);
+    expect(mockUpdateCollection).not.toHaveBeenCalled();
+  });
+
   it("updates a collection and invalidates its detail", async () => {
     mockUpdateCollection.mockResolvedValue({ id, name: collectionInput.name });
 
