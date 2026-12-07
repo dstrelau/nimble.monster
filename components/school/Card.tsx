@@ -66,15 +66,23 @@ const formatTier = (tier: number, utility?: boolean): string =>
 
 const trimPeriod = (text: string): string => text.replace(/\.$/, "");
 
-const ACTION_PIP_KEYS = ["a", "b", "c", "d", "e"];
-
-function ActionPips({ count }: { count: number }) {
+function ActionPips({ count, mini }: { count: number; mini: boolean }) {
+  // The mini card is tight, so many actions collapse to a number and one pip.
+  if (mini && count > 5) {
+    return (
+      <span className="flex items-center gap-1" aria-hidden="true">
+        {count}
+        <span className="size-2 rotate-45 bg-current" />
+      </span>
+    );
+  }
+  const keys = Array.from({ length: count }, (_, i) => `pip-${i}`);
   return (
     <span className="flex items-center gap-2" aria-hidden="true">
       {count === 0 ? (
         <span className="size-2 rotate-45 border border-current" />
       ) : (
-        ACTION_PIP_KEYS.slice(0, count).map((key) => (
+        keys.map((key) => (
           <span key={key} className="size-2 rotate-45 bg-current" />
         ))
       )}
@@ -200,7 +208,7 @@ function SpellEntry({
               {formatActions(spell.actions)}
             </span>
           )}
-          <ActionPips count={spell.actions} />
+          <ActionPips count={spell.actions} mini={mini} />
         </span>
       </div>
 

@@ -304,3 +304,33 @@ describe("card layout", () => {
     expect(container.querySelector("svg.fill-white")).not.toBeInTheDocument();
   });
 });
+
+describe("action pips", () => {
+  const pips = (mini: boolean, actions: number) => {
+    const spell = school.spells[1];
+    const { container } = render(
+      <Card
+        spellSchool={{ ...school, spells: [{ ...spell, actions }] }}
+        link={false}
+        mini={mini}
+      />
+    );
+    const count = container.querySelectorAll("span.rotate-45").length;
+    const text = container.textContent;
+    cleanup();
+    return { count, text };
+  };
+
+  it("collapses to {N} and one diamond on the mini card above 5 actions", () => {
+    expect(pips(true, 5).count).toBe(5);
+    const six = pips(true, 6);
+    expect(six.count).toBe(1);
+    expect(six.text).toContain("6");
+  });
+
+  it("keeps one pip per action and the label on the full card", () => {
+    const six = pips(false, 6);
+    expect(six.count).toBe(6);
+    expect(six.text).toContain("6 Actions");
+  });
+});
