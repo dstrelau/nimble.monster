@@ -3886,6 +3886,20 @@ export const PAPERFORGE_ENTRIES: PaperForgeEntry[] = [
       "https://www.paperforgeminis.com/minis/2e88f515-57a1-4f11-9c9f-978b75aa72f6",
     folder: "0829",
   },
+  {
+    id: "870",
+    name: "Dwarf Fighter",
+    postUrl:
+      "https://www.paperforgeminis.com/minis/f1239987-bf9d-4d9d-934f-d7a092bf17f9",
+    folder: "0870",
+  },
+  {
+    id: "871",
+    name: "Dwarf Fighter",
+    postUrl:
+      "https://www.paperforgeminis.com/minis/ae11697e-1b37-49b8-8496-1a28c70a7f47",
+    folder: "0871",
+  },
 ];
 
 export function getPaperforgeEntry(identifier: string): PaperForgeEntry | null {
