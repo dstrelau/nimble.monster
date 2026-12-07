@@ -7,7 +7,6 @@ import {
   Ellipsis,
   Pilcrow,
 } from "lucide-react";
-import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -128,7 +127,13 @@ export function ConditionValidationIcon({
                 size="sm"
                 className="p-0 h-auto text-blue-400"
               >
-                <Link href="/my/conditions">Manage Conditions</Link>
+                <a
+                  href="/my/conditions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Manage Conditions
+                </a>
               </Button>
             ) : (
               <p className="text-muted-foreground">
