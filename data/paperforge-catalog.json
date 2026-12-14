@@ -13071,16 +13071,6 @@
           "url": "https://www.paperforgeminis.com/api/download/632ed766-44e7-4444-bcfd-28e514adbe97"
         },
         {
-          "assetId": "471f1fe0-77ab-4b86-b409-294bae733522",
-          "filename": "150_SteelDefender_T1_PDF.pdf",
-          "category": "pdf",
-          "tier": "COPPER",
-          "tierName": "Copper",
-          "tierNumber": 1,
-          "filenameTier": "T1",
-          "url": "https://www.paperforgeminis.com/api/download/471f1fe0-77ab-4b86-b409-294bae733522"
-        },
-        {
           "assetId": "b2ae1b45-5ae2-48d4-808d-38f1f92c9014",
           "filename": "150_SteelDefender_T1_PDF.pdf",
           "category": "pdf",
@@ -13089,6 +13079,16 @@
           "tierNumber": 1,
           "filenameTier": "T1",
           "url": "https://www.paperforgeminis.com/api/download/b2ae1b45-5ae2-48d4-808d-38f1f92c9014"
+        },
+        {
+          "assetId": "471f1fe0-77ab-4b86-b409-294bae733522",
+          "filename": "150_SteelDefender_T1_PDF.pdf",
+          "category": "pdf",
+          "tier": "COPPER",
+          "tierName": "Copper",
+          "tierNumber": 1,
+          "filenameTier": "T1",
+          "url": "https://www.paperforgeminis.com/api/download/471f1fe0-77ab-4b86-b409-294bae733522"
         },
         {
           "assetId": "50a6ce8f-ec03-4705-9db9-5d8d63f9c3a2",
@@ -19631,16 +19631,6 @@
           "url": "https://www.paperforgeminis.com/api/download/9109ae2f-c466-4308-82ea-dcacdfe3843c"
         },
         {
-          "assetId": "ab1a0f2a-b28a-47b9-9ccf-5be485c65b0c",
-          "filename": "204_SatyrWarriorFemale_T1_PNGs.zip",
-          "category": "png",
-          "tier": "COPPER",
-          "tierName": "Copper",
-          "tierNumber": 1,
-          "filenameTier": "T1",
-          "url": "https://www.paperforgeminis.com/api/download/ab1a0f2a-b28a-47b9-9ccf-5be485c65b0c"
-        },
-        {
           "assetId": "6213ed41-2f4e-43fc-9ba4-a9a8c29055c8",
           "filename": "204_SatyrWarriorFemale_T1_PNGs.zip",
           "category": "png",
@@ -19649,6 +19639,16 @@
           "tierNumber": 1,
           "filenameTier": "T1",
           "url": "https://www.paperforgeminis.com/api/download/6213ed41-2f4e-43fc-9ba4-a9a8c29055c8"
+        },
+        {
+          "assetId": "ab1a0f2a-b28a-47b9-9ccf-5be485c65b0c",
+          "filename": "204_SatyrWarriorFemale_T1_PNGs.zip",
+          "category": "png",
+          "tier": "COPPER",
+          "tierName": "Copper",
+          "tierNumber": 1,
+          "filenameTier": "T1",
+          "url": "https://www.paperforgeminis.com/api/download/ab1a0f2a-b28a-47b9-9ccf-5be485c65b0c"
         },
         {
           "assetId": "574206ab-74ff-4ff9-8543-fbf9809337c4",
@@ -26461,16 +26461,6 @@
           "url": "https://www.paperforgeminis.com/api/download/23e4624e-5c08-4770-8413-23f343dbf986"
         },
         {
-          "assetId": "bfc5b88a-d9ac-4b86-82a3-78992b8c999c",
-          "filename": "261_LoxodonWizard_T2_VTT.zip",
-          "category": "vtt",
-          "tier": "IRON",
-          "tierName": "Iron",
-          "tierNumber": 2,
-          "filenameTier": "T2",
-          "url": "https://www.paperforgeminis.com/api/download/bfc5b88a-d9ac-4b86-82a3-78992b8c999c"
-        },
-        {
           "assetId": "31f691b5-58da-49c3-bd71-37eef7bf8d22",
           "filename": "261_LoxodonWizard_T2_VTT.zip",
           "category": "vtt",
@@ -26479,6 +26469,16 @@
           "tierNumber": 2,
           "filenameTier": "T2",
           "url": "https://www.paperforgeminis.com/api/download/31f691b5-58da-49c3-bd71-37eef7bf8d22"
+        },
+        {
+          "assetId": "bfc5b88a-d9ac-4b86-82a3-78992b8c999c",
+          "filename": "261_LoxodonWizard_T2_VTT.zip",
+          "category": "vtt",
+          "tier": "IRON",
+          "tierName": "Iron",
+          "tierNumber": 2,
+          "filenameTier": "T2",
+          "url": "https://www.paperforgeminis.com/api/download/bfc5b88a-d9ac-4b86-82a3-78992b8c999c"
         },
         {
           "assetId": "3c40d031-6910-4f50-9426-8b62419c3e68",
@@ -34231,16 +34231,6 @@
       "releaseDate": "2025-06-02T10:27:59.158Z",
       "downloads": [
         {
-          "assetId": "185af76c-5826-4ed5-803c-73c365368634",
-          "filename": "325_PirateCaptain_FREE_PDF.pdf",
-          "category": "pdf",
-          "tier": "FREE",
-          "tierName": "Free",
-          "tierNumber": 0,
-          "filenameTier": "FREE",
-          "url": "https://www.paperforgeminis.com/api/download/185af76c-5826-4ed5-803c-73c365368634"
-        },
-        {
           "assetId": "2f342f4b-5bd7-4a6f-8d03-312b0e6d5699",
           "filename": "325_PirateCaptain_FREE_PDF.pdf",
           "category": "pdf",
@@ -34249,6 +34239,16 @@
           "tierNumber": 0,
           "filenameTier": "FREE",
           "url": "https://www.paperforgeminis.com/api/download/2f342f4b-5bd7-4a6f-8d03-312b0e6d5699"
+        },
+        {
+          "assetId": "185af76c-5826-4ed5-803c-73c365368634",
+          "filename": "325_PirateCaptain_FREE_PDF.pdf",
+          "category": "pdf",
+          "tier": "FREE",
+          "tierName": "Free",
+          "tierNumber": 0,
+          "filenameTier": "FREE",
+          "url": "https://www.paperforgeminis.com/api/download/185af76c-5826-4ed5-803c-73c365368634"
         },
         {
           "assetId": "fd6e96a3-7139-446c-8c41-1ed45b6c9b04",
@@ -50871,16 +50871,6 @@
           "url": "https://www.paperforgeminis.com/api/download/3dd2b7d6-5b14-4a83-9469-c0ea2de2a01b"
         },
         {
-          "assetId": "8820d762-862f-4a87-9b1f-ec57fed5c95e",
-          "filename": "481_Vampire_T1_PNGs.zip",
-          "category": "png",
-          "tier": "COPPER",
-          "tierName": "Copper",
-          "tierNumber": 1,
-          "filenameTier": "T1",
-          "url": "https://www.paperforgeminis.com/api/download/8820d762-862f-4a87-9b1f-ec57fed5c95e"
-        },
-        {
           "assetId": "7e5c0bdd-a4e7-4ccd-a5e7-9ebe626bfc03",
           "filename": "481_Vampire_T1_PNGs.zip",
           "category": "png",
@@ -50889,6 +50879,16 @@
           "tierNumber": 1,
           "filenameTier": "T1",
           "url": "https://www.paperforgeminis.com/api/download/7e5c0bdd-a4e7-4ccd-a5e7-9ebe626bfc03"
+        },
+        {
+          "assetId": "8820d762-862f-4a87-9b1f-ec57fed5c95e",
+          "filename": "481_Vampire_T1_PNGs.zip",
+          "category": "png",
+          "tier": "COPPER",
+          "tierName": "Copper",
+          "tierNumber": 1,
+          "filenameTier": "T1",
+          "url": "https://www.paperforgeminis.com/api/download/8820d762-862f-4a87-9b1f-ec57fed5c95e"
         },
         {
           "assetId": "abc1cb37-d306-4182-8653-45734e57ccb7",
@@ -76331,94 +76331,134 @@
       "releaseDate": "2025-09-10T11:06:25.957Z",
       "downloads": [
         {
-          "assetId": "96ccfc31-0637-4608-aed8-1da948c05b09",
-          "filename": "719_RedDragon_Bases_PDF.pdf",
-          "category": "pdf",
-          "tier": "FREE",
-          "tierName": "Free",
-          "tierNumber": 0,
-          "filenameTier": null,
-          "url": "https://www.paperforgeminis.com/api/download/96ccfc31-0637-4608-aed8-1da948c05b09"
-        },
-        {
-          "assetId": "0b75d291-c9cb-43d0-8720-72bde81499fc",
-          "filename": "719_RedDragon_T1_PDF.pdf",
+          "assetId": "2db8a3d3-c972-4d7b-b565-8c155e81007c",
+          "filename": "•••_Back_PDF.pdf",
           "category": "pdf",
           "tier": "COPPER",
           "tierName": "Copper",
           "tierNumber": 1,
-          "filenameTier": "T1",
-          "url": "https://www.paperforgeminis.com/api/download/0b75d291-c9cb-43d0-8720-72bde81499fc"
+          "filenameTier": null,
+          "url": "https://www.paperforgeminis.com/api/download/2db8a3d3-c972-4d7b-b565-8c155e81007c"
         },
         {
-          "assetId": "f40bb000-12d6-419a-9033-dc3b39788c5f",
-          "filename": "719_RedDragon_T1_PNGs.zip",
+          "assetId": "e2ff0f3f-e807-408a-b787-46f684f18829",
+          "filename": "•••_Back_PDF.pdf",
+          "category": "pdf",
+          "tier": "COPPER",
+          "tierName": "Copper",
+          "tierNumber": 1,
+          "filenameTier": null,
+          "url": "https://www.paperforgeminis.com/api/download/e2ff0f3f-e807-408a-b787-46f684f18829"
+        },
+        {
+          "assetId": "4dff5394-073e-44fe-9287-c240b735a0b2",
+          "filename": "•••_Bases_PDF.pdf",
+          "category": "pdf",
+          "tier": "COPPER",
+          "tierName": "Copper",
+          "tierNumber": 1,
+          "filenameTier": null,
+          "url": "https://www.paperforgeminis.com/api/download/4dff5394-073e-44fe-9287-c240b735a0b2"
+        },
+        {
+          "assetId": "ad8b2259-1245-4a6f-86ed-3b82c13e03b0",
+          "filename": "•••_Front_PDF.pdf",
+          "category": "pdf",
+          "tier": "COPPER",
+          "tierName": "Copper",
+          "tierNumber": 1,
+          "filenameTier": null,
+          "url": "https://www.paperforgeminis.com/api/download/ad8b2259-1245-4a6f-86ed-3b82c13e03b0"
+        },
+        {
+          "assetId": "033efbad-f4a8-49cb-87d7-19cd7821b040",
+          "filename": "•••_Front_PDF.pdf",
+          "category": "pdf",
+          "tier": "COPPER",
+          "tierName": "Copper",
+          "tierNumber": 1,
+          "filenameTier": null,
+          "url": "https://www.paperforgeminis.com/api/download/033efbad-f4a8-49cb-87d7-19cd7821b040"
+        },
+        {
+          "assetId": "6abb6c39-527b-4986-8305-d7966a1a2945",
+          "filename": "•••_T1_PNGs.zip",
           "category": "png",
           "tier": "COPPER",
           "tierName": "Copper",
           "tierNumber": 1,
           "filenameTier": "T1",
-          "url": "https://www.paperforgeminis.com/api/download/f40bb000-12d6-419a-9033-dc3b39788c5f"
+          "url": "https://www.paperforgeminis.com/api/download/6abb6c39-527b-4986-8305-d7966a1a2945"
         },
         {
-          "assetId": "4439bd11-f840-4a14-8884-259f8c4cc187",
-          "filename": "719_RedDragon_T1_VTT.zip",
+          "assetId": "d6ff0918-a35b-4955-a3a0-3b2576947d14",
+          "filename": "•••_T1_PNGs.zip",
+          "category": "png",
+          "tier": "COPPER",
+          "tierName": "Copper",
+          "tierNumber": 1,
+          "filenameTier": "T1",
+          "url": "https://www.paperforgeminis.com/api/download/d6ff0918-a35b-4955-a3a0-3b2576947d14"
+        },
+        {
+          "assetId": "ff5a35d4-9819-40e9-97a9-7229c5d32c52",
+          "filename": "•••_T1_VTT.zip",
           "category": "vtt",
           "tier": "COPPER",
           "tierName": "Copper",
           "tierNumber": 1,
           "filenameTier": "T1",
-          "url": "https://www.paperforgeminis.com/api/download/4439bd11-f840-4a14-8884-259f8c4cc187"
+          "url": "https://www.paperforgeminis.com/api/download/ff5a35d4-9819-40e9-97a9-7229c5d32c52"
         },
         {
-          "assetId": "c35b19c1-0a8e-40f2-935f-eeac2ac875ed",
-          "filename": "719_RedDragon_T2_VTT.zip",
+          "assetId": "3ab627ec-0cac-49fd-a6d6-2263602443fa",
+          "filename": "•••_T2_VTT.zip",
           "category": "vtt",
           "tier": "IRON",
           "tierName": "Iron",
           "tierNumber": 2,
           "filenameTier": "T2",
-          "url": "https://www.paperforgeminis.com/api/download/c35b19c1-0a8e-40f2-935f-eeac2ac875ed"
+          "url": "https://www.paperforgeminis.com/api/download/3ab627ec-0cac-49fd-a6d6-2263602443fa"
         },
         {
-          "assetId": "f693ad84-33b1-420a-9f8e-155a3545b321",
-          "filename": "719_RedDragon_T3_VTT.zip",
+          "assetId": "821311c3-748e-46e8-9cbc-9c86c25abafb",
+          "filename": "•••_T3_VTT.zip",
           "category": "vtt",
           "tier": "STEEL",
           "tierName": "Steel",
           "tierNumber": 3,
           "filenameTier": "T3",
-          "url": "https://www.paperforgeminis.com/api/download/f693ad84-33b1-420a-9f8e-155a3545b321"
+          "url": "https://www.paperforgeminis.com/api/download/821311c3-748e-46e8-9cbc-9c86c25abafb"
         },
         {
-          "assetId": "46d2011c-a1da-427f-84c0-129c0512465e",
-          "filename": "719_RedDragon_T4_CUTFILE.zip",
+          "assetId": "ce2ade01-234b-46ec-a008-4eccaa16761b",
+          "filename": "•••_T4_CUTFILE.zip",
           "category": "cutfile",
           "tier": "TITANIUM",
           "tierName": "Titanium",
           "tierNumber": 4,
           "filenameTier": "T4",
-          "url": "https://www.paperforgeminis.com/api/download/46d2011c-a1da-427f-84c0-129c0512465e"
+          "url": "https://www.paperforgeminis.com/api/download/ce2ade01-234b-46ec-a008-4eccaa16761b"
         },
         {
-          "assetId": "734825c8-a8c8-49f4-93c7-cd39c4b83879",
-          "filename": "719_RedDragon_T4_PNGs.zip",
+          "assetId": "3bd6b83e-29c4-4144-b899-66f3e1d1b63a",
+          "filename": "•••_PNGs_1.zip",
           "category": "png",
           "tier": "TITANIUM",
           "tierName": "Titanium",
           "tierNumber": 4,
-          "filenameTier": "T4",
-          "url": "https://www.paperforgeminis.com/api/download/734825c8-a8c8-49f4-93c7-cd39c4b83879"
+          "filenameTier": null,
+          "url": "https://www.paperforgeminis.com/api/download/3bd6b83e-29c4-4144-b899-66f3e1d1b63a"
         },
         {
-          "assetId": "3c63bd75-06ab-464c-a803-3194cfc57b62",
-          "filename": "719_RedDragon_T8_PSD.zip",
+          "assetId": "60b0770c-3b07-49bb-9f0a-988df2c17d16",
+          "filename": "•••_T8_PSD.zip",
           "category": "psd",
           "tier": "MITHRIL",
           "tierName": "Mithril",
           "tierNumber": 8,
           "filenameTier": "T8",
-          "url": "https://www.paperforgeminis.com/api/download/3c63bd75-06ab-464c-a803-3194cfc57b62"
+          "url": "https://www.paperforgeminis.com/api/download/60b0770c-3b07-49bb-9f0a-988df2c17d16"
         }
       ]
     },
