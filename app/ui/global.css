@@ -163,36 +163,45 @@
     --color-hp: #cc4e12;
 }
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+/* Dark mode is screen-only so printed pages always use the light palette. */
+@custom-variant dark {
+    @media screen {
+        &:where([data-theme=dark], [data-theme=dark] *) {
+            @slot;
+        }
+    }
+}
 
-[data-theme="dark"] {
-    --background: #171310;
-    --foreground: #cbbda0;
-    --tw-prose-body: var(--foreground);
-    --border: #33291d;
+@media screen {
+    [data-theme="dark"] {
+        --background: #171310;
+        --foreground: #cbbda0;
+        --tw-prose-body: var(--foreground);
+        --border: #33291d;
 
-    --color-header: #241d15;
-    --color-header-foreground: #f0e9db;
-    --color-icon: #8a7c63;
-    --color-icon-border: #33291d;
-    --color-stat-icon: #6f6552;
-    --color-hp: #e0641f;
+        --color-header: #241d15;
+        --color-header-foreground: #f0e9db;
+        --color-icon: #8a7c63;
+        --color-icon-border: #33291d;
+        --color-stat-icon: #6f6552;
+        --color-hp: #e0641f;
 
-    --card: #2a2118;
-    --card-foreground: #f0e9db;
-    --popover: #2a2118;
-    --popover-foreground: #f0e9db;
+        --card: #2a2118;
+        --card-foreground: #f0e9db;
+        --popover: #2a2118;
+        --popover-foreground: #f0e9db;
 
-    --primary: #cc5a1a;
-    --primary-foreground: #f0e9db;
-    --accent: #2e2619;
-    --accent-foreground: #f0e9db;
-    --muted: #211a13;
-    --muted-foreground: #8a7c63;
+        --primary: #cc5a1a;
+        --primary-foreground: #f0e9db;
+        --accent: #2e2619;
+        --accent-foreground: #f0e9db;
+        --muted: #211a13;
+        --muted-foreground: #8a7c63;
 
-    --input: #33291d;
-    --border-strong: #4a3d2c;
-    --accent-text-strong: #f0b483;
+        --input: #33291d;
+        --border-strong: #4a3d2c;
+        --accent-text-strong: #f0b483;
+    }
 }
 
 @theme inline {
@@ -235,6 +244,9 @@
         @apply bg-background text-foreground;
         -webkit-font-smoothing: antialiased;
         font-synthesis: small-caps;
+        @media print {
+            background: white;
+        }
     }
 }
 

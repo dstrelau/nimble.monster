@@ -70,15 +70,15 @@ export default async function AdventurePage({ params }: PageProps) {
   }));
 
   return (
-    <main className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="hidden lg:block">
+    <main className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[16rem_minmax(0,1fr)] print:block print:p-0">
+      <aside className="hidden lg:block print:hidden">
         <AdventureOutline
           nodes={outlineNodes}
           className="sticky top-8 max-h-[calc(100vh-4rem)] overflow-y-auto pr-3"
         />
       </aside>
       <div className="min-w-0">
-        <div className="mb-6 flex justify-end gap-2">
+        <div className="mb-6 flex justify-end gap-2 print:hidden">
           <EntityReactions
             entityType="adventure"
             entityId={adventure.id}

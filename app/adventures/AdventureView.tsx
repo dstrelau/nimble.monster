@@ -38,6 +38,10 @@ export const ADVENTURE_SECTION_MARKER_COLORS = [
   "text-violet-700 dark:text-violet-400",
 ];
 
+// Prose at least this long prints in two columns; shorter blocks would
+// leave a lone line or two in each column, so they stay full width.
+const PRINT_COLUMNS_MIN_LENGTH = 400;
+
 interface SectionMarkerData {
   number: string;
   colorClassName: string;
@@ -58,14 +62,14 @@ function NodeHeading({
       <a
         href={`#${anchorId}`}
         aria-label={`Link to ${title}`}
-        className="text-muted-foreground opacity-0 hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100"
+        className="text-muted-foreground opacity-0 hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100 print:hidden"
       >
         <Hash className="size-5" aria-hidden="true" />
       </a>
     </>
   );
   const className =
-    "group flex w-fit items-center gap-1.5 font-slab font-bold leading-tight";
+    "group flex w-fit items-center gap-1.5 font-slab font-bold leading-tight print:break-after-avoid";
 
   if (depth === 0) {
     return (
@@ -95,7 +99,7 @@ function SectionMarker({ marker }: { marker: SectionMarkerData }) {
   return (
     <div
       data-testid="adventure-section-marker"
-      className="flex items-center gap-4"
+      className="flex items-center gap-4 print:break-after-avoid"
     >
       <span
         data-testid="adventure-section-marker-number"
@@ -156,13 +160,15 @@ function AdventureNodeList({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-y-2 md:grid-cols-2 xl:grid-cols-3 print:block">
       {children.map((child) => (
         <div
           key={child.id}
           id={getAdventureNodeAnchorId(child.id)}
           className={cn(
-            child.kind !== "encounter" && "md:col-span-2 xl:col-span-3"
+            child.kind === "encounter"
+              ? "print:inline-block print:w-1/2 print:align-top"
+              : "md:col-span-2 xl:col-span-3"
           )}
         >
           <AdventureNodeView
@@ -210,21 +216,21 @@ function AdventureNodeView({
         )}
         data-testid="adventure-callout"
         className={cn(
-          "relative my-2 overflow-hidden border border-l-4 p-0 shadow-sm",
+          "relative my-2 overflow-hidden border border-l-4 p-0 shadow-sm print:break-inside-avoid",
           presentation.panelClassName
         )}
       >
         <div
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute -top-14 -right-12 size-32 rounded-full border-2 opacity-50",
+            "pointer-events-none absolute -top-14 -right-12 size-32 rounded-full border-2 opacity-50 print:hidden",
             presentation.decorationClassName
           )}
         />
         <div
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute -top-7 -right-4 size-16 rounded-full opacity-40",
+            "pointer-events-none absolute -top-7 -right-4 size-16 rounded-full opacity-40 print:hidden",
             presentation.decorationClassName
           )}
         />
@@ -269,7 +275,11 @@ function AdventureNodeView({
   if (node.kind === "encounter") {
     return (
       <section className="my-4 space-y-4">
-        {node.encounter && <EncounterCard encounter={node.encounter} />}
+        {node.encounter && (
+          <div className="print:break-inside-avoid">
+            <EncounterCard encounter={node.encounter} />
+          </div>
+        )}
         {node.referenceRemoved && <RemovedContent />}
         {children.length > 0 && (
           <AdventureNodeList
@@ -321,7 +331,12 @@ function AdventureNodeView({
   if (node.kind === "image") {
     if (!node.image) return null;
     return (
-      <figure className={cn("space-y-2", depth === 0 ? "my-8" : "my-5")}>
+      <figure
+        className={cn(
+          "space-y-2 print:break-inside-avoid",
+          depth === 0 ? "my-8" : "my-5"
+        )}
+      >
         <Dialog>
           <DialogTrigger asChild>
             <button
@@ -385,11 +400,13 @@ function AdventureNodeView({
         <div
           className={cn(
             "grid gap-4",
-            node.kind === "items" ? "md:grid-cols-3" : "md:grid-cols-2"
+            node.kind === "items"
+              ? "md:grid-cols-3 print:grid-cols-3"
+              : "md:grid-cols-2 print:grid-cols-2"
           )}
         >
           {normalMonsters.map((monster) => (
-            <div key={monster.id}>
+            <div key={monster.id} className="print:break-inside-avoid">
               <MonsterCard
                 monster={
                   monster.hazard ? toHazardMonsterView(monster) : monster
@@ -401,7 +418,7 @@ function AdventureNodeView({
             </div>
           ))}
           {node.items.map((item) => (
-            <div key={item.id}>
+            <div key={item.id} className="print:break-inside-avoid">
               <ItemCard
                 item={item}
                 creator={item.creator}
@@ -417,7 +434,10 @@ function AdventureNodeView({
             ))}
         </div>
         {wideMonsters.map((monster) => (
-          <div key={monster.id} className="mx-auto w-full md:w-3/5">
+          <div
+            key={monster.id}
+            className="mx-auto w-full md:w-3/5 print:w-3/5 print:break-inside-avoid"
+          >
             {!monster.hazard && (
               <MonsterCard
                 monster={monster}
@@ -429,7 +449,7 @@ function AdventureNodeView({
           </div>
         ))}
         {node.kind === "monsters" && node.missingStatblockCount > 0 && (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 print:grid-cols-2">
             {Array.from({ length: node.missingStatblockCount }, (_, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: Tombstones have no entity ID by design.
               <RemovedContent key={`missing-${index}`} />
@@ -471,7 +491,9 @@ function AdventureNodeView({
           className={cn(
             depth === 0
               ? "text-base leading-7 sm:text-lg sm:leading-8"
-              : "text-sm leading-6 sm:text-base sm:leading-7"
+              : "text-sm leading-6 sm:text-base sm:leading-7",
+            node.content.length >= PRINT_COLUMNS_MIN_LENGTH &&
+              "print:columns-2 print:gap-8"
           )}
         >
           {content}

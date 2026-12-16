@@ -26,7 +26,10 @@ export function SubtablesView({
           key={subtable.id ?? `${subtable.title}-${index}`}
           subtable={subtable}
           conditions={conditions}
-          className={cn(subtable.columns.length > 4 && "md:col-span-2")}
+          className={cn(
+            "print:break-inside-avoid",
+            subtable.columns.length > 4 && "md:col-span-2 print:col-span-2"
+          )}
         />
       ))}
     </div>
