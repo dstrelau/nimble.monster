@@ -3900,6 +3900,13 @@ export const PAPERFORGE_ENTRIES: PaperForgeEntry[] = [
       "https://www.paperforgeminis.com/minis/ae11697e-1b37-49b8-8496-1a28c70a7f47",
     folder: "0871",
   },
+  {
+    id: "873",
+    name: "Giant Skeleton",
+    postUrl:
+      "https://www.paperforgeminis.com/minis/eb28a3d8-a2f2-4fad-b9da-a9d469f69925",
+    folder: "0873",
+  },
 ];
 
 export function getPaperforgeEntry(identifier: string): PaperForgeEntry | null {
