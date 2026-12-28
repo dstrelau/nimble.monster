@@ -6,11 +6,13 @@ import type { User } from "@/lib/types";
 
 export type FeatureFlag =
   | "draft-autosave"
+  | "spell-school-editor"
   | "monster-statblock-editor"
   | "monster-custom-artwork";
 
 export const FEATURE_FLAGS: readonly FeatureFlag[] = [
   "draft-autosave",
+  "spell-school-editor",
   "monster-statblock-editor",
   "monster-custom-artwork",
 ];
@@ -74,6 +76,7 @@ export async function getFeatureFlagUsers(): Promise<
 
   const byFlag: Record<FeatureFlag, User[]> = {
     "draft-autosave": [],
+    "spell-school-editor": [],
     "monster-statblock-editor": [],
     "monster-custom-artwork": [],
   };

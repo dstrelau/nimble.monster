@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import BuildSchoolView from "@/app/spell-schools/BuildSchoolView";
+import { FeatureFlagsProvider } from "@/lib/contexts/FeatureFlagsContext";
 import { type SpellSchool, UNKNOWN_USER } from "@/lib/types";
 import { getSpellSchoolUrl } from "@/lib/utils/url";
 
@@ -61,6 +62,46 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
+
+it("keeps all spells editable together and saves edits across school tabs", async () => {
+  const fetchMock = vi.fn(async (_url: string, _options: RequestInit) =>
+    Response.json(school)
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  render(
+    <FeatureFlagsProvider enabledFeatures={["spell-school-editor"]}>
+      <BuildSchoolView existingSchool={school} />
+    </FeatureFlagsProvider>
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Next: Spells" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add Spell" }));
+  const names = screen.getAllByRole("textbox", { name: "Name" });
+  expect(names).toHaveLength(2);
+  fireEvent.change(screen.getByDisplayValue("Gust"), {
+    target: { value: "Gale" },
+  });
+  expect(screen.getByRole("heading", { name: "Gale" })).toBeVisible();
+  const save = screen.getByRole("button", { name: "Update School" });
+  fireEvent.click(save);
+  expect(await screen.findByText("Spell name is required")).toBeVisible();
+  expect(fetchMock).not.toHaveBeenCalled();
+  fireEvent.change(names[0], {
+    target: { value: "Breeze" },
+  });
+  fireEvent.mouseDown(screen.getByRole("tab", { name: "Basics" }), {
+    button: 0,
+  });
+  expect(screen.getByRole("textbox", { name: "School Name" })).toBeVisible();
+  fireEvent.click(save);
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+  expect(
+    JSON.parse(String(fetchMock.mock.calls[0][1].body)).input.spells
+  ).toMatchObject([
+    { id: school.spells[0].id, name: "Gale", tier: 2 },
+    { name: "Breeze", tier: 0 },
+  ]);
+});
+
 describe.each([false, true])("spell-school builder editing=%s", (editing) => {
   const label = editing ? "Update School" : "Create School";
   it("uses stable JSON URLs without next-action, pending controls and fresh navigation", async () => {
