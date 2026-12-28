@@ -1,11 +1,13 @@
-import { toFamilyOverview, toUser } from "@/lib/db/converters";
+import { toAward, toFamilyOverview, toUser } from "@/lib/db/converters";
+import { toAbilitiesFromRow, toActionsFromRow } from "@/lib/db/json";
+import type { AwardRow } from "@/lib/db/schema";
 import {
   getMonsterArtworkUrl,
   type MonsterArtwork,
 } from "@/lib/monster-artwork";
 import { getPaperforgeEntry } from "@/lib/paperforge-catalog";
 import { maybePeriod, showsActionDamage } from "@/lib/text";
-import type { Ability, Action, FamilyOverview } from "@/lib/types";
+import type { Action, FamilyOverview } from "@/lib/types";
 import { attackMetadataSchema } from "@/lib/types/attack";
 import { uuidToIdentifier } from "@/lib/utils/slug";
 import type { MonsterClassifications } from "./classifications";
@@ -19,19 +21,6 @@ import type {
   MonsterMini,
   MonsterTeamMember,
 } from "./types";
-
-const parseJsonField = <T>(value: unknown): T[] => {
-  if (!value) return [];
-  if (Array.isArray(value)) return value;
-  if (typeof value === "string") {
-    try {
-      return JSON.parse(value);
-    } catch {
-      return [];
-    }
-  }
-  return [];
-};
 
 interface MonsterRow extends MonsterClassifications, MonsterDamageInteractions {
   id: string;
@@ -80,19 +69,6 @@ interface UserRow {
   displayName: string | null;
   imageUrl: string | null;
   avatar: string | null;
-}
-
-interface AwardRow {
-  id: string;
-  slug: string;
-  name: string;
-  abbreviation: string;
-  description: string | null;
-  url: string;
-  color: string;
-  icon: string;
-  createdAt: string | null;
-  updatedAt: string | null;
 }
 
 interface FamilyRow {
@@ -186,17 +162,8 @@ export const toMonster = (m: MonsterWithRelations): Monster => {
     burrow: m.burrow,
     saves: m.saves,
     updatedAt: m.updatedAt ? new Date(m.updatedAt) : new Date(),
-    abilities: parseJsonField<Omit<Ability, "id">>(m.abilities).map(
-      (ability) => ({
-        name: ability.name,
-        description: ability.description,
-        id: crypto.randomUUID(),
-      })
-    ),
-    actions: parseJsonField<Omit<Action, "id">>(m.actions).map((action) => ({
-      ...action,
-      id: crypto.randomUUID(),
-    })),
+    abilities: toAbilitiesFromRow(m.abilities),
+    actions: toActionsFromRow(m.actions),
     members: parseMembers(m.members),
     actionPreface: m.actionPreface || "",
     moreInfo: m.moreInfo || "",
@@ -218,23 +185,7 @@ export const toMonster = (m: MonsterWithRelations): Monster => {
             : new Date(),
         }
       : undefined,
-    awards:
-      m.monsterAwards?.map((ma) => ({
-        id: ma.award.id,
-        slug: ma.award.slug,
-        name: ma.award.name,
-        abbreviation: ma.award.abbreviation,
-        description: ma.award.description,
-        url: ma.award.url,
-        color: ma.award.color,
-        icon: ma.award.icon,
-        createdAt: ma.award.createdAt
-          ? new Date(ma.award.createdAt)
-          : new Date(),
-        updatedAt: ma.award.updatedAt
-          ? new Date(ma.award.updatedAt)
-          : new Date(),
-      })) || undefined,
+    awards: m.monsterAwards?.map(({ award }) => toAward(award)),
     remixedFromId: m.remixedFromId || null,
     remixedFrom: m.remixedFrom
       ? m.remixedFrom.hazard

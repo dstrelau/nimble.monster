@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, like, lt, or } from "drizzle-orm";
-import { parseJsonField } from "@/lib/db/converters";
+import { toAward, toUser } from "@/lib/db/converters";
 import { getDatabase } from "@/lib/db/drizzle";
+import { parseJsonField, toAbilitiesFromRow } from "@/lib/db/json";
 import {
   type AwardRow,
   awards,
@@ -12,13 +13,8 @@ import {
   type UserRow,
   users,
 } from "@/lib/db/schema";
-import type {
-  Ability,
-  Action,
-  Companion,
-  CompanionMini,
-  User,
-} from "@/lib/types";
+import { toSource } from "@/lib/db/source";
+import type { Action, Companion, CompanionMini } from "@/lib/types";
 import type { CursorData } from "@/lib/utils/cursor";
 import { decodeCursor, encodeCursor } from "@/lib/utils/cursor";
 import { isValidUUID } from "@/lib/utils/validation";
@@ -26,28 +22,6 @@ import type {
   PaginateMonstersParams,
   PaginatePublicCompanionsResponse,
 } from "./types";
-
-const toUserFromRow = (u: UserRow): User => ({
-  id: u.id,
-  discordId: u.discordId ?? "",
-  username: u.username ?? "",
-  displayName: u.displayName || u.username || "",
-  imageUrl:
-    u.imageUrl ||
-    (u.avatar
-      ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`
-      : "https://cdn.discordapp.com/embed/avatars/0.png"),
-});
-
-const toAbilitiesFromRow = (raw: unknown): Ability[] => {
-  return parseJsonField<{ name: string; description: string }>(raw).map(
-    (a) => ({
-      id: crypto.randomUUID(),
-      name: a.name,
-      description: a.description,
-    })
-  );
-};
 
 const toActionsFromRow = (raw: unknown): Action[] => {
   return parseJsonField<{
@@ -85,34 +59,9 @@ const toCompanionFromFullData = (data: CompanionFullData): Companion => ({
   actionPreface: data.companion.actionPreface || "",
   dyingRule: data.companion.dyingRule,
   moreInfo: data.companion.moreInfo || "",
-  creator: toUserFromRow(data.creator),
-  source: data.source
-    ? {
-        id: data.source.id,
-        name: data.source.name,
-        abbreviation: data.source.abbreviation,
-        license: data.source.license,
-        link: data.source.link,
-        createdAt: data.source.createdAt
-          ? new Date(data.source.createdAt)
-          : new Date(),
-        updatedAt: data.source.updatedAt
-          ? new Date(data.source.updatedAt)
-          : new Date(),
-      }
-    : undefined,
-  awards: data.awards.map((a) => ({
-    id: a.id,
-    slug: a.slug,
-    name: a.name,
-    abbreviation: a.abbreviation,
-    description: a.description,
-    url: a.url,
-    color: a.color,
-    icon: a.icon,
-    createdAt: a.createdAt ? new Date(a.createdAt) : new Date(),
-    updatedAt: a.updatedAt ? new Date(a.updatedAt) : new Date(),
-  })),
+  creator: toUser(data.creator),
+  source: toSource(data.source),
+  awards: data.awards.map(toAward),
   paperforgeId: data.companion.paperforgeId ?? undefined,
   updatedAt: data.companion.updatedAt
     ? new Date(data.companion.updatedAt)
@@ -127,13 +76,7 @@ export const paginatePublicCompanions = async ({
   class: companionClass = "all",
   creatorId,
 }: PaginateMonstersParams): Promise<PaginatePublicCompanionsResponse> => {
-  const cursorData = cursor ? decodeCursor(cursor) : null;
-
-  if (cursorData && cursorData.sort !== sort) {
-    throw new Error(
-      `Cursor sort mismatch: cursor has '${cursorData.sort}' but request has '${sort}'`
-    );
-  }
+  const cursorData = decodeCursor(cursor, sort);
 
   const isDesc = sort.startsWith("-");
   const sortField = isDesc ? sort.slice(1) : sort;

@@ -11,17 +11,26 @@ export function encodeCursor(data: CursorData): string {
   return Buffer.from(packed).toString("base64url");
 }
 
-export function decodeCursor(cursor: string): CursorData | null {
+export function decodeCursor(
+  cursor: string | null | undefined,
+  sort?: string
+): CursorData | null {
+  if (!cursor) return null;
+  let data: CursorData;
   try {
     const buffer = Buffer.from(cursor, "base64url");
-    const data = decode(buffer) as CursorData;
+    data = decode(buffer) as CursorData;
 
     if (!data.sort || !data.id) {
       return null;
     }
-
-    return data;
   } catch {
     return null;
   }
+  if (sort !== undefined && data.sort !== sort) {
+    throw new Error(
+      `Cursor sort mismatch: cursor has '${data.sort}' but request has '${sort}'`
+    );
+  }
+  return data;
 }

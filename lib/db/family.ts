@@ -1,4 +1,5 @@
 import { and, asc, count, eq, inArray } from "drizzle-orm";
+import { toAbilitiesFromRow } from "@/lib/db/json";
 import type { Ability, Family, FamilyOverview } from "@/lib/types";
 import { isValidUUID } from "@/lib/utils/validation";
 import { toMonster } from "../services/monsters/converters";
@@ -18,19 +19,6 @@ import {
   type UserRow,
   users,
 } from "./schema";
-
-const parseJsonField = <T>(value: unknown): T[] => {
-  if (!value) return [];
-  if (Array.isArray(value)) return value;
-  if (typeof value === "string") {
-    try {
-      return JSON.parse(value);
-    } catch {
-      return [];
-    }
-  }
-  return [];
-};
 
 interface MonsterFullData {
   monster: MonsterRow;
@@ -158,13 +146,7 @@ const toFamilyOverviewFromRow = (
   id: family.id,
   name: family.name,
   description: family.description ?? undefined,
-  abilities: parseJsonField<Omit<Ability, "id">>(family.abilities).map(
-    (ability) => ({
-      name: ability.name,
-      description: ability.description,
-      id: crypto.randomUUID(),
-    })
-  ),
+  abilities: toAbilitiesFromRow(family.abilities),
   visibility: family.visibility as FamilyOverview["visibility"],
   monsterCount,
   creatorId: family.creator.discordId ?? "",
@@ -246,13 +228,7 @@ export const getUserFamiliesWithMonsters = async (
       id: family.id,
       name: family.name,
       description: family.description ?? undefined,
-      abilities: parseJsonField<Omit<Ability, "id">>(family.abilities).map(
-        (ability) => ({
-          name: ability.name,
-          description: ability.description,
-          id: crypto.randomUUID(),
-        })
-      ),
+      abilities: toAbilitiesFromRow(family.abilities),
       visibility: family.visibility as Family["visibility"],
       monsters: familyMonsters,
       monsterCount: familyMonsters.length,
@@ -322,13 +298,7 @@ export const listPublicFamiliesForUser = async (
       id: family.id,
       name: family.name,
       description: family.description ?? undefined,
-      abilities: parseJsonField<Omit<Ability, "id">>(family.abilities).map(
-        (ability) => ({
-          name: ability.name,
-          description: ability.description,
-          id: crypto.randomUUID(),
-        })
-      ),
+      abilities: toAbilitiesFromRow(family.abilities),
       visibility: family.visibility as Family["visibility"],
       monsters: familyMonsters,
       monsterCount: familyMonsters.length,

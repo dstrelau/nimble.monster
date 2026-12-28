@@ -1,3 +1,8 @@
+import {
+  parseJsonField,
+  toAbilitiesFromRow,
+  toActionsFromRow,
+} from "@/lib/db/json";
 import type { MonsterArtwork } from "@/lib/monster-artwork";
 import type { Ability, Action } from "@/lib/types";
 import type { MonsterArmor, MonsterSize, MonsterTeamMember } from "./types";
@@ -19,33 +24,6 @@ interface StoredMember {
   actions?: Omit<Action, "id">[];
 }
 
-const parseJsonField = <T>(value: unknown): T[] => {
-  if (!value) return [];
-  if (Array.isArray(value)) return value;
-  if (typeof value === "string") {
-    try {
-      return JSON.parse(value);
-    } catch {
-      return [];
-    }
-  }
-  return [];
-};
-
-const abilitiesWithIds = (
-  items: Array<Omit<Ability, "id">> | undefined
-): Ability[] =>
-  (items ?? []).map(({ name, description }) => ({
-    name,
-    description,
-    id: crypto.randomUUID(),
-  }));
-
-const actionsWithIds = (
-  items: Array<Omit<Action, "id">> | undefined
-): Action[] =>
-  (items ?? []).map((item) => ({ ...item, id: crypto.randomUUID() }));
-
 /**
  * Parse the stored `members` column into runtime MonsterTeamMember objects,
  * assigning fresh ids to each member and its nested abilities/actions.
@@ -62,8 +40,8 @@ export const parseMembers = (value: unknown): MonsterTeamMember[] =>
     size: m.size ?? "medium",
     saves: m.saves ?? undefined,
     actionPreface: m.actionPreface ?? undefined,
-    abilities: abilitiesWithIds(m.abilities),
-    actions: actionsWithIds(m.actions),
+    abilities: toAbilitiesFromRow(m.abilities),
+    actions: toActionsFromRow(m.actions),
   }));
 
 /**

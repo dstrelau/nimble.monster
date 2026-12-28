@@ -5,6 +5,7 @@ import {
   toCompanionMini,
   toSpellSchoolMini,
   toSubclassMini,
+  toUser,
 } from "@/lib/db/converters";
 import {
   findCustomRulesByIds,
@@ -27,7 +28,7 @@ import type { ItemMini } from "@/lib/services/items/types";
 import { findBestiaryEntriesByIds } from "@/lib/services/monsters";
 import { parseMembers } from "@/lib/services/monsters/members";
 import type { BestiaryEntryMini } from "@/lib/services/monsters/types";
-import type { Collection, CollectionOverview, User } from "@/lib/types";
+import type { Collection, CollectionOverview } from "@/lib/types";
 import { isValidUUID } from "@/lib/utils/validation";
 import { getDatabase } from "./drizzle";
 import {
@@ -66,18 +67,6 @@ import {
   type UserRow,
   users,
 } from "./schema";
-
-const toUser = (u: UserRow): User => ({
-  id: u.id,
-  discordId: u.discordId ?? "",
-  username: u.username ?? "",
-  displayName: u.displayName || u.username || "",
-  imageUrl:
-    u.imageUrl ||
-    (u.avatar
-      ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`
-      : "https://cdn.discordapp.com/embed/avatars/0.png"),
-});
 
 const toMonsterMini = (m: MonsterRow): BestiaryEntryMini =>
   m.hazard

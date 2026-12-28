@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray, like, or } from "drizzle-orm";
+import { toUser } from "@/lib/db/converters";
 import { getDatabase } from "@/lib/db/drizzle";
 import {
   randomSubtableRows,
@@ -8,7 +9,7 @@ import {
   users,
 } from "@/lib/db/schema";
 import { toSource } from "@/lib/db/source";
-import type { RandomTable, Subtable, User } from "@/lib/types";
+import type { RandomTable, Subtable } from "@/lib/types";
 
 export type RandomTableSortBy = "name" | "createdAt";
 export type RandomTableSortDirection = "asc" | "desc";
@@ -20,18 +21,6 @@ export interface SearchRandomTablesParams {
   limit: number;
   offset?: number;
 }
-
-const toUserFromRow = (u: typeof users.$inferSelect): User => ({
-  id: u.id,
-  discordId: u.discordId ?? "",
-  username: u.username ?? "",
-  displayName: u.displayName || u.username || "",
-  imageUrl:
-    u.imageUrl ||
-    (u.avatar
-      ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`
-      : "https://cdn.discordapp.com/embed/avatars/0.png"),
-});
 
 export const searchPublicRandomTables = async ({
   searchTerm,
@@ -126,7 +115,7 @@ export const searchPublicRandomTables = async ({
     description: row.random_tables.description ?? undefined,
     visibility:
       row.random_tables.visibility === "private" ? "private" : "public",
-    creator: toUserFromRow(row.users),
+    creator: toUser(row.users),
     source: toSource(row.sources),
     subtables: subtablesByTable.get(row.random_tables.id) ?? [],
     createdAt: row.random_tables.createdAt

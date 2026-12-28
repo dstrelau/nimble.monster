@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray, like } from "drizzle-orm";
+import { toSource } from "@/lib/db/source";
 import type {
   ArmorType,
   Award,
@@ -10,7 +11,6 @@ import type {
   ClassMini,
   ClassVisibility,
   HitDieSize,
-  Source,
   StatType,
   User,
   WeaponSpec,
@@ -37,19 +37,6 @@ import {
   type UserRow,
   users,
 } from "./schema";
-
-const toSource = (s: SourceRow | null): Source | undefined => {
-  if (!s) return undefined;
-  return {
-    id: s.id,
-    name: s.name,
-    license: s.license,
-    link: s.link,
-    abbreviation: s.abbreviation,
-    createdAt: s.createdAt ? new Date(s.createdAt) : new Date(),
-    updatedAt: s.updatedAt ? new Date(s.updatedAt) : new Date(),
-  };
-};
 
 const toAward = (a: AwardRow): Award => ({
   id: a.id,

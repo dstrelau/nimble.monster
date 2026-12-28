@@ -1,7 +1,6 @@
 import { toItemMini } from "@/lib/services/items/converters";
 import type {
-  Ability,
-  Action,
+  Award,
   ClassMini,
   ClassVisibility,
   CollectionOverview,
@@ -18,19 +17,21 @@ import type {
   User,
 } from "@/lib/types";
 import { toMonsterMini } from "../services/monsters/converters";
+import { toAbilitiesFromRow, toActionsFromRow } from "./json";
+import type { AwardRow } from "./schema";
 
-export const parseJsonField = <T>(value: unknown): T[] => {
-  if (!value) return [];
-  if (Array.isArray(value)) return value;
-  if (typeof value === "string") {
-    try {
-      return JSON.parse(value);
-    } catch {
-      return [];
-    }
-  }
-  return [];
-};
+export const toAward = (row: AwardRow): Award => ({
+  id: row.id,
+  slug: row.slug,
+  name: row.name,
+  abbreviation: row.abbreviation,
+  description: row.description,
+  url: row.url,
+  color: row.color,
+  icon: row.icon,
+  createdAt: row.createdAt ? new Date(row.createdAt) : new Date(),
+  updatedAt: row.updatedAt ? new Date(row.updatedAt) : new Date(),
+});
 
 // Generic type for family with creator
 interface FamilyWithCreator {
@@ -105,20 +106,6 @@ interface CompanionRow {
   companionAwards?: Array<{
     award: AwardRow;
   }>;
-}
-
-// Generic type for award row
-interface AwardRow {
-  id: string;
-  slug: string;
-  name: string;
-  abbreviation: string;
-  description: string | null;
-  url: string;
-  color: string;
-  icon: string;
-  createdAt: string | null;
-  updatedAt: string | null;
 }
 
 // Generic type for subclass row
@@ -223,13 +210,7 @@ export const toFamilyOverview = (
     id: f.id,
     name: f.name,
     description: f.description ?? undefined,
-    abilities: parseJsonField<Omit<Ability, "id">>(f.abilities).map(
-      (ability) => ({
-        name: ability.name,
-        description: ability.description,
-        id: crypto.randomUUID(),
-      })
-    ),
+    abilities: toAbilitiesFromRow(f.abilities),
     visibility: f.visibility as FamilyOverview["visibility"],
     creatorId: f.creatorId,
     creator: toUser(f.creator),
@@ -287,17 +268,8 @@ export const toCompanion = (c: CompanionRow): Companion => {
     size: c.size as Companion["size"],
     saves: c.saves,
     updatedAt: c.updatedAt ? new Date(c.updatedAt) : new Date(),
-    abilities: parseJsonField<Omit<Ability, "id">>(c.abilities).map(
-      (ability) => ({
-        name: ability.name,
-        description: ability.description,
-        id: crypto.randomUUID(),
-      })
-    ),
-    actions: parseJsonField<Omit<Action, "id">>(c.actions).map((action) => ({
-      ...action,
-      id: crypto.randomUUID(),
-    })),
+    abilities: toAbilitiesFromRow(c.abilities),
+    actions: toActionsFromRow(c.actions),
     actionPreface: c.actionPreface || "",
     dyingRule: c.dyingRule,
     moreInfo: c.moreInfo || "",
@@ -314,23 +286,7 @@ export const toCompanion = (c: CompanionRow): Companion => {
             : new Date(),
         }
       : undefined,
-    awards:
-      c.companionAwards?.map((ca) => ({
-        id: ca.award.id,
-        slug: ca.award.slug,
-        name: ca.award.name,
-        abbreviation: ca.award.abbreviation,
-        description: ca.award.description,
-        url: ca.award.url,
-        color: ca.award.color,
-        icon: ca.award.icon,
-        createdAt: ca.award.createdAt
-          ? new Date(ca.award.createdAt)
-          : new Date(),
-        updatedAt: ca.award.updatedAt
-          ? new Date(ca.award.updatedAt)
-          : new Date(),
-      })) || undefined,
+    awards: c.companionAwards?.map(({ award }) => toAward(award)),
   };
 };
 
@@ -426,23 +382,7 @@ export const toSubclass = (s: SubclassRow): Subclass => {
             : new Date(),
         }
       : undefined,
-    awards:
-      s.subclassAwards?.map((sa) => ({
-        id: sa.award.id,
-        slug: sa.award.slug,
-        name: sa.award.name,
-        abbreviation: sa.award.abbreviation,
-        description: sa.award.description,
-        url: sa.award.url,
-        color: sa.award.color,
-        icon: sa.award.icon,
-        createdAt: sa.award.createdAt
-          ? new Date(sa.award.createdAt)
-          : new Date(),
-        updatedAt: sa.award.updatedAt
-          ? new Date(sa.award.updatedAt)
-          : new Date(),
-      })) || undefined,
+    awards: s.subclassAwards?.map(({ award }) => toAward(award)),
     abilityLists: [],
     updatedAt: s.updatedAt ? new Date(s.updatedAt) : new Date(),
   };
@@ -518,23 +458,7 @@ export const toSpellSchool = (s: SpellSchoolRow): SpellSchool => {
             : new Date(),
         }
       : undefined,
-    awards:
-      s.schoolAwards?.map((sa) => ({
-        id: sa.award.id,
-        slug: sa.award.slug,
-        name: sa.award.name,
-        abbreviation: sa.award.abbreviation,
-        description: sa.award.description,
-        url: sa.award.url,
-        color: sa.award.color,
-        icon: sa.award.icon,
-        createdAt: sa.award.createdAt
-          ? new Date(sa.award.createdAt)
-          : new Date(),
-        updatedAt: sa.award.updatedAt
-          ? new Date(sa.award.updatedAt)
-          : new Date(),
-      })) || undefined,
+    awards: s.schoolAwards?.map(({ award }) => toAward(award)),
     updatedAt: s.updatedAt ? new Date(s.updatedAt) : new Date(),
   };
 };

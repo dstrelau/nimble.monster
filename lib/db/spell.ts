@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import type { Spell, SpellSchool, User } from "@/lib/types";
+import { toUser } from "@/lib/db/converters";
+import type { Spell, SpellSchool } from "@/lib/types";
 import { isValidUUID } from "@/lib/utils/validation";
 import { getDatabase } from "./drizzle";
 import {
@@ -10,18 +11,6 @@ import {
   type UserRow,
   users,
 } from "./schema";
-
-const toUserFromRow = (u: UserRow): User => ({
-  id: u.id,
-  discordId: u.discordId ?? "",
-  username: u.username ?? "",
-  displayName: u.displayName || u.username || "",
-  imageUrl:
-    u.imageUrl ||
-    (u.avatar
-      ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`
-      : "https://cdn.discordapp.com/embed/avatars/0.png"),
-});
 
 const toSpellFromRow = (
   s: SpellRow,
@@ -54,7 +43,7 @@ const toSpellFromRow = (
         | "public"
         | "private",
       spells: [],
-      creator: toUserFromRow(school.creator),
+      creator: toUser(school.creator),
       createdAt: school.school.createdAt
         ? new Date(school.school.createdAt)
         : new Date(),

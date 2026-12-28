@@ -1,47 +1,11 @@
 import { eq, inArray } from "drizzle-orm";
+import { toAward, toUser } from "@/lib/db/converters";
 import type { Database } from "@/lib/db/drizzle";
 import type { AwardRow, SourceRow, UserRow } from "@/lib/db/schema";
 import { awards, items, itemsAwards, sources, users } from "@/lib/db/schema";
-import type { Source, User } from "@/lib/types";
+import { toSource } from "@/lib/db/source";
 import { toItemStats } from "./converters";
 import type { Item, ItemRarity } from "./types";
-
-export const toUserFromRow = (u: UserRow): User => ({
-  id: u.id,
-  discordId: u.discordId ?? "",
-  username: u.username ?? "",
-  displayName: u.displayName || u.username || "",
-  imageUrl:
-    u.imageUrl ||
-    (u.avatar
-      ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`
-      : "https://cdn.discordapp.com/embed/avatars/0.png"),
-});
-
-const toSourceFromRow = (s: SourceRow | null): Source | undefined => {
-  if (!s) return undefined;
-  return {
-    id: s.id,
-    name: s.name,
-    license: s.license,
-    link: s.link,
-    abbreviation: s.abbreviation,
-    createdAt: s.createdAt ? new Date(s.createdAt) : new Date(),
-    updatedAt: s.updatedAt ? new Date(s.updatedAt) : new Date(),
-  };
-};
-const toAwardFromRow = (a: AwardRow) => ({
-  id: a.id,
-  slug: a.slug,
-  name: a.name,
-  abbreviation: a.abbreviation,
-  description: a.description,
-  url: a.url,
-  color: a.color,
-  icon: a.icon,
-  createdAt: a.createdAt ? new Date(a.createdAt) : new Date(),
-  updatedAt: a.updatedAt ? new Date(a.updatedAt) : new Date(),
-});
 
 export interface ItemRemixSource {
   id: string;
@@ -89,14 +53,14 @@ export const toItemFromFullData = (data: ItemFullData): Item => ({
   moreInfo: data.item.moreInfo || undefined,
   imageBackdrop: data.item.imageBackdrop || undefined,
   ...toItemStats(data.item),
-  creator: toUserFromRow(data.creator),
-  source: toSourceFromRow(data.source),
-  awards: data.awards.map(toAwardFromRow),
+  creator: toUser(data.creator),
+  source: toSource(data.source),
+  awards: data.awards.map(toAward),
   remixedFromId: data.item.remixedFromId,
   remixedFrom: data.remixedFrom && {
     id: data.remixedFrom.id,
     name: data.remixedFrom.name,
-    creator: toUserFromRow(data.remixedFrom.creator),
+    creator: toUser(data.remixedFrom.creator),
   },
 });
 

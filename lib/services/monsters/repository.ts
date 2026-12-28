@@ -14,7 +14,9 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
+import { toAward, toUser } from "@/lib/db/converters";
 import { getDatabase } from "@/lib/db/drizzle";
+import { toAbilitiesFromRow, toActionsFromRow } from "@/lib/db/json";
 import {
   type AwardRow,
   awards,
@@ -34,12 +36,13 @@ import {
   type UserRow,
   users,
 } from "@/lib/db/schema";
+import { toSource } from "@/lib/db/source";
 import {
   cleanupMonsterArtwork,
   collectMonsterArtwork,
   validateMonsterArtwork,
 } from "@/lib/services/monster-artwork";
-import type { Ability, Action, Source, User } from "@/lib/types";
+import type { Action } from "@/lib/types";
 import type { CursorData } from "@/lib/utils/cursor";
 import { decodeCursor, encodeCursor } from "@/lib/utils/cursor";
 import { isValidUUID } from "@/lib/utils/validation";
@@ -69,73 +72,6 @@ type CreateBestiaryEntryCommand = CreateMonsterInput &
   ({ hazard: false } | { hazard: true });
 type UpdateBestiaryEntryCommand = UpdateMonsterInput &
   ({ hazard: false } | { hazard: true });
-
-// Helper converters
-const toUserFromRow = (u: UserRow): User => ({
-  id: u.id,
-  discordId: u.discordId ?? "",
-  username: u.username ?? "",
-  displayName: u.displayName || u.username || "",
-  imageUrl:
-    u.imageUrl ||
-    (u.avatar
-      ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`
-      : "https://cdn.discordapp.com/embed/avatars/0.png"),
-});
-
-const toSourceFromRow = (s: SourceRow | null): Source | undefined => {
-  if (!s) return undefined;
-  return {
-    id: s.id,
-    name: s.name,
-    license: s.license,
-    link: s.link,
-    abbreviation: s.abbreviation,
-    createdAt: s.createdAt ? new Date(s.createdAt) : new Date(),
-    updatedAt: s.updatedAt ? new Date(s.updatedAt) : new Date(),
-  };
-};
-
-const toAwardFromRow = (a: AwardRow) => ({
-  id: a.id,
-  slug: a.slug,
-  name: a.name,
-  abbreviation: a.abbreviation,
-  description: a.description,
-  url: a.url,
-  color: a.color,
-  icon: a.icon,
-  createdAt: a.createdAt ? new Date(a.createdAt) : new Date(),
-  updatedAt: a.updatedAt ? new Date(a.updatedAt) : new Date(),
-});
-
-const parseJsonField = <T>(value: unknown): T[] => {
-  if (!value) return [];
-  if (Array.isArray(value)) return value;
-  if (typeof value === "string") {
-    try {
-      return JSON.parse(value);
-    } catch {
-      return [];
-    }
-  }
-  return [];
-};
-
-const toAbilitiesFromRow = (abilities: unknown): Ability[] => {
-  return parseJsonField<Omit<Ability, "id">>(abilities).map((ability) => ({
-    name: ability.name,
-    description: ability.description,
-    id: crypto.randomUUID(),
-  }));
-};
-
-const toActionsFromRow = (actions: unknown): Action[] => {
-  return parseJsonField<Omit<Action, "id">>(actions).map((action) => ({
-    ...action,
-    id: crypto.randomUUID(),
-  }));
-};
 
 const stripActionIds = (actions: Action[]): Omit<Action, "id">[] =>
   actions.map(({ id, ...action }) => action);
@@ -231,12 +167,12 @@ const toMonsterFromFullData = (data: MonsterFullData): Monster => ({
       abilities: toAbilitiesFromRow(f.family.abilities),
       visibility: f.family.visibility ?? "public",
       creatorId: f.creator.discordId ?? "",
-      creator: toUserFromRow(f.creator),
+      creator: toUser(f.creator),
     }))
     .sort((a, b) => a.name.localeCompare(b.name)),
-  creator: toUserFromRow(data.creator),
-  source: toSourceFromRow(data.source),
-  awards: data.awards.map(toAwardFromRow),
+  creator: toUser(data.creator),
+  source: toSource(data.source),
+  awards: data.awards.map(toAward),
   remixedFromId: data.monster.remixedFromId || null,
   remixedFrom: data.remixedFrom
     ? data.remixedFrom.hazard
@@ -244,13 +180,13 @@ const toMonsterFromFullData = (data: MonsterFullData): Monster => ({
           id: data.remixedFrom.id,
           name: data.remixedFrom.name,
           hazard: true,
-          creator: toUserFromRow(data.remixedFrom.creator),
+          creator: toUser(data.remixedFrom.creator),
         }
       : {
           id: data.remixedFrom.id,
           name: data.remixedFrom.name,
           hazard: false,
-          creator: toUserFromRow(data.remixedFrom.creator),
+          creator: toUser(data.remixedFrom.creator),
         }
     : null,
 });
@@ -514,13 +450,7 @@ const paginateBestiaryEntries = async ({
 }> => {
   const db = await getDatabase();
 
-  const cursorData = cursor ? decodeCursor(cursor) : null;
-
-  if (cursorData && cursorData.sort !== sort) {
-    throw new Error(
-      `Cursor sort mismatch: cursor has '${cursorData.sort}' but request has '${sort}'`
-    );
-  }
+  const cursorData = decodeCursor(cursor, sort);
 
   const isDesc = sort.startsWith("-");
   const sortField = isDesc ? sort.slice(1) : sort;
@@ -1128,7 +1058,7 @@ export const findMonsterCollections = async (monsterId: string) => {
   return collectionRows.map((row) => ({
     id: row.collections.id,
     name: row.collections.name,
-    creator: toUserFromRow(row.users),
+    creator: toUser(row.users),
   }));
 };
 
@@ -1153,7 +1083,7 @@ export const findMonsterRemixes = async (monsterId: string) => {
     id: row.monsters.id,
     name: row.monsters.name,
     hazard: row.monsters.hazard,
-    creator: toUserFromRow(row.users),
+    creator: toUser(row.users),
   }));
 };
 

@@ -10,6 +10,7 @@ import {
   or,
   type SQL,
 } from "drizzle-orm";
+import { toUser } from "@/lib/db/converters";
 import { getDatabase } from "@/lib/db/drizzle";
 import {
   encounters,
@@ -19,11 +20,7 @@ import {
   users,
 } from "@/lib/db/schema";
 import { toBestiaryEntryMini } from "@/lib/services/monsters/converters";
-import type {
-  EncounterMonsterEntry,
-  EncounterOverview,
-  User,
-} from "@/lib/types";
+import type { EncounterMonsterEntry, EncounterOverview } from "@/lib/types";
 import type { CursorData } from "@/lib/utils/cursor";
 import { decodeCursor, encodeCursor } from "@/lib/utils/cursor";
 import { isValidUUID } from "@/lib/utils/validation";
@@ -45,18 +42,6 @@ export interface ListEncountersParams {
   limit?: number;
   sort?: "name" | "-name" | "createdAt" | "-createdAt";
 }
-
-const toUserFromRow = (u: typeof users.$inferSelect): User => ({
-  id: u.id,
-  discordId: u.discordId ?? "",
-  username: u.username ?? "",
-  displayName: u.displayName || u.username || "",
-  imageUrl:
-    u.imageUrl ||
-    (u.avatar
-      ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`
-      : "https://cdn.discordapp.com/embed/avatars/0.png"),
-});
 
 interface MonsterEncounterJoinRow {
   monster: MonsterRow;
@@ -85,13 +70,7 @@ export const listPublicEncounters = async ({
   encounters: EncounterOverview[];
   nextCursor: string | null;
 }> => {
-  const cursorData = cursor ? decodeCursor(cursor) : null;
-
-  if (cursorData && cursorData.sort !== sort) {
-    throw new Error(
-      `Cursor sort mismatch: cursor has '${cursorData.sort}' but request has '${sort}'`
-    );
-  }
+  const cursorData = decodeCursor(cursor, sort);
 
   const isDesc = sort.startsWith("-");
   const sortField = isDesc ? sort.slice(1) : sort;
@@ -186,7 +165,7 @@ export const listPublicEncounters = async ({
     visibility: row.encounters.visibility === "private" ? "private" : "public",
     heroCount: row.encounters.heroCount,
     heroLevel: row.encounters.heroLevel,
-    creator: toUserFromRow(row.users),
+    creator: toUser(row.users),
     monsters: toEncounterMonsterEntries(
       monstersByEncounter.get(row.encounters.id) ?? []
     ),
@@ -309,7 +288,7 @@ const searchEncounters = async ({
     visibility: row.encounters.visibility === "private" ? "private" : "public",
     heroCount: row.encounters.heroCount,
     heroLevel: row.encounters.heroLevel,
-    creator: toUserFromRow(row.users),
+    creator: toUser(row.users),
     monsters: toEncounterMonsterEntries(
       monstersByEncounter.get(row.encounters.id) ?? []
     ),
@@ -385,7 +364,7 @@ export const findPublicEncounterById = async (
     visibility: row.encounters.visibility === "private" ? "private" : "public",
     heroCount: row.encounters.heroCount,
     heroLevel: row.encounters.heroLevel,
-    creator: toUserFromRow(row.users),
+    creator: toUser(row.users),
     monsters: toEncounterMonsterEntries(monsterJoins),
     createdAt: row.encounters.createdAt
       ? new Date(row.encounters.createdAt)

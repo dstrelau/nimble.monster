@@ -1,12 +1,12 @@
 import { and, asc, eq, inArray, like } from "drizzle-orm";
+import { toUser } from "@/lib/db/converters";
+import { toSource } from "@/lib/db/source";
 import type {
   Award,
-  Source,
   Spell,
   SpellSchool,
   SpellSchoolMini,
   SpellTarget,
-  User,
 } from "@/lib/types";
 import { isValidUUID } from "@/lib/utils/validation";
 import { getDatabase } from "./drizzle";
@@ -23,31 +23,6 @@ import {
   type UserRow,
   users,
 } from "./schema";
-
-const toUser = (u: UserRow): User => ({
-  id: u.id,
-  discordId: u.discordId ?? "",
-  username: u.username ?? "",
-  displayName: u.displayName || u.username || "",
-  imageUrl:
-    u.imageUrl ||
-    (u.avatar
-      ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`
-      : "https://cdn.discordapp.com/embed/avatars/0.png"),
-});
-
-const toSource = (s: SourceRow | null): Source | undefined => {
-  if (!s) return undefined;
-  return {
-    id: s.id,
-    name: s.name,
-    license: s.license,
-    link: s.link,
-    abbreviation: s.abbreviation,
-    createdAt: s.createdAt ? new Date(s.createdAt) : new Date(),
-    updatedAt: s.updatedAt ? new Date(s.updatedAt) : new Date(),
-  };
-};
 
 const toAward = (a: AwardRow): Award => ({
   id: a.id,

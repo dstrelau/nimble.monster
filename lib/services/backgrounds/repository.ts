@@ -1,5 +1,6 @@
 "use server";
 import { and, asc, desc, eq, gt, inArray, like, lt, or } from "drizzle-orm";
+import { toAward, toUser } from "@/lib/db/converters";
 import { getDatabase } from "@/lib/db/drizzle";
 import {
   type AwardRow,
@@ -12,8 +13,8 @@ import {
   type UserRow,
   users,
 } from "@/lib/db/schema";
+import { toSource } from "@/lib/db/source";
 import { OFFICIAL_USER_ID } from "@/lib/services/monsters/official";
-import type { Source, User } from "@/lib/types";
 import type { CursorData } from "@/lib/utils/cursor";
 import { decodeCursor, encodeCursor } from "@/lib/utils/cursor";
 import { isValidUUID } from "@/lib/utils/validation";
@@ -25,45 +26,6 @@ import type {
   SearchBackgroundsParams,
   UpdateBackgroundInput,
 } from "./types";
-
-// Helper converters
-const toUserFromRow = (u: UserRow): User => ({
-  id: u.id,
-  discordId: u.discordId ?? "",
-  username: u.username ?? "",
-  displayName: u.displayName || u.username || "",
-  imageUrl:
-    u.imageUrl ||
-    (u.avatar
-      ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`
-      : "https://cdn.discordapp.com/embed/avatars/0.png"),
-});
-
-const toSourceFromRow = (s: SourceRow | null): Source | undefined => {
-  if (!s) return undefined;
-  return {
-    id: s.id,
-    name: s.name,
-    license: s.license,
-    link: s.link,
-    abbreviation: s.abbreviation,
-    createdAt: s.createdAt ? new Date(s.createdAt) : new Date(),
-    updatedAt: s.updatedAt ? new Date(s.updatedAt) : new Date(),
-  };
-};
-
-const toAwardFromRow = (a: AwardRow) => ({
-  id: a.id,
-  slug: a.slug,
-  name: a.name,
-  abbreviation: a.abbreviation,
-  description: a.description,
-  url: a.url,
-  color: a.color,
-  icon: a.icon,
-  createdAt: a.createdAt ? new Date(a.createdAt) : new Date(),
-  updatedAt: a.updatedAt ? new Date(a.updatedAt) : new Date(),
-});
 
 const toBackgroundMiniFromRow = (b: BackgroundRow): BackgroundMini => ({
   id: b.id,
@@ -92,9 +54,9 @@ const toBackgroundFromFullData = (data: BackgroundFullData): Background => ({
     ? new Date(data.background.updatedAt)
     : new Date(),
   description: data.background.description,
-  creator: toUserFromRow(data.creator),
-  source: toSourceFromRow(data.source),
-  awards: data.awards.map(toAwardFromRow),
+  creator: toUser(data.creator),
+  source: toSource(data.source),
+  awards: data.awards.map(toAward),
 });
 
 async function loadBackgroundFullData(
@@ -184,13 +146,7 @@ export const paginatePublicBackgrounds = async ({
   data: Background[];
   nextCursor: string | null;
 }> => {
-  const cursorData = cursor ? decodeCursor(cursor) : null;
-
-  if (cursorData && cursorData.sort !== sort) {
-    throw new Error(
-      `Cursor sort mismatch: cursor has '${cursorData.sort}' but request has '${sort}'`
-    );
-  }
+  const cursorData = decodeCursor(cursor, sort);
 
   const isDesc = sort.startsWith("-");
   const sortField = isDesc ? sort.slice(1) : sort;

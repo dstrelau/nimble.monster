@@ -1,5 +1,6 @@
 "use server";
 import { and, asc, desc, eq, gt, inArray, like, lt, or } from "drizzle-orm";
+import { toUser } from "@/lib/db/converters";
 import { getDatabase } from "@/lib/db/drizzle";
 import {
   collections,
@@ -15,7 +16,6 @@ import {
   type ItemFullData,
   loadItemFullData,
   toItemFromFullData,
-  toUserFromRow,
 } from "./loader";
 import type {
   CreateItemInput,
@@ -130,7 +130,7 @@ export const findItemCollections = async (itemId: string) => {
   return collectionRows.map((row) => ({
     id: row.collections.id,
     name: row.collections.name,
-    creator: toUserFromRow(row.users),
+    creator: toUser(row.users),
   }));
 };
 
@@ -286,13 +286,7 @@ export const paginateItems = async ({
 }> => {
   const db = await getDatabase();
 
-  const cursorData = cursor ? decodeCursor(cursor) : null;
-
-  if (cursorData && cursorData.sort !== sort) {
-    throw new Error(
-      `Cursor sort mismatch: cursor has '${cursorData.sort}' but request has '${sort}'`
-    );
-  }
+  const cursorData = decodeCursor(cursor, sort);
 
   const isDesc = sort.startsWith("-");
   const sortField = isDesc ? sort.slice(1) : sort;
@@ -625,6 +619,6 @@ export const findItemRemixes = async (itemId: string) => {
   return remixRows.map((row) => ({
     id: row.items.id,
     name: row.items.name,
-    creator: toUserFromRow(row.users),
+    creator: toUser(row.users),
   }));
 };

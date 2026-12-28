@@ -23,11 +23,13 @@ import {
   unionAll,
 } from "drizzle-orm/sqlite-core";
 import { findClassesByIds } from "@/lib/db/class";
+import { toAward, toUser } from "@/lib/db/converters";
 import {
   findCustomRulesByIds,
   listCustomRuleMinisByCollection,
 } from "@/lib/db/custom-rule";
 import { getDatabase } from "@/lib/db/drizzle";
+import { toAbilitiesFromRow, toActionsFromRow } from "@/lib/db/json";
 import {
   findRandomTablesByIds,
   listRandomTableMinisByCollection,
@@ -79,6 +81,7 @@ import {
   users,
 } from "@/lib/db/schema";
 import { findSpellSchoolsByIds } from "@/lib/db/school";
+import { toSource } from "@/lib/db/source";
 import { findSubclassesByIds } from "@/lib/db/subclass";
 import { findAncestriesByIds } from "@/lib/services/ancestries/repository";
 import type { AncestryMini } from "@/lib/services/ancestries/types";
@@ -88,15 +91,12 @@ import { findCompanionsByIds } from "@/lib/services/companions/repository";
 import { toBestiaryEntryMini } from "@/lib/services/monsters/converters";
 import { parseMembers } from "@/lib/services/monsters/members";
 import type {
-  Ability,
-  Action,
   ClassMini,
   ClassVisibility,
   Collection,
   CollectionOverview,
   CompanionMini,
   FamilyOverview,
-  Source,
   SpellSchoolMini,
   SubclassMini,
   User,
@@ -106,11 +106,7 @@ import { decodeCursor, encodeCursor } from "@/lib/utils/cursor";
 import { isValidUUID } from "@/lib/utils/validation";
 import { type ItemRemixSource, loadItemRemixSources } from "../items/loader";
 import type { Item, ItemMini, ItemRarity } from "../items/types";
-import type {
-  BestiaryEntry,
-  BestiaryEntryMini,
-  MonsterRole,
-} from "../monsters/types";
+import type { BestiaryEntry, MonsterRole } from "../monsters/types";
 
 export type CollectionSortBy = "name" | "createdAt" | "likes";
 export type CollectionSortDirection = "asc" | "desc";
@@ -134,63 +130,6 @@ export interface ListCollectionsParams {
   limit?: number;
   sort?: "name" | "-name" | "createdAt" | "-createdAt";
 }
-
-// Helper converters
-const toUserFromRow = (u: UserRow): User => ({
-  id: u.id,
-  discordId: u.discordId ?? "",
-  username: u.username ?? "",
-  displayName: u.displayName || u.username || "",
-  imageUrl:
-    u.imageUrl ||
-    (u.avatar
-      ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`
-      : "https://cdn.discordapp.com/embed/avatars/0.png"),
-});
-
-const toSourceFromRow = (s: SourceRow | null): Source | undefined => {
-  if (!s) return undefined;
-  return {
-    id: s.id,
-    name: s.name,
-    license: s.license,
-    link: s.link,
-    abbreviation: s.abbreviation,
-    createdAt: s.createdAt ? new Date(s.createdAt) : new Date(),
-    updatedAt: s.updatedAt ? new Date(s.updatedAt) : new Date(),
-  };
-};
-
-const toAwardFromRow = (a: AwardRow) => ({
-  id: a.id,
-  slug: a.slug,
-  name: a.name,
-  abbreviation: a.abbreviation,
-  description: a.description,
-  url: a.url,
-  color: a.color,
-  icon: a.icon,
-  createdAt: a.createdAt ? new Date(a.createdAt) : new Date(),
-  updatedAt: a.updatedAt ? new Date(a.updatedAt) : new Date(),
-});
-
-const toAbilitiesFromRow = (abilities: unknown): Ability[] => {
-  return ((abilities as Omit<Ability, "id">[]) || []).map((ability) => ({
-    name: ability.name,
-    description: ability.description,
-    id: crypto.randomUUID(),
-  }));
-};
-
-const toActionsFromRow = (actions: unknown): Action[] => {
-  return ((actions as Omit<Action, "id">[]) || []).map((action) => ({
-    ...action,
-    id: crypto.randomUUID(),
-  }));
-};
-
-const toMonsterMiniFromRow = (m: MonsterRow): BestiaryEntryMini =>
-  toBestiaryEntryMini(m);
 
 const toItemMiniFromRow = (item: ItemRow): ItemMini => ({
   id: item.id,
@@ -578,7 +517,7 @@ async function loadCollectionContributors(
   const userRows = userIds.length
     ? await db.select().from(users).where(inArray(users.id, userIds))
     : [];
-  const usersById = new Map(userRows.map((u) => [u.id, toUserFromRow(u)]));
+  const usersById = new Map(userRows.map((u) => [u.id, toUser(u)]));
 
   const tallies = new Map<string, Map<string, number>>();
   for (const { collectionId, creatorId } of rows) {
@@ -626,9 +565,9 @@ const toMonsterFromFullData = (data: MonsterFullData): BestiaryEntry => {
       actions: toActionsFromRow(data.monster.actions),
       actionPreface: data.monster.actionPreface || "",
       moreInfo: data.monster.moreInfo || "",
-      creator: toUserFromRow(data.creator),
-      source: toSourceFromRow(data.source),
-      awards: data.awards.map(toAwardFromRow),
+      creator: toUser(data.creator),
+      source: toSource(data.source),
+      awards: data.awards.map(toAward),
       remixedFromId: data.monster.remixedFromId || null,
       remixedFrom: data.remixedFrom
         ? data.remixedFrom.hazard
@@ -636,13 +575,13 @@ const toMonsterFromFullData = (data: MonsterFullData): BestiaryEntry => {
               id: data.remixedFrom.id,
               name: data.remixedFrom.name,
               hazard: true,
-              creator: toUserFromRow(data.remixedFrom.creator),
+              creator: toUser(data.remixedFrom.creator),
             }
           : {
               id: data.remixedFrom.id,
               name: data.remixedFrom.name,
               hazard: false,
-              creator: toUserFromRow(data.remixedFrom.creator),
+              creator: toUser(data.remixedFrom.creator),
             }
         : null,
     };
@@ -697,19 +636,19 @@ const toMonsterFromFullData = (data: MonsterFullData): BestiaryEntry => {
         abilities: toAbilitiesFromRow(f.family.abilities),
         visibility: f.family.visibility ?? "public",
         creatorId: f.creator.discordId,
-        creator: toUserFromRow(f.creator),
+        creator: toUser(f.creator),
       }))
       .sort((a, b) => a.name.localeCompare(b.name)) as FamilyOverview[],
-    creator: toUserFromRow(data.creator),
-    source: toSourceFromRow(data.source),
-    awards: data.awards.map(toAwardFromRow),
+    creator: toUser(data.creator),
+    source: toSource(data.source),
+    awards: data.awards.map(toAward),
     remixedFromId: data.monster.remixedFromId || null,
     remixedFrom: data.remixedFrom
       ? {
           id: data.remixedFrom.id,
           name: data.remixedFrom.name,
           hazard: data.remixedFrom.hazard,
-          creator: toUserFromRow(data.remixedFrom.creator),
+          creator: toUser(data.remixedFrom.creator),
         }
       : null,
   };
@@ -738,14 +677,14 @@ const toItemFromFullData = (data: ItemFullData): Item => ({
   updatedAt: data.item.updatedAt ? new Date(data.item.updatedAt) : new Date(),
   description: data.item.description,
   moreInfo: data.item.moreInfo || undefined,
-  creator: toUserFromRow(data.creator),
-  source: toSourceFromRow(data.source),
-  awards: data.awards.map(toAwardFromRow),
+  creator: toUser(data.creator),
+  source: toSource(data.source),
+  awards: data.awards.map(toAward),
   remixedFromId: data.item.remixedFromId,
   remixedFrom: data.remixedFrom && {
     id: data.remixedFrom.id,
     name: data.remixedFrom.name,
-    creator: toUserFromRow(data.remixedFrom.creator),
+    creator: toUser(data.remixedFrom.creator),
   },
 });
 
@@ -757,13 +696,7 @@ export const listPublicCollections = async ({
   collections: CollectionOverview[];
   nextCursor: string | null;
 }> => {
-  const cursorData = cursor ? decodeCursor(cursor) : null;
-
-  if (cursorData && cursorData.sort !== sort) {
-    throw new Error(
-      `Cursor sort mismatch: cursor has '${cursorData.sort}' but request has '${sort}'`
-    );
-  }
+  const cursorData = decodeCursor(cursor, sort);
 
   const isDesc = sort.startsWith("-");
   const sortField = isDesc ? sort.slice(1) : sort;
@@ -901,11 +834,11 @@ export const listPublicCollections = async ({
 
     return {
       id: cid,
-      creator: toUserFromRow(row.users),
+      creator: toUser(row.users),
       description: row.collections.description ?? undefined,
       legendaryCount,
       monsters: collectionMonsters
-        .map(toMonsterMiniFromRow)
+        .map(toBestiaryEntryMini)
         .sort((a, b) => a.name.localeCompare(b.name)),
       name: row.collections.name,
       standardCount: collectionMonsters.length - legendaryCount,
@@ -1118,11 +1051,11 @@ export const searchPublicCollections = async ({
       return {
         id: cid,
         likeCount: row.collections.likeCount,
-        creator: toUserFromRow(row.users),
+        creator: toUser(row.users),
         description: row.collections.description ?? undefined,
         legendaryCount,
         monsters: collectionMonsters
-          .map(toMonsterMiniFromRow)
+          .map(toBestiaryEntryMini)
           .sort((a, b) => a.name.localeCompare(b.name)),
         name: row.collections.name,
         standardCount: collectionMonsters.length - legendaryCount,
@@ -1378,7 +1311,7 @@ export async function getMonsteryMondayOverview() {
       rules: rulesCount,
       randomTables: randomTablesCount,
     },
-    creators: creatorRows.map((row) => toUserFromRow(row.user)),
+    creators: creatorRows.map((row) => toUser(row.user)),
     latest: latest[0] ?? null,
   };
 }
@@ -1409,7 +1342,7 @@ export async function listFeaturedCollections(
     visibility: row.collections.visibility,
     createdAt: row.collections.createdAt,
     sequence: row.collections.featuredSequence,
-    creator: toUserFromRow(row.users),
+    creator: toUser(row.users),
   }));
 }
 
@@ -1853,7 +1786,7 @@ export const findPublicCollectionById = async (
       : undefined,
     legendaryCount,
     standardCount: monstersData.length - legendaryCount,
-    creator: toUserFromRow(collectionRow.users),
+    creator: toUser(collectionRow.users),
     monsters: monstersData.sort((a, b) => a.name.localeCompare(b.name)),
     items: itemsData.sort((a, b) => a.name.localeCompare(b.name)),
     itemCount: itemsData.length,

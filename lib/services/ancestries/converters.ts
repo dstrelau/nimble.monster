@@ -1,4 +1,5 @@
-import { parseJsonField, toUser } from "@/lib/db/converters";
+import { toUser } from "@/lib/db/converters";
+import { parseJsonField } from "@/lib/db/json";
 import type {
   Ancestry,
   AncestryAbility,

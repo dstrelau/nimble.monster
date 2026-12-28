@@ -32,6 +32,16 @@ const baseCompanionRow = {
 };
 
 describe("toCompanion", () => {
+  it("treats non-array JSON as empty ability and action lists", () => {
+    const result = toCompanion({
+      ...baseCompanionRow,
+      abilities: "{}",
+      actions: "null",
+    });
+    expect(result.abilities).toEqual([]);
+    expect(result.actions).toEqual([]);
+  });
+
   it("converts a companion row with paperforgeId", () => {
     const row = { ...baseCompanionRow, paperforgeId: "42" };
     const result = toCompanion(row);

@@ -13,6 +13,10 @@ describe("cursor encoding/decoding", () => {
     const decoded = decodeCursor(encoded);
 
     expect(decoded).toEqual(cursor);
+    expect(decodeCursor(encoded, "name")).toEqual(cursor);
+    expect(() => decodeCursor(encoded, "-name")).toThrow(
+      "Cursor sort mismatch"
+    );
   });
 
   it("should encode and decode name cursor (descending)", () => {

@@ -17,13 +17,14 @@ import { toItem } from "../services/items/converters";
 import { loadItemRemixSources } from "../services/items/loader";
 import { toMonster } from "../services/monsters/converters";
 import {
-  parseJsonField,
+  toAward,
   toCompanion,
   toSpellSchool,
   toSubclass,
   toUser,
 } from "./converters";
 import { getDatabase } from "./drizzle";
+import { parseJsonField } from "./json";
 import {
   type AwardRow,
   ancestries,
@@ -52,19 +53,6 @@ import {
   type UserRow,
   users,
 } from "./schema";
-
-const toAward = (row: AwardRow): AwardType => ({
-  id: row.id,
-  slug: row.slug,
-  name: row.name,
-  abbreviation: row.abbreviation,
-  description: row.description,
-  url: row.url,
-  color: row.color,
-  icon: row.icon,
-  createdAt: row.createdAt ? new Date(row.createdAt) : new Date(),
-  updatedAt: row.updatedAt ? new Date(row.updatedAt) : new Date(),
-});
 
 export async function getAllAwards(): Promise<AwardType[]> {
   const db = getDatabase();
