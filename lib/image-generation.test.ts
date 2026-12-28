@@ -13,6 +13,13 @@ import {
   type ImageGenerationOptions,
   ImageRendererUnavailableError,
 } from "./image-generation";
+import { isPrivateImageRender } from "./private-image-render";
+
+const { getCookie } = vi.hoisted(() => ({ getCookie: vi.fn() }));
+
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: getCookie }),
+}));
 
 vi.mock("@/lib/blob-storage", () => ({
   generateEntityImagePath: vi.fn(() => "card-images/render.png"),
@@ -153,6 +160,44 @@ describe("production image rendering", () => {
       "attempt-token",
       "version-1",
       "Image renderer is busy"
+    );
+  });
+
+  it("uploads a private render authorized only for the requested path and time", async () => {
+    vi.stubEnv("AUTH_SECRET", "test-app-secret");
+    const clock = vi.spyOn(Date, "now");
+    const now = Date.now();
+
+    await expect(
+      generateEntityImageWithStorage({ ...options, isPrivate: true })
+    ).resolves.toBe("https://images.example/render.png");
+    expect(completeImageGeneration).toHaveBeenCalledWith(
+      "image-row",
+      "attempt-token",
+      "version-1",
+      "https://images.example/render.png"
+    );
+
+    const body = vi.mocked(fetch).mock.calls[1]?.[1]?.body;
+    if (typeof body !== "string") throw new Error("Expected a render request");
+    const { privateRenderToken } = JSON.parse(body);
+    getCookie.mockReturnValue({ value: privateRenderToken });
+    await expect(isPrivateImageRender(options.entityUrlPath)).resolves.toBe(
+      true
+    );
+    await expect(
+      isPrivateImageRender("/monsters/someone-elses-monster")
+    ).resolves.toBe(false);
+
+    getCookie.mockReturnValue({ value: `${privateRenderToken.slice(0, -1)}!` });
+    await expect(isPrivateImageRender(options.entityUrlPath)).resolves.toBe(
+      false
+    );
+
+    getCookie.mockReturnValue({ value: privateRenderToken });
+    clock.mockReturnValue(now + 8 * 60_000);
+    await expect(isPrivateImageRender(options.entityUrlPath)).resolves.toBe(
+      false
     );
   });
 

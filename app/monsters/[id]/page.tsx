@@ -10,6 +10,7 @@ import { Card } from "@/components/monster/Card";
 import { MonsterCollections } from "@/components/monster/MonsterCollections";
 import { auth } from "@/lib/auth";
 import { getEntityImageVersion } from "@/lib/entity-image-version";
+import { isPrivateImageRender } from "@/lib/private-image-render";
 import { monstersService } from "@/lib/services/monsters";
 import { cn } from "@/lib/utils";
 import { SITE_NAME } from "@/lib/utils/branding";
@@ -26,7 +27,7 @@ export async function generateMetadata({
   if (!uid) return {};
   const monster = await monstersService.getMonster(uid);
 
-  if (!monster) return {};
+  if (monster?.visibility !== "public") return {};
 
   if (monster.hazard) {
     return permanentRedirect(getMonsterUrl(monster));
@@ -81,6 +82,16 @@ export default async function MonsterPage({
   const monster = await monstersService.getMonster(uid);
   if (!monster) return notFound();
 
+  const viewer = session?.user?.discordId;
+  const isOwner = Boolean(viewer && viewer === monster.creator.discordId);
+  if (
+    monster.visibility !== "public" &&
+    !isOwner &&
+    !(await isPrivateImageRender(getMonsterUrl(monster)))
+  ) {
+    return notFound();
+  }
+
   if (monster.hazard) {
     return permanentRedirect(getMonsterUrl(monster));
   }
@@ -91,14 +102,6 @@ export default async function MonsterPage({
 
   const collections = await monstersService.getMonsterCollections(uid);
   const remixes = await monstersService.getMonsterRemixes(uid);
-
-  // if monster is not public, then user must be creator
-  const isOwner =
-    session?.user?.discordId === monster.creator?.discordId || false;
-
-  if (monster.visibility !== "public" && !isOwner) {
-    return notFound();
-  }
 
   return (
     <HydratedEntityDetail

@@ -28,7 +28,7 @@ export async function GET(
         "request.method": request.method,
       });
       const dbStartTime = Date.now();
-      const item = await itemsService.getPublicItem(uid);
+      const item = await itemsService.getItem(uid);
       const dbTime = Date.now() - dbStartTime;
 
       span.setAttributes({
@@ -37,11 +37,10 @@ export async function GET(
         "item.visibility": item?.visibility || "unknown",
       });
 
-      if (item?.visibility !== "public") {
-        const reason = !item ? "not_found" : "not_public";
+      if (!item) {
         span.setAttributes({
           "response.status": 404,
-          "response.reason": reason,
+          "response.reason": "not_found",
         });
         span.setStatus({ code: 1 }); // OK (expected authorization failure)
         return new Response("Item not found", { status: 404 });

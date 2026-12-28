@@ -14,12 +14,12 @@ export async function GET(
   if (!uid) {
     return new Response("Monster not found", { status: 404 });
   }
-  const monster = await monstersService.getPublicBestiaryEntry(uid);
+  const monster = await monstersService.getBestiaryEntry(uid);
 
   if (!monster) {
     return new Response("Monster not found", { status: 404 });
   }
-  if (monsterId !== slugify(monster)) {
+  if (monster.visibility === "public" && monsterId !== slugify(monster)) {
     const search = new URL(request.url).search;
     return permanentRedirect(`${getMonsterImageUrl(monster)}${search}`);
   }

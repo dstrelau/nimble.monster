@@ -16,10 +16,10 @@ export async function GET(
   }
   const companion = await findCompanion(uid);
 
-  if (companion?.visibility !== "public") {
+  if (!companion) {
     return new Response("Companion not found", { status: 404 });
   }
-  if (companionId !== slugify(companion)) {
+  if (companion.visibility === "public" && companionId !== slugify(companion)) {
     const search = new URL(request.url).search;
     return permanentRedirect(`${getCompanionImageUrl(companion)}${search}`);
   }

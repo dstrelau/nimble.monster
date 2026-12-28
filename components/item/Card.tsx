@@ -302,6 +302,7 @@ export const Card = ({
         source={item.source}
         awards={item.awards}
         hideActions={selectable || hideActions || noInteractive}
+        isPrivate={Boolean(item.id) && item.visibility !== "public"}
         className={cn(
           "pb-4",
           compact && "px-2 pb-1 text-[0.625rem]",
@@ -319,7 +320,7 @@ export const Card = ({
         }
         actionsSlot={
           item.id && (
-            <ShareMenu disabled={item.visibility !== "public"}>
+            <ShareMenu>
               <DropdownMenuItem asChild>
                 <a
                   className="flex gap-2 items-center"

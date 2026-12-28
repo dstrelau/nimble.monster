@@ -22,6 +22,38 @@ vi.mock("@/components/EntityReactions", () => ({
 afterEach(cleanup);
 
 describe("monster cards", () => {
+  it.each(["public", "private"] as const)(
+    "keeps share options visible for %s monsters",
+    (visibility) => {
+      render(<Card monster={{ ...TROLL_HUNTER, visibility }} />);
+      fireEvent.keyDown(screen.getByRole("button", { name: "share" }), {
+        key: "Enter",
+      });
+
+      const menu = within(screen.getByRole("menu"));
+      const nimbrew = menu.getByRole("menuitem", { name: "Send to Nimbrew" });
+      if (visibility === "private") {
+        expect(nimbrew).toHaveAttribute("aria-disabled", "true");
+        expect(nimbrew).toHaveAccessibleDescription(
+          "Nimbrew can only import public monsters."
+        );
+      } else {
+        expect(nimbrew).not.toHaveAttribute("aria-disabled");
+      }
+
+      for (const name of [
+        "Export to Markdown (Brief)",
+        "Export to Markdown (Full)",
+        "Card Image",
+        "Copy Link",
+      ]) {
+        expect(menu.getByRole("menuitem", { name })).not.toHaveAttribute(
+          "aria-disabled"
+        );
+      }
+    }
+  );
+
   it.each([false, true])(
     "preserves regular/Legendary content and navigation (legendary=%s)",
     (legendary) => {

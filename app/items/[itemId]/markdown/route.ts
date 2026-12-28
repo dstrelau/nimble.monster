@@ -28,17 +28,15 @@ export const GET = telemetry(
       return NextResponse.json({ error: "Item not found" }, { status: 404 });
     }
 
-    if (itemId !== slugify(item)) {
-      return permanentRedirect(getItemMarkdownUrl(item));
-    }
-
     if (item.visibility !== "public") {
-      const session = await auth();
-      const isOwner =
-        session?.user?.discordId === item.creator?.discordId || false;
-      if (!isOwner) {
+      const viewer = (await auth())?.user.discordId;
+      if (!viewer || viewer !== item.creator?.discordId) {
         return NextResponse.json({ error: "Item not found" }, { status: 404 });
       }
+    }
+
+    if (itemId !== slugify(item)) {
+      return permanentRedirect(getItemMarkdownUrl(item));
     }
 
     span?.setAttributes({ "item.id": item.id });
@@ -49,6 +47,9 @@ export const GET = telemetry(
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",
         "Content-Disposition": "inline",
+        ...(item.visibility !== "public" && {
+          "Cache-Control": "private, no-store",
+        }),
       },
     });
   }

@@ -181,6 +181,7 @@ export const Card = ({
         source={companion.source}
         awards={companion.awards}
         hideActions={selectable || hideActions}
+        isPrivate={Boolean(companion.id) && companion.visibility !== "public"}
         separatorClassName="-mt-1"
         className={cn("-my-1", selectable && "relative z-40")}
         reactionsSlot={
@@ -194,7 +195,7 @@ export const Card = ({
         }
         actionsSlot={
           companion.id && (
-            <ShareMenu disabled={companion.visibility !== "public"}>
+            <ShareMenu>
               <ShareMenuDownloadCardItem
                 name={`${companion.name}.png`}
                 path={getCompanionImageUrl(companion)}

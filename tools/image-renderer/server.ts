@@ -46,6 +46,7 @@ const renderRequestSchema = z
       "spellSchool",
     ]),
     theme: z.enum(["light", "dark"]),
+    privateRenderToken: z.string().regex(/^\d{13}\.[\w-]{43}$/).optional(),
   })
   .strict();
 
@@ -62,7 +63,8 @@ function parseRequest(value: unknown): EntityImageRenderOptions | null {
   const parsed = renderRequestSchema.safeParse(value);
   if (!parsed.success) return null;
   const request = parsed.data;
-  const { entityId, entityUrlPath, entityType, theme } = request;
+  const { entityId, entityUrlPath, entityType, theme, privateRenderToken } =
+    request;
 
   const validPrefixes: Record<typeof entityType, readonly string[]> = {
     monster: ["/monsters/", "/hazards/"],
@@ -82,6 +84,7 @@ function parseRequest(value: unknown): EntityImageRenderOptions | null {
         : search.length === 0;
   if (
     !validSearch ||
+    (privateRenderToken && pathParts.length !== 1) ||
     pathParts.length > 2 ||
     entityUrlPath.includes("#") ||
     !validPrefixes[entityType].some(
@@ -100,6 +103,7 @@ function parseRequest(value: unknown): EntityImageRenderOptions | null {
     entityUrlPath,
     entityType,
     theme,
+    privateRenderToken,
   };
 }
 

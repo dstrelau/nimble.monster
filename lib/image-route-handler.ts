@@ -1,5 +1,6 @@
 import { trace } from "@opentelemetry/api";
 import type { NextRequest } from "next/server";
+import { auth } from "@/lib/auth";
 import type { EntityImageTheme, EntityImageType } from "@/lib/db/schema";
 import { getEntityImageVersion } from "@/lib/entity-image-version";
 import {
@@ -19,6 +20,8 @@ import {
 type Entity = {
   id: string;
   name: string;
+  visibility?: string | null;
+  creator?: { discordId?: string | null } | null;
 };
 
 const IMAGE_PREVIEW_BOT_USER_AGENTS = [
@@ -63,6 +66,17 @@ export async function createImageResponse<T extends Entity>(
   entity: T,
   entityType: EntityImageType
 ): Promise<Response> {
+  const isPrivate = "visibility" in entity && entity.visibility !== "public";
+  if (isPrivate) {
+    const viewer = (await auth())?.user.discordId;
+    if (!viewer || viewer !== entity.creator?.discordId) {
+      return new Response("Image not found", {
+        status: 404,
+        headers: { "Cache-Control": "private, no-store" },
+      });
+    }
+  }
+
   const tracer = trace.getTracer("image-route-handler");
 
   return tracer.startActiveSpan(`create-${entityType}-image`, async (span) => {
@@ -70,7 +84,7 @@ export async function createImageResponse<T extends Entity>(
     const protocol = new URL(request.url).protocol;
     const baseUrl = `${protocol}//${host}`;
     const theme = parseThemeParam(request);
-    const allowGeneration = canGenerateEntityImage(request);
+    const allowGeneration = isPrivate || canGenerateEntityImage(request);
 
     span.setAttributes({
       "entity.id": entity.id,
@@ -92,7 +106,7 @@ export async function createImageResponse<T extends Entity>(
       });
 
       const ifNoneMatch = request.headers.get("if-none-match");
-      if (ifNoneMatch === etag) {
+      if (!isPrivate && ifNoneMatch === etag) {
         span.setAttributes({
           "cache.hit": true,
           "response.status": 304,
@@ -127,35 +141,39 @@ export async function createImageResponse<T extends Entity>(
       // Use blob storage for image generation
       const blobUrl = await generateEntityImageWithStorage({
         allowGeneration,
-        baseUrl,
+        baseUrl: isPrivate ? (process.env.AUTH_URL ?? baseUrl) : baseUrl,
         entityId: entity.id,
         entityUrlPath,
         entityType,
         entityVersion: version,
         theme,
+        isPrivate,
       });
 
       const generationTime = Date.now() - startTime;
 
       span.setAttributes({
         "image.generation_time_ms": generationTime,
-        "blob.url": blobUrl,
         "response.status": 302,
-        "redirect.target": blobUrl,
+        ...(!isPrivate && { "blob.url": blobUrl, "redirect.target": blobUrl }),
       });
 
       span.setStatus({ code: 1 }); // OK
 
-      // For local development, redirect to static file in public/
-      // For production, redirect to Vercel blob URL directly
       const isLocal = blobUrl.startsWith("/blob-storage/");
 
+      // The blob is public, but the app must reauthorize every private request.
+      if (isPrivate) {
+        return new Response(null, {
+          status: 302,
+          headers: { Location: blobUrl, "Cache-Control": "private, no-store" },
+        });
+      }
+
       if (isLocal) {
-        // Local development - redirect to static file
         return Response.redirect(new URL(blobUrl, baseUrl).toString(), 302);
       }
 
-      // Production - redirect directly to Vercel blob URL
       return new Response(null, {
         status: 302,
         headers: {
@@ -216,11 +234,14 @@ export async function createImageResponse<T extends Entity>(
           : `Error generating image: ${errorMessage}`,
         {
           status: responseStatus,
-          headers: generationDenied
-            ? { "Cache-Control": "no-store" }
-            : rendererUnavailable
-              ? { "Retry-After": "5", "Cache-Control": "no-store" }
-              : undefined,
+          headers: {
+            ...(rendererUnavailable && { "Retry-After": "5" }),
+            ...(isPrivate || generationDenied || rendererUnavailable
+              ? {
+                  "Cache-Control": isPrivate ? "private, no-store" : "no-store",
+                }
+              : {}),
+          },
         }
       );
     } finally {

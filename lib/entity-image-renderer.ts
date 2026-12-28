@@ -2,12 +2,15 @@ import { trace } from "@opentelemetry/api";
 import type { Browser } from "puppeteer-core";
 import type { EntityImageTheme, EntityImageType } from "@/lib/db/schema";
 
+export const IMAGE_RENDER_COOKIE = "nimble-image-render";
+
 export interface EntityImageRenderOptions {
   baseUrl: string;
   entityId: string;
   entityUrlPath: string;
   entityType: EntityImageType;
   theme: EntityImageTheme;
+  privateRenderToken?: string;
 }
 
 export async function renderEntityImage(
@@ -17,12 +20,14 @@ export async function renderEntityImage(
     entityUrlPath,
     entityType,
     theme,
+    privateRenderToken,
   }: EntityImageRenderOptions,
   browser: Browser
 ): Promise<Buffer> {
   const span = trace.getActiveSpan();
   const page = await browser.newPage();
-  const entityPageUrl = new URL(entityUrlPath, baseUrl).toString();
+  const entityUrl = new URL(entityUrlPath, baseUrl);
+  const entityPageUrl = entityUrl.toString();
   const selector = `#${entityType}-${entityId}`;
   let pageErrorCount = 0;
   page.on("pageerror", (error) => {
@@ -43,6 +48,17 @@ export async function renderEntityImage(
   });
 
   try {
+    if (privateRenderToken) {
+      await browser.setCookie({
+        name: IMAGE_RENDER_COOKIE,
+        value: privateRenderToken,
+        domain: entityUrl.hostname,
+        path: entityUrl.pathname,
+        httpOnly: true,
+        secure: entityUrl.protocol === "https:",
+        sameSite: "Strict",
+      });
+    }
     await page.evaluateOnNewDocument((selectedTheme: string) => {
       window.localStorage.setItem("theme", selectedTheme);
     }, theme);

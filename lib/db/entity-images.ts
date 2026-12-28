@@ -298,9 +298,7 @@ export async function completeImageGeneration(
   return tracer.startActiveSpan("complete-image-generation", async (span) => {
     span.setAttributes({
       "record.id": id,
-      "generation.token": generationToken,
       "entity.version": entityVersion,
-      "blob.url": blobUrl,
     });
 
     try {
@@ -351,7 +349,6 @@ export async function failImageGeneration(
   return tracer.startActiveSpan("fail-image-generation", async (span) => {
     span.setAttributes({
       "record.id": id,
-      "generation.token": generationToken,
       "entity.version": entityVersion,
       "error.message": error || "Unknown error",
     });

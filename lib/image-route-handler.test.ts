@@ -1,5 +1,7 @@
 import { NextRequest } from "next/server";
+import type { Session } from "next-auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getEntityImageVersion } from "@/lib/entity-image-version";
 import {
   generateEntityImageWithStorage,
   ImageGenerationDeniedError,
@@ -11,6 +13,11 @@ import {
 } from "@/lib/utils/url";
 import { createImageResponse } from "./image-route-handler";
 
+const { auth } = vi.hoisted(() => ({
+  auth: vi.fn<() => Promise<Session | null>>(),
+}));
+vi.mock("@/lib/auth", () => ({ auth }));
+
 vi.mock("@/lib/image-generation", () => ({
   generateEntityImageWithStorage: vi.fn(),
   ImageGenerationDeniedError: class extends Error {},
@@ -21,6 +28,13 @@ const entity = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "Example Monster",
   updatedAt: new Date("2026-09-21T00:00:00.000Z"),
+};
+
+const owner = {
+  id: "creator-id",
+  discordId: "owner-discord-id",
+  username: "owner",
+  displayName: "Owner",
 };
 
 function makeRequest(headers: Record<string, string> = {}) {
@@ -97,7 +111,51 @@ describe("entity image generation authorization", () => {
     expect(generateEntityImageWithStorage).toHaveBeenCalledWith(
       expect.objectContaining({ allowGeneration: true })
     );
+    expect(auth).not.toHaveBeenCalled();
   });
+
+  it.each(["private", null])(
+    "only redirects the owner when visibility is %s, even with a matching ETag",
+    async (visibility) => {
+      const privateEntity = { ...entity, creator: owner, visibility };
+      auth
+        .mockResolvedValueOnce({ user: owner, expires: "" })
+        .mockResolvedValueOnce({
+          user: { ...owner, discordId: "someone-else", role: "admin" },
+          expires: "",
+        })
+        .mockResolvedValueOnce(null);
+      const request = makeRequest({
+        "if-none-match": `"${getEntityImageVersion(privateEntity)}-light"`,
+        "user-agent": "Discordbot/2.0",
+      });
+
+      const ownerResponse = await createImageResponse(
+        request,
+        privateEntity,
+        "monster"
+      );
+      expect(ownerResponse.status).toBe(302);
+      expect(ownerResponse.headers.get("location")).toBe(
+        "https://images.example/image.png"
+      );
+      expect(ownerResponse.headers.get("cache-control")).toBe(
+        "private, no-store"
+      );
+      expect(generateEntityImageWithStorage).toHaveBeenCalledWith(
+        expect.objectContaining({ allowGeneration: true, isPrivate: true })
+      );
+
+      for (const response of [
+        await createImageResponse(request, privateEntity, "monster"),
+        await createImageResponse(request, privateEntity, "monster"),
+      ]) {
+        expect(response.status).toBe(404);
+        expect(response.headers.has("location")).toBe(false);
+      }
+      expect(generateEntityImageWithStorage).toHaveBeenCalledOnce();
+    }
+  );
 
   it("renders families through the overview-card page", async () => {
     const family = {

@@ -1,6 +1,7 @@
 "use client";
 
 import { ExternalLink, FileText } from "lucide-react";
+import { useId } from "react";
 import {
   ShareMenu,
   ShareMenuCopyURLItem,
@@ -8,7 +9,10 @@ import {
   shareMenuIconClassName,
   shareMenuItemClassName,
 } from "@/components/shared/ShareMenu";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenuItem,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
 import type { MonsterFormState } from "@/lib/services/monsters";
 import { uuidToIdentifier } from "@/lib/utils/slug";
 import {
@@ -23,15 +27,16 @@ interface MonsterCardActionsProps {
 
 export default function CardActions({ monster }: MonsterCardActionsProps) {
   const isPublic = monster.visibility === "public";
+  const nimbrewReasonId = useId();
 
   if (!monster.id) {
     return null;
   }
 
   return (
-    <div className="flex gap-2">
-      <ShareMenu disabled={!isPublic}>
-        {!monster.hazard && (
+    <ShareMenu>
+      {!monster.hazard &&
+        (isPublic ? (
           <DropdownMenuItem asChild className={shareMenuItemClassName}>
             <a
               href={`https://nimbrew.net/create/monster?nexus=${uuidToIdentifier(monster.id)}`}
@@ -42,36 +47,50 @@ export default function CardActions({ monster }: MonsterCardActionsProps) {
               Send to Nimbrew
             </a>
           </DropdownMenuItem>
-        )}
-        <DropdownMenuItem asChild className={shareMenuItemClassName}>
-          <a
-            href={getMonsterMarkdownUrl(monster, { format: "brief" })}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FileText className={shareMenuIconClassName} />
-            Export to Markdown (Brief)
-          </a>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild className={shareMenuItemClassName}>
-          <a
-            href={getMonsterMarkdownUrl(monster)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FileText className={shareMenuIconClassName} />
-            Export to Markdown (Full)
-          </a>
-        </DropdownMenuItem>
-        <ShareMenuDownloadCardItem
-          name={`${monster.name}.png`}
-          path={getMonsterImageUrl(monster)}
-        />
-        <ShareMenuCopyURLItem
-          path={getMonsterUrl(monster)}
-          updatedAt={monster.updatedAt}
-        />
-      </ShareMenu>
-    </div>
+        ) : (
+          <>
+            <DropdownMenuItem disabled aria-describedby={nimbrewReasonId}>
+              <ExternalLink />
+              Send to Nimbrew
+            </DropdownMenuItem>
+            <DropdownMenuLabel>
+              <span
+                id={nimbrewReasonId}
+                className="text-muted-foreground text-xs font-normal"
+              >
+                Nimbrew can only import public monsters.
+              </span>
+            </DropdownMenuLabel>
+          </>
+        ))}
+      <DropdownMenuItem asChild className={shareMenuItemClassName}>
+        <a
+          href={getMonsterMarkdownUrl(monster, { format: "brief" })}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <FileText className={shareMenuIconClassName} />
+          Export to Markdown (Brief)
+        </a>
+      </DropdownMenuItem>
+      <DropdownMenuItem asChild className={shareMenuItemClassName}>
+        <a
+          href={getMonsterMarkdownUrl(monster)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <FileText className={shareMenuIconClassName} />
+          Export to Markdown (Full)
+        </a>
+      </DropdownMenuItem>
+      <ShareMenuDownloadCardItem
+        name={`${monster.name}.png`}
+        path={getMonsterImageUrl(monster)}
+      />
+      <ShareMenuCopyURLItem
+        path={getMonsterUrl(monster)}
+        updatedAt={monster.updatedAt}
+      />
+    </ShareMenu>
   );
 }

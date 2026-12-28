@@ -9,6 +9,7 @@ import { HydratedEntityDetail } from "@/components/HydratedEntityDetail";
 import { Card } from "@/components/item/Card";
 import { auth } from "@/lib/auth";
 import { getEntityImageVersion } from "@/lib/entity-image-version";
+import { isPrivateImageRender } from "@/lib/private-image-render";
 import { itemsService } from "@/lib/services/items";
 import { SITE_NAME } from "@/lib/utils/branding";
 import { deslugify, slugify } from "@/lib/utils/slug";
@@ -70,19 +71,22 @@ export default async function ItemPage({
   const item = await itemsService.getItem(uid);
   if (!item) return notFound();
 
+  const viewer = session?.user?.discordId;
+  const isOwner = Boolean(viewer && viewer === item.creator.discordId);
+  if (
+    item.visibility !== "public" &&
+    !isOwner &&
+    !(await isPrivateImageRender(getItemUrl(item)))
+  ) {
+    return notFound();
+  }
+
   if (itemId !== slugify(item)) {
     return permanentRedirect(getItemUrl(item));
   }
 
   const collections = await itemsService.getItemCollections(uid);
   const remixes = await itemsService.getItemRemixes(uid);
-
-  // if item is not public, then user must be creator
-  const isOwner = session?.user?.discordId === item.creator?.discordId || false;
-
-  if (item.visibility !== "public" && !isOwner) {
-    return notFound();
-  }
 
   return (
     <HydratedEntityDetail

@@ -331,6 +331,7 @@ export const Card = ({
         source={monster.source}
         awards={monster.awards}
         hideActions={selectable || hideActions}
+        isPrivate={Boolean(monster.id) && monster.visibility !== "public"}
         // The card spaces sections 12px apart; the footer pulls in to 8px.
         separatorClassName="-mt-1"
         className={cn("-my-1", selectable && "relative z-40")}

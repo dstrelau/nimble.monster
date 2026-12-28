@@ -2,6 +2,7 @@ import type React from "react";
 import { AwardBadge } from "@/components/award/AwardBadge";
 import { Attribution } from "@/components/shared/Attribution";
 import { SourceBadge } from "@/components/shared/SourceBadge";
+import { Badge } from "@/components/ui/badge";
 import { CardFooter } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import type { Award, Source, User } from "@/lib/types";
@@ -15,6 +16,7 @@ interface CardFooterLayoutProps {
   source?: Source;
   awards?: Award[];
   hideActions?: boolean;
+  isPrivate?: boolean;
   actionsSlot?: React.ReactNode;
   reactionsSlot?: React.ReactNode;
   paperforgeSlot?: React.ReactNode;
@@ -30,6 +32,7 @@ export const CardFooterLayout: React.FC<CardFooterLayoutProps> = ({
   source,
   awards = [],
   hideActions = false,
+  isPrivate = false,
   actionsSlot,
   reactionsSlot,
   paperforgeSlot,
@@ -54,6 +57,11 @@ export const CardFooterLayout: React.FC<CardFooterLayoutProps> = ({
             ))}
 
           <div className="flex items-center gap-2">
+            {!hideActions && isPrivate && (
+              <Badge variant="default" className="h-6" data-card-export-hide>
+                Private
+              </Badge>
+            )}
             {awards.map((award) => (
               <AwardBadge
                 key={award.id}

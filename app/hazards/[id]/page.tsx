@@ -10,10 +10,12 @@ import { Card } from "@/components/monster/Card";
 import { MonsterCollections } from "@/components/monster/MonsterCollections";
 import { auth } from "@/lib/auth";
 import { getEntityImageVersion } from "@/lib/entity-image-version";
+import { isPrivateImageRender } from "@/lib/private-image-render";
 import {
   getPublicOrOwnedHazard,
   toHazardMonsterView,
 } from "@/lib/services/hazards";
+import { findHazard } from "@/lib/services/monsters/repository";
 import { SITE_NAME } from "@/lib/utils/branding";
 import { deslugify, slugify } from "@/lib/utils/slug";
 import { getMonsterImageUrl, getMonsterUrl } from "@/lib/utils/url";
@@ -61,11 +63,22 @@ export default async function HazardPage({
 }) {
   const session = await auth();
   const { id } = await params;
-  const hazard = await loadHazard(id, session?.user?.discordId);
+  const uid = deslugify(id);
+  if (!uid) return notFound();
+  const hazard = await findHazard(uid);
   if (!hazard) return notFound();
+
+  const viewer = session?.user?.discordId;
+  const isOwner = Boolean(viewer && viewer === hazard.creator.discordId);
+  if (
+    hazard.visibility !== "public" &&
+    !isOwner &&
+    !(await isPrivateImageRender(getMonsterUrl(hazard)))
+  ) {
+    return notFound();
+  }
   if (id !== slugify(hazard)) permanentRedirect(getMonsterUrl(hazard));
 
-  const isOwner = session?.user?.discordId === hazard.creator?.discordId;
   const [collections, remixes] = await Promise.all([
     // Hazards retain the monsters JSON:API/storage relationship namespace.
     import("@/lib/services/monsters").then(({ monstersService }) =>
@@ -90,7 +103,7 @@ export default async function HazardPage({
           <>
             <MonsterDetailActions
               monster={toHazardMonsterView(hazard)}
-              isOwner={Boolean(isOwner)}
+              isOwner={isOwner}
             />
             <AddToCollectionDialog type="hazard" monsterId={hazard.id} />
             <AddToEncounterDialog monsterId={hazard.id} />

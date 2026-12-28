@@ -3,7 +3,6 @@
 import { Download, LinkIcon, Share } from "lucide-react";
 import { useTheme } from "next-themes";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -94,29 +93,23 @@ export const ShareMenuDownloadCardItem = ({
 
 interface ShareMenuProps {
   children: ReactNode;
-  disabled?: boolean;
 }
 
-export const ShareMenu = ({ children, disabled = false }: ShareMenuProps) =>
-  disabled ? (
-    <Badge variant="default" className="h-6">
-      Private
-    </Badge>
-  ) : (
-    <TooltipProvider>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="menu-trigger" size="icon-sm" aria-label="share">
-            <Share className="size-5" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          side="top"
-          align="end"
-          className="min-w-56 rounded-xl p-1.5 shadow-lg"
-        >
-          {children}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </TooltipProvider>
-  );
+export const ShareMenu = ({ children }: ShareMenuProps) => (
+  <TooltipProvider>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="menu-trigger" size="icon-sm" aria-label="share">
+          <Share className="size-5" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        side="top"
+        align="end"
+        className="min-w-56 rounded-xl p-1.5 shadow-lg"
+      >
+        {children}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </TooltipProvider>
+);

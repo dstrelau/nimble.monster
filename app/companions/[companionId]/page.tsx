@@ -12,6 +12,7 @@ import {
   listOfficialConditions,
 } from "@/lib/db";
 import { getEntityImageVersion } from "@/lib/entity-image-version";
+import { isPrivateImageRender } from "@/lib/private-image-render";
 import { SITE_NAME } from "@/lib/utils/branding";
 import { deslugify, slugify } from "@/lib/utils/slug";
 import { getCompanionImageUrl, getCompanionUrl } from "@/lib/utils/url";
@@ -25,7 +26,7 @@ export async function generateMetadata({
   const uid = deslugify(companionId);
   if (!uid) return {};
   const companion = await findCompanion(uid);
-  if (!companion) return {};
+  if (companion?.visibility !== "public") return {};
 
   if (companionId !== slugify(companion)) {
     return permanentRedirect(getCompanionUrl(companion));
@@ -76,6 +77,16 @@ export default async function CompanionPage({
   const companion = await findCompanion(uid);
   if (!companion) return notFound();
 
+  const viewer = session?.user?.discordId;
+  const isOwner = Boolean(viewer && viewer === companion.creator.discordId);
+  if (
+    companion.visibility !== "public" &&
+    !isOwner &&
+    !(await isPrivateImageRender(getCompanionUrl(companion)))
+  ) {
+    return notFound();
+  }
+
   if (companionId !== slugify(companion)) {
     return permanentRedirect(getCompanionUrl(companion));
   }
@@ -85,14 +96,6 @@ export default async function CompanionPage({
     listConditionsForDiscordId(companion.creator.discordId || ""),
   ]);
   const _conditions = [...officialConditions, ...userConditions];
-
-  // if companion is not public, then user must be creator
-  const isOwner =
-    session?.user?.discordId === companion.creator?.discordId || false;
-
-  if (companion.visibility !== "public" && !isOwner) {
-    return notFound();
-  }
 
   return (
     <HydratedEntityDetail

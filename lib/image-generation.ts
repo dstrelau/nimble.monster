@@ -14,7 +14,11 @@ import {
   findCompletedEntityImage,
 } from "@/lib/db/entity-images";
 import type { EntityImageTheme, EntityImageType } from "@/lib/db/schema";
-import { renderEntityImage } from "@/lib/entity-image-renderer";
+import {
+  type EntityImageRenderOptions,
+  renderEntityImage,
+} from "@/lib/entity-image-renderer";
+import { createPrivateImageRenderToken } from "@/lib/private-image-render";
 import { recordError } from "@/lib/telemetry";
 
 export interface ImageGenerationOptions {
@@ -87,7 +91,7 @@ async function fetchRenderer(
 }
 
 async function requestRenderedImage(
-  options: ImageGenerationOptions
+  options: EntityImageRenderOptions
 ): Promise<Buffer> {
   const rendererUrl = process.env.IMAGE_RENDERER_URL;
   const rendererSecret = process.env.IMAGE_RENDERER_SECRET;
@@ -123,6 +127,7 @@ async function requestRenderedImage(
           entityUrlPath: options.entityUrlPath,
           entityType: options.entityType,
           theme: options.theme,
+          privateRenderToken: options.privateRenderToken,
         }),
         cache: "no-store",
         signal: AbortSignal.timeout(RENDERER_REQUEST_TIMEOUT_MS),
@@ -161,7 +166,9 @@ async function requestRenderedImage(
   }
 }
 
-async function generateImage(options: ImageGenerationOptions): Promise<Buffer> {
+async function generateImage(
+  options: EntityImageRenderOptions
+): Promise<Buffer> {
   if (process.env.NODE_ENV === "production") {
     return requestRenderedImage(options);
   }
@@ -177,9 +184,11 @@ export async function generateEntityImageWithStorage({
   entityType,
   entityVersion,
   theme,
+  isPrivate = false,
 }: ImageGenerationOptions & {
   allowGeneration?: boolean;
   entityVersion: string;
+  isPrivate?: boolean;
 }): Promise<string> {
   const tracer = trace.getTracer("image-generation");
 
@@ -240,7 +249,7 @@ export async function generateEntityImageWithStorage({
           if (claim.existing?.blobUrl) {
             span.setAttributes({
               "cache.hit": true,
-              "blob.url": claim.existing.blobUrl,
+              ...(!isPrivate && { "blob.url": claim.existing.blobUrl }),
             });
             span.setStatus({ code: 1 }); // OK
             return claim.existing.blobUrl;
@@ -261,6 +270,9 @@ export async function generateEntityImageWithStorage({
           entityUrlPath,
           entityType,
           theme,
+          privateRenderToken: isPrivate
+            ? createPrivateImageRenderToken(entityUrlPath)
+            : undefined,
         });
 
         // Upload to blob storage
@@ -276,8 +288,10 @@ export async function generateEntityImageWithStorage({
 
         span.setAttributes({
           "upload.time_ms": uploadTime,
-          "upload.filename": filename,
-          "blob.url": blobResult.url,
+          ...(!isPrivate && {
+            "upload.filename": filename,
+            "blob.url": blobResult.url,
+          }),
         });
 
         // Mark generation as complete

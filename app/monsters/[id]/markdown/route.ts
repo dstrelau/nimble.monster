@@ -22,10 +22,20 @@ export const GET = telemetry(
       return NextResponse.json({ error: "Monster not found" }, { status: 404 });
     }
 
-    const monster = await monstersService.getMonster(uid);
+    const monster = await monstersService.getBestiaryEntry(uid);
 
     if (!monster) {
       return NextResponse.json({ error: "Monster not found" }, { status: 404 });
+    }
+
+    if (monster.visibility !== "public") {
+      const viewer = (await auth())?.user.discordId;
+      if (!viewer || viewer !== monster.creator?.discordId) {
+        return NextResponse.json(
+          { error: "Monster not found" },
+          { status: 404 }
+        );
+      }
     }
 
     if (monsterId !== slugify(monster)) {
@@ -36,18 +46,6 @@ export const GET = telemetry(
       return permanentRedirect(redirectUrl);
     }
 
-    if (monster.visibility !== "public") {
-      const session = await auth();
-      const isOwner =
-        session?.user?.discordId === monster.creator?.discordId || false;
-      if (!isOwner) {
-        return NextResponse.json(
-          { error: "Monster not found" },
-          { status: 404 }
-        );
-      }
-    }
-
     span?.setAttributes({ "monster.id": monster.id });
 
     const markdown = monsterToMarkdown(monster, { brief: format === "brief" });
@@ -56,6 +54,9 @@ export const GET = telemetry(
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",
         "Content-Disposition": "inline",
+        ...(monster.visibility !== "public" && {
+          "Cache-Control": "private, no-store",
+        }),
       },
     });
   }
