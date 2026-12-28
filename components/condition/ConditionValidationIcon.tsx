@@ -5,6 +5,7 @@ import {
   CircleCheck,
   CircleQuestionMark,
   Ellipsis,
+  ExternalLink,
   Pilcrow,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -131,8 +132,10 @@ export function ConditionValidationIcon({
                   href="/my/conditions"
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="Manage Conditions (opens in a new tab)"
                 >
                   Manage Conditions
+                  <ExternalLink className="size-3" aria-hidden="true" />
                 </a>
               </Button>
             ) : (
