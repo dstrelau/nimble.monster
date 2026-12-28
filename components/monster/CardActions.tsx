@@ -49,8 +49,12 @@ export default function CardActions({ monster }: MonsterCardActionsProps) {
           </DropdownMenuItem>
         ) : (
           <>
-            <DropdownMenuItem disabled aria-describedby={nimbrewReasonId}>
-              <ExternalLink />
+            <DropdownMenuItem
+              className={shareMenuItemClassName}
+              disabled
+              aria-describedby={nimbrewReasonId}
+            >
+              <ExternalLink className={shareMenuIconClassName} />
               Send to Nimbrew
             </DropdownMenuItem>
             <DropdownMenuLabel>

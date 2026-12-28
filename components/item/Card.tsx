@@ -17,6 +17,8 @@ import {
   ShareMenu,
   ShareMenuCopyURLItem,
   ShareMenuDownloadCardItem,
+  shareMenuIconClassName,
+  shareMenuItemClassName,
 } from "@/components/shared/ShareMenu";
 import {
   CardContent,
@@ -321,14 +323,13 @@ export const Card = ({
         actionsSlot={
           item.id && (
             <ShareMenu>
-              <DropdownMenuItem asChild>
+              <DropdownMenuItem asChild className={shareMenuItemClassName}>
                 <a
-                  className="flex gap-2 items-center"
                   href={getItemMarkdownUrl(item)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <FileText className="w-4 h-4" />
+                  <FileText className={shareMenuIconClassName} />
                   Export to Markdown
                 </a>
               </DropdownMenuItem>
