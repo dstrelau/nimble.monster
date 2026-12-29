@@ -675,6 +675,7 @@ function SubclassLevelCard({
         <EditableLevelAbilities
           control={control}
           name={`levels.${levelIndex}.abilities`}
+          sortable
         />
       </div>
     </div>

@@ -27,17 +27,13 @@ function compareLevels(
     if (uLevel.level !== eLevel.level) return false;
     if (uLevel.abilities.length !== eLevel.abilities.length) return false;
 
-    const sortedUA = [...uLevel.abilities].sort((a, b) =>
-      a.name.localeCompare(b.name)
-    );
-    const sortedEA = [...eLevel.abilities].sort((a, b) =>
-      a.name.localeCompare(b.name)
-    );
-
-    return sortedUA.every(
-      (u, j) =>
-        u.name === sortedEA[j].name && u.description === sortedEA[j].description
-    );
+    return uLevel.abilities.every((ability, j) => {
+      const existingAbility = eLevel.abilities[j];
+      return (
+        ability.name === existingAbility.name &&
+        ability.description === existingAbility.description
+      );
+    });
   });
 }
 

@@ -1,5 +1,5 @@
 import { trace } from "@opentelemetry/api";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { getDatabase } from "@/lib/db/drizzle";
 import { subclassAbilities, subclasses } from "@/lib/db/schema";
 import { OFFICIAL_USER_ID } from "@/lib/services/monsters/official";
@@ -141,7 +141,8 @@ export const findOfficialSubclassesByNames = async (
   const allAbilities = await db
     .select()
     .from(subclassAbilities)
-    .where(inArray(subclassAbilities.subclassId, subclassIds));
+    .where(inArray(subclassAbilities.subclassId, subclassIds))
+    .orderBy(asc(subclassAbilities.orderIndex));
 
   const abilitiesBySubclass = new Map<string, typeof allAbilities>();
   for (const ability of allAbilities) {
@@ -172,9 +173,9 @@ export const findOfficialSubclassesByNames = async (
     );
 
     const levels = Object.entries(levelGroups)
-      .map(([level, abs]) => ({
+      .map(([level, abilities]) => ({
         level: parseInt(level, 10),
-        abilities: abs.sort((a, b) => a.name.localeCompare(b.name)),
+        abilities,
       }))
       .sort((a, b) => a.level - b.level);
 

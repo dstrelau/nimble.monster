@@ -140,7 +140,7 @@ export const AbilitiesSection: React.FC<AbilitiesSectionProps> = ({
         <SortableList
           items={abilities}
           itemLabel={(ability) => `ability ${ability.name || "untitled"}`}
-          onReorder={onChange}
+          onReorder={(reordered) => onChange(reordered)}
         >
           {(ability, index, handle) => renderRow(ability, index, handle)}
         </SortableList>

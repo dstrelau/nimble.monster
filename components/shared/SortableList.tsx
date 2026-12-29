@@ -18,17 +18,23 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface SortableItemProps {
   id: string;
   label: string;
+  className?: string;
   children: (handle: ReactNode) => ReactNode;
 }
 
-const SortableItem: React.FC<SortableItemProps> = ({ id, label, children }) => {
+const SortableItem: React.FC<SortableItemProps> = ({
+  id,
+  label,
+  className,
+  children,
+}) => {
   const {
     attributes,
     listeners,
@@ -63,6 +69,7 @@ const SortableItem: React.FC<SortableItemProps> = ({ id, label, children }) => {
       }}
       className={cn(
         "relative bg-background",
+        className,
         isDragging && "z-10 rounded-md opacity-80 shadow-lg"
       )}
     >
@@ -73,17 +80,20 @@ const SortableItem: React.FC<SortableItemProps> = ({ id, label, children }) => {
 
 interface SortableListProps<T extends { id: string }> {
   items: T[];
-  itemLabel: (item: T) => string;
-  onReorder: (items: T[]) => void;
+  itemClassName?: string;
+  itemLabel: (item: T, index: number) => string;
+  onReorder: (items: T[], from: number, to: number) => void;
   children: (item: T, index: number, handle: ReactNode) => ReactNode;
 }
 
 export function SortableList<T extends { id: string }>({
   items,
+  itemClassName,
   itemLabel,
   onReorder,
   children,
 }: SortableListProps<T>) {
+  const id = useId();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, {
@@ -96,18 +106,24 @@ export function SortableList<T extends { id: string }>({
     const from = items.findIndex((item) => item.id === active.id);
     const to = items.findIndex((item) => item.id === over.id);
     if (from < 0 || to < 0) return;
-    onReorder(arrayMove(items, from, to));
+    onReorder(arrayMove(items, from, to), from, to);
   };
 
   return (
     <DndContext
+      id={id}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={onDragEnd}
     >
       <SortableContext items={items} strategy={verticalListSortingStrategy}>
         {items.map((item, index) => (
-          <SortableItem key={item.id} id={item.id} label={itemLabel(item)}>
+          <SortableItem
+            key={item.id}
+            id={item.id}
+            label={itemLabel(item, index)}
+            className={itemClassName}
+          >
             {(handle) => children(item, index, handle)}
           </SortableItem>
         ))}

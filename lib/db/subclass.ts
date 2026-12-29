@@ -92,7 +92,7 @@ const toSubclass = (data: SubclassFullData): Subclass => {
   const levels: SubclassLevel[] = Object.entries(levelGroups)
     .map(([level, abilities]) => ({
       level: parseInt(level, 10),
-      abilities: abilities.sort((a, b) => a.name.localeCompare(b.name)),
+      abilities,
     }))
     .sort((a, b) => a.level - b.level);
 

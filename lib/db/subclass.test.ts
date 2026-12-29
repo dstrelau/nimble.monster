@@ -9,6 +9,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getDatabase } from "@/lib/db/drizzle";
 import * as relations from "@/lib/db/relations";
 import * as schema from "@/lib/db/schema";
+import { OFFICIAL_USER_ID } from "@/lib/services/monsters/official";
+import { compareSubclasses } from "@/lib/services/subclasses/diff";
+import {
+  findOfficialSubclassesByNames,
+  upsertOfficialSubclass,
+} from "@/lib/services/subclasses/repository";
 import {
   type CreateSubclassInput,
   createSubclass,
@@ -57,6 +63,65 @@ beforeEach(async () => {
 afterEach(() => {
   client.close();
   rmSync(directory, { recursive: true, force: true });
+});
+
+it("keeps subclass features in the saved order within each level", async () => {
+  const earlier = { id: "a", name: "Alpha", description: "First effect." };
+  const middle = { id: "b", name: "Beta", description: "Second effect." };
+  const later = { id: "z", name: "Zephyr", description: "Third effect." };
+  const higherLevel = { level: 7, abilities: input.levels[0].abilities };
+  const subclass = await createSubclass({
+    ...input,
+    levels: [higherLevel, { level: 3, abilities: [later, earlier, middle] }],
+  });
+  expect(subclass.levels.map(({ level }) => level)).toEqual([3, 7]);
+  expect(subclass.levels[0].abilities.map(({ name }) => name)).toEqual([
+    "Zephyr",
+    "Alpha",
+    "Beta",
+  ]);
+
+  await updateSubclass({
+    ...input,
+    id: subclass.id,
+    levels: [{ level: 3, abilities: [middle, later, earlier] }, higherLevel],
+  });
+  const saved = await findSubclass(subclass.id);
+  expect(saved?.levels[0].abilities).toMatchObject([
+    { name: "Beta", description: "Second effect." },
+    { name: "Zephyr", description: "Third effect." },
+    { name: "Alpha", description: "First effect." },
+  ]);
+  expect(saved?.levels[1].abilities).toMatchObject([{ name: "Fury" }]);
+});
+
+it("recognizes an order-only change to official subclass features", async () => {
+  await getDatabase()
+    .insert(schema.users)
+    .values({ id: OFFICIAL_USER_ID, username: "nimble-co" });
+  const abilities = [
+    { id: "z", name: "Zephyr", description: "First effect." },
+    { id: "a", name: "Alpha", description: "Second effect." },
+  ];
+  const upload = {
+    name: "Official subclass",
+    className: "Berserker",
+    levels: [{ level: 3, abilities }],
+  };
+  await upsertOfficialSubclass(upload);
+  const existing = (await findOfficialSubclassesByNames([upload])).get(
+    "Berserker:Official subclass"
+  );
+  expect(existing).toBeDefined();
+  if (!existing) throw new Error("Official subclass was not imported");
+
+  expect(compareSubclasses({ ...existing, ...upload }, existing)).toBe(
+    "unchanged"
+  );
+  const reordered = [{ level: 3, abilities: [abilities[1], abilities[0]] }];
+  expect(compareSubclasses({ ...existing, levels: reordered }, existing)).toBe(
+    "updated"
+  );
 });
 
 it("rejects foreign or missing option lists before any create/update writes", async () => {

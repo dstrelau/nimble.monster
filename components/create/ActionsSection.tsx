@@ -250,7 +250,7 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
           <SortableList
             items={actions}
             itemLabel={(action) => `action ${action.name || "untitled"}`}
-            onReorder={onChange}
+            onReorder={(reordered) => onChange(reordered)}
           >
             {(action, index, handle) => renderRow(action, index, handle)}
           </SortableList>
