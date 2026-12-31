@@ -14,6 +14,7 @@ interface CardFooterLayoutProps {
   attributionSlot?: React.ReactNode;
   attributionSize?: React.ComponentProps<typeof Attribution>["size"];
   source?: Source;
+  sourcePage?: number | null;
   awards?: Award[];
   hideActions?: boolean;
   isPrivate?: boolean;
@@ -30,6 +31,7 @@ export const CardFooterLayout: React.FC<CardFooterLayoutProps> = ({
   attributionSlot,
   attributionSize = "default",
   source,
+  sourcePage,
   awards = [],
   hideActions = false,
   isPrivate = false,
@@ -72,7 +74,11 @@ export const CardFooterLayout: React.FC<CardFooterLayoutProps> = ({
             {!hideActions && reactionsSlot}
             {paperforgeSlot}
             {source && (
-              <SourceBadge source={source} disableLink={disableLink} />
+              <SourceBadge
+                source={source}
+                sourcePage={sourcePage}
+                disableLink={disableLink}
+              />
             )}
             {!hideActions && actionsSlot}
           </div>

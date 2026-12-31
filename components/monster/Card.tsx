@@ -329,6 +329,7 @@ export const Card = ({
       <CardFooterLayout
         creator={creator}
         source={monster.source}
+        sourcePage={monster.sourcePage}
         awards={monster.awards}
         hideActions={selectable || hideActions}
         isPrivate={Boolean(monster.id) && monster.visibility !== "public"}

@@ -145,6 +145,7 @@ describe("monster cards", () => {
             createdAt: new Date("2026-01-01"),
             updatedAt: new Date("2026-01-01"),
           },
+          sourcePage: 64,
         }}
         selectable
         selected
@@ -160,9 +161,13 @@ describe("monster cards", () => {
     });
     expect(button).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "Heroes" }));
+    const details = await screen.findByRole("dialog", {
+      name: "Nimble Heroes",
+    });
     expect(
-      await screen.findByRole("dialog", { name: "Nimble Heroes" })
-    ).toHaveTextContent("CC BY 4.0");
+      within(details).getByRole("link", { name: "Nimble Heroes p. 64" })
+    ).toBeInTheDocument();
+    expect(details).toHaveTextContent("CC BY 4.0");
     expect(onSelect).not.toHaveBeenCalled();
     fireEvent.click(button);
     expect(onSelect).toHaveBeenCalledOnce();

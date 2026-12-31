@@ -6,13 +6,18 @@ import type { Source } from "@/lib/types";
 
 interface SourceBadgeProps {
   source: Source;
+  sourcePage?: number | null;
   disableLink?: boolean;
 }
 
 export const SourceBadge = ({
   source,
+  sourcePage,
   disableLink = false,
 }: SourceBadgeProps) => {
+  const citation =
+    sourcePage == null ? source.name : `${source.name} p. ${sourcePage}`;
+
   return (
     <ReferencePopover
       label={source.name}
@@ -28,11 +33,11 @@ export const SourceBadge = ({
             href={source.link}
             className="flex items-baseline gap-1 font-semibold"
           >
-            {source.name}
+            {citation}
             <ExternalLink className="size-3" />
           </Link>
         ) : (
-          <span className="font-semibold">{source.name}</span>
+          <span className="font-semibold">{citation}</span>
         )}
         <div className="text-muted-foreground">{source.license}</div>
       </div>
