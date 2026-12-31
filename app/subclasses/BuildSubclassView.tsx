@@ -24,6 +24,17 @@ import { EditableLevelAbilities } from "@/components/shared/EditableLevelAbiliti
 import { ExampleLoader } from "@/components/shared/ExampleLoader";
 import { VisibilityToggle } from "@/components/shared/VisibilityToggle";
 import { Card } from "@/components/subclass/Card";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CardContent, CardHeader, Card as UICard } from "@/components/ui/card";
@@ -33,6 +44,12 @@ import {
   type ComboboxItem,
 } from "@/components/ui/combobox";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Form,
   FormControl,
   FormField,
@@ -41,6 +58,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Toggle } from "@/components/ui/toggle";
@@ -103,12 +127,46 @@ const formSchema = z.object({
   namePreface: z.string().optional(),
   tagline: z.string().optional(),
   description: z.string().optional(),
-  levels: z.array(levelSchema),
+  levels: z.array(levelSchema).superRefine((levels, ctx) => {
+    const seen = new Set<number>();
+    levels.forEach(({ level }, index) => {
+      if (seen.has(level)) {
+        ctx.addIssue({
+          code: "custom",
+          path: [index, "level"],
+          message: `Level ${level} is already in use`,
+        });
+      }
+      seen.add(level);
+    });
+  }),
   abilityLists: z.array(classOptionListSchema),
   visibility: z.enum(["public", "private"]),
 });
 
 type FormData = z.infer<typeof formSchema>;
+
+const DEFAULT_SUBCLASS_LEVELS = [3, 7, 11, 15];
+const LEVEL_OPTIONS = Array.from({ length: 20 }, (_, index) => index + 1);
+
+function blankLevel(level: number) {
+  return {
+    level,
+    abilities: [{ id: randomUUID(), name: "", description: "" }],
+  };
+}
+
+function populatedLevels(levels: FormData["levels"]) {
+  return levels
+    .map((level) => ({
+      ...level,
+      abilities: level.abilities.filter(
+        (ability) => ability.name.trim() || ability.description.trim()
+      ),
+    }))
+    .filter((level) => level.abilities.length > 0)
+    .sort((a, b) => a.level - b.level);
+}
 
 const EXAMPLE_SUBCLASSES: Record<string, Omit<Subclass, "creator">> = {
   Empty: {
@@ -206,6 +264,7 @@ export default function BuildSubclassView({
   const [mode, setMode] = useState<"preview" | "edit">("edit");
   const [classSearch, setClassSearch] = useState<string>("");
   const lastPrefaceFromClass = useRef<string>("");
+  const addedLevel = useRef(false);
 
   const { data: classOptions = [], isLoading: classSearchLoading } = useQuery(
     subclassClassOptionsQueryOptions(classSearch, session?.user?.id)
@@ -235,15 +294,7 @@ export default function BuildSubclassView({
       namePreface: subclass?.namePreface || "",
       tagline: subclass?.tagline || "",
       description: subclass?.description || "",
-      levels: [3, 7, 11, 15].map((level) => {
-        const existing = subclass?.levels?.find((l) => l.level === level);
-        return (
-          existing ?? {
-            level,
-            abilities: [{ id: randomUUID(), name: "", description: "" }],
-          }
-        );
-      }),
+      levels: subclass?.levels ?? DEFAULT_SUBCLASS_LEVELS.map(blankLevel),
       abilityLists:
         subclass?.abilityLists?.map((l) => ({
           name: l.name,
@@ -286,12 +337,28 @@ export default function BuildSubclassView({
     restoreDraft();
   };
 
-  const { fields: levelFields } = useFieldArray({
+  const {
+    fields: levelFields,
+    append: appendLevel,
+    remove: removeLevel,
+  } = useFieldArray({
     control: form.control,
     name: "levels",
   });
 
   const watchedValues = useWatch({ control: form.control }) as FormData;
+  // Sort the display without moving the nested ability arrays in the form.
+  const orderedLevels = levelFields
+    .map((field, index) => ({
+      id: field.id,
+      index,
+      level: watchedValues.levels?.[index]?.level ?? field.level,
+    }))
+    .sort((a, b) => a.level - b.level);
+  const usedLevels = new Set(orderedLevels.map(({ level }) => level));
+  const availableLevels = LEVEL_OPTIONS.filter(
+    (level) => !usedLevels.has(level)
+  );
 
   const creator = session?.user || UNKNOWN_USER;
   const previewSubclass = useMemo<Subclass>(() => {
@@ -303,14 +370,7 @@ export default function BuildSubclassView({
       namePreface: watchedValues.namePreface || undefined,
       tagline: watchedValues.tagline || undefined,
       description: watchedValues.description || undefined,
-      levels: (watchedValues.levels || [])
-        .map((l) => ({
-          ...l,
-          abilities: l.abilities.filter(
-            (a) => a.name.trim() || a.description.trim()
-          ),
-        }))
-        .filter((l) => l.abilities.length > 0),
+      levels: populatedLevels(watchedValues.levels ?? []),
       abilityLists: (watchedValues.abilityLists || []).map((l) => ({
         id: randomUUID(),
         name: l.name,
@@ -356,14 +416,7 @@ export default function BuildSubclassView({
         namePreface: data.namePreface?.trim() || undefined,
         tagline: data.tagline?.trim() || undefined,
         description: data.description?.trim() || undefined,
-        levels: data.levels
-          .map((l) => ({
-            ...l,
-            abilities: l.abilities.filter(
-              (a) => a.name.trim() || a.description.trim()
-            ),
-          }))
-          .filter((l) => l.abilities.length > 0),
+        levels: populatedLevels(data.levels),
         abilityLists: data.abilityLists.map((l) => ({
           name: l.name.trim(),
           description: l.description?.trim() || "",
@@ -397,15 +450,9 @@ export default function BuildSubclassView({
         name: example.name,
         className: example.className,
         description: example.description || "",
-        levels: [3, 7, 11, 15].map((level) => {
-          const existing = example.levels.find((l) => l.level === level);
-          return (
-            existing ?? {
-              level,
-              abilities: [{ id: randomUUID(), name: "", description: "" }],
-            }
-          );
-        }),
+        levels: example.levels.length
+          ? example.levels
+          : DEFAULT_SUBCLASS_LEVELS.map(blankLevel),
         abilityLists: [],
         visibility: example.visibility,
       });
@@ -581,11 +628,49 @@ export default function BuildSubclassView({
                 />
 
                 <div className="space-y-5">
-                  {levelFields.map((levelField, levelIndex) => (
+                  <div className="flex justify-end">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={availableLevels.length === 0}
+                        >
+                          <Plus />
+                          Add Level
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        onCloseAutoFocus={(event) => {
+                          if (addedLevel.current) event.preventDefault();
+                          addedLevel.current = false;
+                        }}
+                      >
+                        {availableLevels.map((level) => (
+                          <DropdownMenuItem
+                            key={level}
+                            onSelect={() => {
+                              addedLevel.current = true;
+                              appendLevel(blankLevel(level), {
+                                focusName: `levels.${levelFields.length}.abilities.0.name`,
+                              });
+                            }}
+                          >
+                            Level {level}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                  {orderedLevels.map(({ id, index, level }) => (
                     <SubclassLevelCard
-                      key={levelField.id}
+                      key={id}
                       control={form.control}
-                      levelIndex={levelIndex}
+                      levelIndex={index}
+                      level={level}
+                      usedLevels={usedLevels}
+                      onRemove={() => removeLevel(index)}
                     />
                   ))}
                 </div>
@@ -655,30 +740,99 @@ export default function BuildSubclassView({
   );
 }
 
-const SUBCLASS_LEVELS = [3, 7, 11, 15] as const;
+interface SubclassLevelCardProps {
+  control: Control<FormData>;
+  levelIndex: number;
+  level: number;
+  usedLevels: ReadonlySet<number>;
+  onRemove: () => void;
+}
 
 function SubclassLevelCard({
   control,
   levelIndex,
-}: {
-  control: Control<FormData>;
-  levelIndex: number;
-}) {
+  level,
+  usedLevels,
+  onRemove,
+}: SubclassLevelCardProps) {
+  const abilitiesPath = `levels.${levelIndex}.abilities` as const;
   return (
-    <div className="flex gap-5">
-      <div className="w-12 text-right">
-        <span className="font-stretch-condensed font-bold uppercase italic text-base text-muted-foreground">
-          LVL {SUBCLASS_LEVELS[levelIndex]}
-        </span>
-      </div>
-      <div className="flex-1">
-        <EditableLevelAbilities
+    <section aria-label={`Level ${level}`} className="space-y-3 border-t pt-4">
+      <div className="flex items-start justify-between gap-2">
+        <FormField
           control={control}
-          name={`levels.${levelIndex}.abilities`}
-          sortable
+          name={`levels.${levelIndex}.level`}
+          render={({ field }) => (
+            <FormItem>
+              <div className="flex items-center gap-2">
+                <FormLabel>Level</FormLabel>
+                <Select
+                  value={String(field.value)}
+                  onValueChange={(value) => field.onChange(Number(value))}
+                >
+                  <FormControl>
+                    <SelectTrigger
+                      ref={field.ref}
+                      aria-label={`Change level ${level}`}
+                    >
+                      <SelectValue>{field.value}</SelectValue>
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {!LEVEL_OPTIONS.includes(level) && (
+                      <SelectItem value={String(level)}>{level}</SelectItem>
+                    )}
+                    {LEVEL_OPTIONS.map((option) => (
+                      <SelectItem
+                        key={option}
+                        value={String(option)}
+                        disabled={option !== level && usedLevels.has(option)}
+                      >
+                        {option}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
         />
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label={`Remove level ${level}`}
+            >
+              <Trash2 />
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Remove level {level}?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This also removes any abilities at this level.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={onRemove}>
+                Remove level
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
-    </div>
+      {/* A nested field array must remount when removing a level changes its path. */}
+      <EditableLevelAbilities
+        key={abilitiesPath}
+        control={control}
+        name={abilitiesPath}
+        sortable
+      />
+    </section>
   );
 }
 

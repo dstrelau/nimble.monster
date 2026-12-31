@@ -80,6 +80,64 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
+
+it("renumbers a saved level and keeps its abilities in order", async () => {
+  const fetchMock = vi.fn(async (_url: string, _options: RequestInit) =>
+    Response.json({ id: subclass.id, name: subclass.name })
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <BuildSubclassView
+        subclass={{
+          ...subclass,
+          levels: [
+            {
+              level: 5,
+              abilities: [
+                { id: "guard", name: "Guard", description: "Block." },
+              ],
+            },
+            {
+              level: 8,
+              abilities: [
+                { id: "zeal", name: "Zeal", description: "Advance." },
+                { id: "ambush", name: "Ambush", description: "Surprise." },
+              ],
+            },
+          ],
+        }}
+      />
+    </QueryClientProvider>
+  );
+
+  fireEvent.keyDown(screen.getByRole("combobox", { name: "Change level 8" }), {
+    key: "Enter",
+  });
+  expect(screen.getByRole("option", { name: "5" })).toHaveAttribute(
+    "aria-disabled",
+    "true"
+  );
+  fireEvent.click(screen.getByRole("option", { name: "2" }));
+  fireEvent.click(screen.getByRole("button", { name: "Update" }));
+
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+  const { input } = JSON.parse(String(fetchMock.mock.calls[0][1].body));
+  expect(input.levels).toEqual([
+    {
+      level: 2,
+      abilities: [
+        { id: "zeal", name: "Zeal", description: "Advance." },
+        { id: "ambush", name: "Ambush", description: "Surprise." },
+      ],
+    },
+    {
+      level: 5,
+      abilities: [{ id: "guard", name: "Guard", description: "Block." }],
+    },
+  ]);
+});
+
 describe.each([false, true])("subclass builder editing=%s", (editing) => {
   it("saves to stable JSON URLs without next-action and preserves pending/draft/canonical navigation behavior", async () => {
     let finish: (response: Response) => void = () => undefined;
