@@ -1,7 +1,23 @@
 import { migrate } from "drizzle-orm/libsql/migrator";
+import { checkpoint } from "@/lib/db/client";
 import { getDatabase } from "@/lib/db/drizzle";
 
 await migrate(getDatabase(), { migrationsFolder: "./migrations" });
+
+// Run against the mounted SQLite database before the deployed server is ready.
+if (process.env.SYNC_OFFICIAL_BESTIARY === "1") {
+  const [
+    { default: bestiary },
+    { importOfficialMonsters },
+    { validateOfficialMonstersJSON },
+  ] = await Promise.all([
+    import("@/data/official/gmg/bestiary.json"),
+    import("@/lib/services/monsters/import-official"),
+    import("@/lib/services/monsters/official"),
+  ]);
+  await importOfficialMonsters(validateOfficialMonstersJSON(bestiary));
+  await checkpoint();
+}
 
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";

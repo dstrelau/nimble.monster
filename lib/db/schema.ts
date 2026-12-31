@@ -277,6 +277,8 @@ export const monsters = sqliteTable(
     sourceId: text("source_id").references(() => sources.id, {
       onUpdate: "cascade",
     }),
+    sourceEdition: text("source_edition"),
+    sourcePage: integer("source_page"),
     remixedFromId: text("remixed_from_id"),
     name: text("name").notNull(),
     level: text("level").notNull(),

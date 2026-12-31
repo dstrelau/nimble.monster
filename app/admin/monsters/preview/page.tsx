@@ -58,7 +58,10 @@ export default async function PreviewMonstersPage({ searchParams }: PageProps) {
 
   // Extract all monster names and fetch existing official monsters
   const monsterNames = monstersData.map((data) => data.attributes.name);
-  const existingMonstersMap = await findOfficialMonstersByNames(monsterNames);
+  const existingMonstersMap = await findOfficialMonstersByNames(
+    monsterNames,
+    source?.name
+  );
 
   // Group monsters by family with diff status
   const monstersByFamily = new Map<string | null, MonsterWithDiff[]>();
@@ -94,6 +97,8 @@ export default async function PreviewMonstersPage({ searchParams }: PageProps) {
     const monster: Monster = {
       id: data.id || crypto.randomUUID(),
       name: input.name,
+      sourceEdition: input.sourceEdition,
+      sourcePage: input.sourcePage,
       hp: input.hp,
       level: input.level,
       levelInt: input.levelInt,

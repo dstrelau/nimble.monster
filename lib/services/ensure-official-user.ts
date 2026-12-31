@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { getDatabase } from "@/lib/db/drizzle";
 import { users } from "@/lib/db/schema";
 import { OFFICIAL_USER_ID } from "@/lib/services/monsters/official";
@@ -19,5 +20,8 @@ export async function ensureOfficialUser(): Promise<void> {
         displayName: "Nimble Co.",
         imageUrl: "/images/nimble-n.png",
       },
+      setWhere: sql`${users.username} IS NOT excluded.username OR
+        ${users.displayName} IS NOT excluded.display_name OR
+        ${users.imageUrl} IS NOT excluded.image_url`,
     });
 }

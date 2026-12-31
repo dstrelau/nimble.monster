@@ -407,6 +407,13 @@
       "when": 1796437338090,
       "tag": "0057_equal_black_bird",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "6",
+      "when": 1798673948856,
+      "tag": "0058_monster_source_citations",
+      "breakpoints": true
     }
   ]
 }

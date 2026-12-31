@@ -16,12 +16,8 @@ import { validateOfficialClassesJSON } from "@/lib/services/classes/official";
 import { upsertOfficialClass } from "@/lib/services/classes/repository";
 import { validateOfficialConditionsJSON } from "@/lib/services/conditions/official";
 import { ensureOfficialUser } from "@/lib/services/ensure-official-user";
-import {
-  findOrCreateOfficialFamily,
-  parseJSONAPIMonster,
-  validateOfficialMonstersJSON,
-} from "@/lib/services/monsters/official";
-import { upsertOfficialMonster } from "@/lib/services/monsters/repository";
+import { importOfficialMonsters } from "@/lib/services/monsters/import-official";
+import { validateOfficialMonstersJSON } from "@/lib/services/monsters/official";
 import { validateOfficialRandomTablesJSON } from "@/lib/services/random-tables/official";
 import { validateOfficialSpellSchoolsJSON } from "@/lib/services/spell-schools/official";
 import { upsertOfficialSpellSchool } from "@/lib/services/spell-schools/repository";
@@ -57,35 +53,6 @@ async function resolveSourceId(
 ): Promise<string | undefined> {
   if (!source) return undefined;
   return sourceDb.findOrCreateSource(source);
-}
-
-async function seedMonsters(json: unknown): Promise<number> {
-  const { monsters, families, source } = validateOfficialMonstersJSON(json);
-  const sourceId = await resolveSourceId(source);
-
-  const familyIdMap = new Map<string, string>();
-  for (const [familyRefId, familyData] of families.entries()) {
-    const familyId = await findOrCreateOfficialFamily(
-      familyData.attributes.name,
-      familyData.attributes.description,
-      familyData.attributes.abilities
-    );
-    familyIdMap.set(familyRefId, familyId);
-  }
-
-  for (const monsterData of monsters) {
-    const input = parseJSONAPIMonster(monsterData);
-    const familyRefId = monsterData.relationships?.family?.data?.id;
-    if (familyRefId) {
-      const familyId = familyIdMap.get(familyRefId);
-      if (familyId) {
-        input.families = [{ id: familyId }];
-      }
-    }
-    await upsertOfficialMonster({ ...input, sourceId }, monsterData.id);
-  }
-
-  return monsters.length;
 }
 
 async function seedAncestries(json: unknown): Promise<number> {
@@ -215,7 +182,7 @@ async function seedFile(relPath: string): Promise<void> {
   let count: number;
   switch (firstType) {
     case "monsters":
-      count = await seedMonsters(json);
+      count = await importOfficialMonsters(validateOfficialMonstersJSON(json));
       break;
     case "ancestries":
       count = await seedAncestries(json);

@@ -210,6 +210,8 @@ export interface Monster
     MonsterDamageInteractions {
   families: FamilyOverview[];
   members?: MonsterTeamMember[];
+  sourceEdition?: string | null;
+  sourcePage?: number | null;
   saves?: string;
   bloodied?: string;
   lastStand?: string;
@@ -299,6 +301,12 @@ export interface CreateMonsterInput
   paperforgeId?: string | null;
   customArtwork?: MonsterArtwork | null;
   remixedFromId?: string;
+}
+
+export interface OfficialMonsterInput extends CreateMonsterInput {
+  sourceId?: string;
+  sourceEdition?: string | null;
+  sourcePage?: number | null;
 }
 
 export interface UpdateMonsterInput

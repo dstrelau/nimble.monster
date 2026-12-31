@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { JSONAPIFamily } from "@/lib/api/monsters";
 import { isAdmin } from "@/lib/auth";
 import { checkpoint } from "@/lib/db/client";
 import { upsertOfficialCondition } from "@/lib/db/condition";
@@ -27,17 +26,13 @@ import {
   validateOfficialConditionsJSON,
 } from "@/lib/services/conditions/official";
 import { ensureOfficialUser } from "@/lib/services/ensure-official-user";
-import {
-  findOrCreateOfficialFamily,
-  parseJSONAPIMonster,
-  validateOfficialMonstersJSON,
-} from "@/lib/services/monsters/official";
+import { importOfficialMonsters } from "@/lib/services/monsters/import-official";
+import { validateOfficialMonstersJSON } from "@/lib/services/monsters/official";
 import {
   deletePreviewSession,
   readPreviewSession,
   writePreviewSession,
 } from "@/lib/services/monsters/preview-session";
-import { upsertOfficialMonster } from "@/lib/services/monsters/repository";
 import {
   deletePreviewSession as deleteGenericPreviewSession,
   readPreviewSession as readGenericPreviewSession,
@@ -126,39 +121,10 @@ export async function commitOfficialMonstersAction(sessionKey: string) {
     throw new Error("Session expired or invalid");
   }
 
-  const monsters = sessionData.monsters;
-  const familiesMap = new Map<string, JSONAPIFamily>(sessionData.families);
-  const source = sessionData.source;
-
-  await ensureOfficialUser();
-
-  let sourceId: string | undefined;
-  if (source) {
-    sourceId = await sourceDb.findOrCreateSource(source);
-  }
-
-  const familyIdMap = new Map<string, string>();
-
-  for (const [familyRefId, familyData] of familiesMap.entries()) {
-    const familyId = await findOrCreateOfficialFamily(
-      familyData.attributes.name,
-      familyData.attributes.description,
-      familyData.attributes.abilities
-    );
-    familyIdMap.set(familyRefId, familyId);
-  }
-
-  for (const monsterData of monsters) {
-    const input = parseJSONAPIMonster(monsterData);
-    if (monsterData.relationships?.family?.data?.id) {
-      const familyRefId = monsterData.relationships.family.data.id;
-      const familyId = familyIdMap.get(familyRefId);
-      if (familyId) {
-        input.families = [{ id: familyId }];
-      }
-    }
-    await upsertOfficialMonster({ ...input, sourceId }, monsterData.id);
-  }
+  await importOfficialMonsters({
+    ...sessionData,
+    families: new Map(sessionData.families),
+  });
 
   await deletePreviewSession(sessionKey);
   await checkpoint();

@@ -10,6 +10,7 @@ const server = spawn(process.execPath, ["server.js"], {
   env: {
     PATH: process.env.PATH,
     NODE_ENV: "production",
+    SYNC_OFFICIAL_BESTIARY: process.env.SYNC_OFFICIAL_BESTIARY,
     HOSTNAME: "127.0.0.1",
     PORT: "3001",
     DATABASE_URL: `file:${join(directory, "smoke.db")}`,
@@ -43,7 +44,16 @@ try {
   if (!response.ok) {
     throw new Error(`Standalone homepage failed: HTTP ${response.status}`);
   }
-  process.stdout.write("Standalone smoke test: build-id and homepage HTTP 200\n");
+  const bestiary = await fetch(
+    "http://127.0.0.1:3001/monsters/official?group=book",
+    { signal: AbortSignal.timeout(30000) }
+  );
+  if (!bestiary.ok || !/aria-label="Page \d+"/.test(await bestiary.text())) {
+    throw new Error("Standalone bestiary did not show imported page numbers");
+  }
+  process.stdout.write(
+    "Standalone smoke test: build-id, homepage, and seeded bestiary OK\n"
+  );
 } finally {
   server.kill("SIGKILL");
   await closed;

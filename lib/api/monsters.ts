@@ -28,6 +28,8 @@ export interface JSONAPIMonster {
   attributes: MonsterClassifications &
     MonsterDamageInteractions & {
       name: string;
+      sourceEdition?: string | null;
+      sourcePage?: number | null;
       hazard?: boolean;
       hp: number;
       hpPerHero?: number;

@@ -18,6 +18,7 @@ RUN node tools/sync-icons.js && node --run build
 FROM base AS app-runtime
 WORKDIR /app
 ENV NODE_ENV=production
+ENV SYNC_OFFICIAL_BESTIARY=1
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public

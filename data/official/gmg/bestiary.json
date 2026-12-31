@@ -10,6 +10,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Bandit Minion",
+        "sourceEdition": "3.0",
+        "sourcePage": 31,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["bandit"],
         "environments": [],
@@ -59,6 +61,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Goblin Minion",
+        "sourceEdition": "3.0",
+        "sourcePage": 30,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["goblinoid", "goblin"],
         "environments": [],
@@ -104,6 +108,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Kobold Minion",
+        "sourceEdition": "3.0",
+        "sourcePage": 29,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["kobold"],
         "environments": [],
@@ -144,6 +150,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Snakeman Minion",
+        "sourceEdition": "3.0",
+        "sourcePage": 31,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["snakeman"],
         "environments": [],
@@ -190,6 +198,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Bandit",
+        "sourceEdition": "3.0",
+        "sourcePage": 31,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["bandit"],
         "environments": [],
@@ -245,6 +255,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Goblin",
+        "sourceEdition": "3.0",
+        "sourcePage": 30,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["goblinoid", "goblin"],
         "environments": [],
@@ -296,6 +308,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Kobold",
+        "sourceEdition": "3.0",
+        "sourcePage": 29,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["kobold"],
         "environments": [],
@@ -347,6 +361,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Skeleton",
+        "sourceEdition": "3.0",
+        "sourcePage": 34,
         "creatureTypes": ["undead"],
         "creatureKinds": ["skeleton"],
         "environments": [],
@@ -399,6 +415,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Stenchling",
+        "sourceEdition": "3.0",
+        "sourcePage": 36,
         "creatureTypes": ["fiend"],
         "creatureKinds": ["stenchling"],
         "environments": [],
@@ -444,6 +462,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Stirge",
+        "sourceEdition": "3.0",
+        "sourcePage": 32,
         "hp": 10,
         "level": "1/2",
         "size": "tiny",
@@ -493,6 +513,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Briarbane Seedling",
+        "sourceEdition": "3.0",
+        "sourcePage": 35,
         "creatureTypes": ["plant"],
         "creatureKinds": ["briarbane"],
         "environments": ["forest"],
@@ -536,6 +558,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Kobold Sneak",
+        "sourceEdition": "3.0",
+        "sourcePage": 29,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["kobold"],
         "environments": [],
@@ -591,6 +615,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Zombie",
+        "sourceEdition": "3.0",
+        "sourcePage": 34,
         "creatureTypes": ["undead"],
         "creatureKinds": ["zombie"],
         "environments": [],
@@ -636,6 +662,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Bandit Hunter",
+        "sourceEdition": "3.0",
+        "sourcePage": 31,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["bandit"],
         "environments": [],
@@ -683,6 +711,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Cultist",
+        "sourceEdition": "3.0",
+        "sourcePage": 36,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["cultist"],
         "environments": [],
@@ -726,6 +756,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Tiny Mimic",
+        "sourceEdition": "3.0",
+        "sourcePage": 32,
         "hp": 22,
         "level": 1,
         "size": "tiny",
@@ -773,6 +805,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Gray Ooze",
+        "sourceEdition": "3.0",
+        "sourcePage": 32,
         "hp": 18,
         "level": 1,
         "size": "medium",
@@ -822,6 +856,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Briarbane Acidpod",
+        "sourceEdition": "3.0",
+        "sourcePage": 35,
         "creatureTypes": ["plant"],
         "creatureKinds": ["briarbane"],
         "environments": ["forest"],
@@ -864,6 +900,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Gnoll",
+        "sourceEdition": "3.0",
+        "sourcePage": 33,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["gnoll"],
         "environments": ["hills", "grassland"],
@@ -910,6 +948,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Worg",
+        "sourceEdition": "3.0",
+        "sourcePage": 33,
         "creatureTypes": ["monstrosity"],
         "creatureKinds": ["canine", "worg"],
         "environments": ["hills", "grassland"],
@@ -947,6 +987,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Kobold Clanger",
+        "sourceEdition": "3.0",
+        "sourcePage": 29,
         "hp": 16,
         "level": 2,
         "size": "small",
@@ -989,6 +1031,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Kobold Trapper",
+        "sourceEdition": "3.0",
+        "sourcePage": 29,
         "hp": 30,
         "level": 2,
         "size": "small",
@@ -1040,6 +1084,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Kobold Denwarden",
+        "sourceEdition": "3.0",
+        "sourcePage": 29,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["kobold"],
         "environments": [],
@@ -1096,6 +1142,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Snakeman",
+        "sourceEdition": "3.0",
+        "sourcePage": 31,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["snakeman"],
         "environments": [],
@@ -1147,6 +1195,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Ghoul",
+        "sourceEdition": "3.0",
+        "sourcePage": 34,
         "creatureTypes": ["undead"],
         "creatureKinds": ["ghoul"],
         "environments": [],
@@ -1192,6 +1242,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Bandit Assassin",
+        "sourceEdition": "3.0",
+        "sourcePage": 31,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["bandit"],
         "environments": [],
@@ -1242,6 +1294,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Bandit Bruiser",
+        "sourceEdition": "3.0",
+        "sourcePage": 31,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["bandit"],
         "environments": [],
@@ -1287,6 +1341,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Small Mimic",
+        "sourceEdition": "3.0",
+        "sourcePage": 32,
         "hp": 30,
         "level": 2,
         "size": "small",
@@ -1334,6 +1390,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Briarbane Tangler",
+        "sourceEdition": "3.0",
+        "sourcePage": 35,
         "creatureTypes": ["plant"],
         "creatureKinds": ["briarbane"],
         "environments": ["forest"],
@@ -1386,6 +1444,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Bugbear",
+        "sourceEdition": "3.0",
+        "sourcePage": 30,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["goblinoid", "bugbear"],
         "environments": [],
@@ -1438,6 +1498,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Goblin Taskmaster",
+        "sourceEdition": "3.0",
+        "sourcePage": 30,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["goblinoid", "goblin"],
         "environments": [],
@@ -1497,6 +1559,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Goblin Ratrider",
+        "sourceEdition": "3.0",
+        "sourcePage": 30,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["goblinoid", "goblin"],
         "environments": [],
@@ -1547,6 +1611,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Blue Drake",
+        "sourceEdition": "3.0",
+        "sourcePage": 33,
         "creatureTypes": ["dragon"],
         "creatureKinds": ["drake"],
         "environments": ["hills", "grassland"],
@@ -1588,6 +1654,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Giant Spider",
+        "sourceEdition": "3.0",
+        "sourcePage": 37,
         "creatureTypes": ["beast"],
         "creatureKinds": ["spider"],
         "environments": ["underground"],
@@ -1630,6 +1698,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Fanatic",
+        "sourceEdition": "3.0",
+        "sourcePage": 36,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["cultist"],
         "environments": [],
@@ -1674,6 +1744,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Specter",
+        "sourceEdition": "3.0",
+        "sourcePage": 34,
         "creatureTypes": ["undead"],
         "creatureKinds": ["ghost", "specter"],
         "environments": [],
@@ -1720,6 +1792,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Bandit Captain",
+        "sourceEdition": "3.0",
+        "sourcePage": 31,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["bandit"],
         "environments": [],
@@ -1776,6 +1850,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Bandit Mage",
+        "sourceEdition": "3.0",
+        "sourcePage": 31,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["bandit"],
         "environments": [],
@@ -1828,6 +1904,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Spiny Fiend",
+        "sourceEdition": "3.0",
+        "sourcePage": 36,
         "creatureTypes": ["fiend"],
         "creatureKinds": ["spiny-fiend"],
         "environments": [],
@@ -1882,6 +1960,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Ochre Jelly",
+        "sourceEdition": "3.0",
+        "sourcePage": 32,
         "hp": 46,
         "level": 4,
         "size": "large",
@@ -1931,6 +2011,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Gnoll Packleader",
+        "sourceEdition": "3.0",
+        "sourcePage": 33,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["gnoll"],
         "environments": ["hills", "grassland"],
@@ -1972,6 +2054,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Griffon",
+        "sourceEdition": "3.0",
+        "sourcePage": 33,
         "creatureTypes": ["monstrosity"],
         "creatureKinds": ["griffon"],
         "environments": ["hills", "grassland"],
@@ -2012,6 +2096,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Cobra Captain",
+        "sourceEdition": "3.0",
+        "sourcePage": 31,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["snakeman"],
         "environments": [],
@@ -2064,6 +2150,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Ettercap",
+        "sourceEdition": "3.0",
+        "sourcePage": 37,
         "creatureTypes": ["monstrosity"],
         "creatureKinds": ["spider", "ettercap"],
         "environments": ["underground"],
@@ -2101,6 +2189,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Doomsayer",
+        "sourceEdition": "3.0",
+        "sourcePage": 36,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["cultist"],
         "environments": [],
@@ -2146,6 +2236,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Briarbane Rootbreaker",
+        "sourceEdition": "3.0",
+        "sourcePage": 35,
         "creatureTypes": ["plant"],
         "creatureKinds": ["briarbane"],
         "environments": ["forest"],
@@ -2192,6 +2284,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Ogre Zombie",
+        "sourceEdition": "3.0",
+        "sourcePage": 34,
         "creatureTypes": ["undead", "giant"],
         "creatureKinds": ["zombie", "ogre"],
         "environments": [],
@@ -2237,6 +2331,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Greater Stirge",
+        "sourceEdition": "3.0",
+        "sourcePage": 32,
         "hp": 64,
         "level": 6,
         "size": "small",
@@ -2286,6 +2382,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Medium Mimic",
+        "sourceEdition": "3.0",
+        "sourcePage": 32,
         "hp": 64,
         "level": 6,
         "size": "medium",
@@ -2333,6 +2431,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Duskprowler",
+        "sourceEdition": "3.0",
+        "sourcePage": 35,
         "creatureTypes": ["monstrosity"],
         "creatureKinds": ["duskprowler"],
         "environments": ["forest"],
@@ -2370,6 +2470,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Mummy",
+        "sourceEdition": "3.0",
+        "sourcePage": 34,
         "creatureTypes": ["undead"],
         "creatureKinds": ["mummy"],
         "environments": [],
@@ -2410,6 +2512,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Nestweaver",
+        "sourceEdition": "3.0",
+        "sourcePage": 37,
         "creatureTypes": ["monstrosity"],
         "creatureKinds": ["spider", "nestweaver"],
         "environments": ["underground"],
@@ -2452,6 +2556,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Basilisk",
+        "sourceEdition": "3.0",
+        "sourcePage": 35,
         "creatureTypes": ["monstrosity"],
         "creatureKinds": ["reptile", "basilisk"],
         "environments": ["forest"],
@@ -2496,6 +2602,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Black Pudding",
+        "sourceEdition": "3.0",
+        "sourcePage": 32,
         "hp": 94,
         "level": 8,
         "size": "large",
@@ -2549,6 +2657,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Druid",
+        "sourceEdition": "3.0",
+        "sourcePage": 35,
         "creatureTypes": ["humanoid"],
         "creatureKinds": ["druid"],
         "environments": ["forest"],
@@ -2593,6 +2703,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Giant Cobra",
+        "sourceEdition": "3.0",
+        "sourcePage": 31,
         "creatureTypes": ["beast"],
         "creatureKinds": ["snake"],
         "environments": [],
@@ -2638,6 +2750,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Giant Zombie",
+        "sourceEdition": "3.0",
+        "sourcePage": 34,
         "creatureTypes": ["undead", "giant"],
         "creatureKinds": ["zombie"],
         "environments": [],
@@ -2684,6 +2798,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Bulette",
+        "sourceEdition": "3.0",
+        "sourcePage": 33,
         "creatureTypes": ["monstrosity"],
         "creatureKinds": ["bulette"],
         "environments": ["hills", "grassland"],
@@ -2732,6 +2848,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Troll",
+        "sourceEdition": "3.0",
+        "sourcePage": 33,
         "creatureTypes": ["giant"],
         "creatureKinds": ["troll"],
         "environments": ["hills", "grassland"],
@@ -2779,6 +2897,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Wraith",
+        "sourceEdition": "3.0",
+        "sourcePage": 34,
         "creatureTypes": ["undead"],
         "creatureKinds": ["ghost", "wraith"],
         "environments": [],
@@ -2829,6 +2949,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Umber Hulk",
+        "sourceEdition": "3.0",
+        "sourcePage": 37,
         "creatureTypes": ["monstrosity"],
         "creatureKinds": ["insect", "umber-hulk"],
         "environments": ["underground"],
@@ -2873,6 +2995,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Elder Ooze",
+        "sourceEdition": "3.0",
+        "sourcePage": 32,
         "hp": 148,
         "level": 12,
         "size": "huge",
@@ -2926,6 +3050,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Hill Giant",
+        "sourceEdition": "3.0",
+        "sourcePage": 33,
         "creatureTypes": ["giant"],
         "creatureKinds": ["giant"],
         "environments": ["hills", "grassland"],
@@ -2976,6 +3102,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Cloaker",
+        "sourceEdition": "3.0",
+        "sourcePage": 37,
         "creatureTypes": ["aberration"],
         "creatureKinds": ["cloaker"],
         "environments": ["underground"],
@@ -3026,6 +3154,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Glabrezu",
+        "sourceEdition": "3.0",
+        "sourcePage": 36,
         "creatureTypes": ["fiend"],
         "creatureKinds": ["demon", "glabrezu"],
         "environments": [],
@@ -3077,6 +3207,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Treant",
+        "sourceEdition": "2.0.3",
+        "sourcePage": 38,
         "creatureTypes": ["plant"],
         "creatureKinds": ["treant"],
         "environments": ["forest"],
@@ -3136,6 +3268,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Great Worm",
+        "sourceEdition": "3.0",
+        "sourcePage": 37,
         "creatureTypes": ["monstrosity"],
         "creatureKinds": ["worm"],
         "environments": ["underground"],
@@ -3193,6 +3327,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Roc",
+        "sourceEdition": "3.0",
+        "sourcePage": 33,
         "creatureTypes": ["beast"],
         "creatureKinds": ["bird", "roc"],
         "environments": ["hills", "grassland"],
@@ -3239,6 +3375,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Mummy Lord",
+        "sourceEdition": "3.0",
+        "sourcePage": 34,
         "creatureTypes": ["undead"],
         "creatureKinds": ["mummy"],
         "environments": [],
@@ -3292,6 +3430,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Alaric Draegoth, the Crimson Count",
+        "sourceEdition": "3.0",
+        "sourcePage": 55,
         "hp": 0,
         "level": 16,
         "size": "medium",
@@ -3346,6 +3486,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Azriel, Lord of Pain & Flame",
+        "sourceEdition": "3.0",
+        "sourcePage": 53,
         "hp": 0,
         "level": 14,
         "size": "huge",
@@ -3392,6 +3534,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Dravok, All-Seeing Tyrant",
+        "sourceEdition": "3.0",
+        "sourcePage": 52,
         "hp": 0,
         "level": 12,
         "size": "large",
@@ -3458,6 +3602,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Florindris, Bane of the Forest",
+        "sourceEdition": "3.0",
+        "sourcePage": 47,
         "hp": 0,
         "level": 7,
         "size": "large",
@@ -3508,6 +3654,8 @@
       "type": "monsters",
       "attributes": {
         "name": "General Flameheart",
+        "sourceEdition": "3.0",
+        "sourcePage": 48,
         "hp": 0,
         "level": 8,
         "size": "huge",
@@ -3559,6 +3707,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Gloomwing the Cruel",
+        "sourceEdition": "3.0",
+        "sourcePage": 54,
         "hp": 0,
         "level": 15,
         "size": "huge",
@@ -3613,6 +3763,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Grimbeak, the Unyielding",
+        "sourceEdition": "3.0",
+        "sourcePage": 42,
         "hp": 0,
         "level": 3,
         "size": "large",
@@ -3658,6 +3810,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Nalzar, Apex Predator",
+        "sourceEdition": "3.0",
+        "sourcePage": 46,
         "hp": 0,
         "level": 6,
         "size": "large",
@@ -3708,6 +3862,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Pudge the Blunderer",
+        "sourceEdition": "3.0",
+        "sourcePage": 41,
         "hp": 0,
         "level": 2,
         "size": "medium",
@@ -3749,6 +3905,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Queen Aranya, Broodmother",
+        "sourceEdition": "3.0",
+        "sourcePage": 45,
         "hp": 0,
         "level": 6,
         "size": "large",
@@ -3802,6 +3960,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Ravager of the Lowlands",
+        "sourceEdition": "3.0",
+        "sourcePage": 44,
         "hp": 0,
         "level": 5,
         "size": "large",
@@ -3848,6 +4008,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Caerys, the Hollow Star",
+        "sourceEdition": "3.0",
+        "sourcePage": 57,
         "hp": 0,
         "level": 20,
         "size": "medium",
@@ -3914,6 +4076,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Thorn Quickblade",
+        "sourceEdition": "3.0",
+        "sourcePage": 43,
         "hp": 0,
         "level": 4,
         "size": "medium",
@@ -3960,6 +4124,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Titan of the Deep Woods",
+        "sourceEdition": "3.0",
+        "sourcePage": 50,
         "hp": 0,
         "level": 10,
         "size": "gargantuan",
@@ -4013,6 +4179,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Ul'vek, Psionic Despot",
+        "sourceEdition": "3.0",
+        "sourcePage": 51,
         "hp": 0,
         "level": 11,
         "size": "medium",
@@ -4063,6 +4231,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Vael, Undying Necromancer",
+        "sourceEdition": "3.0",
+        "sourcePage": 49,
         "hp": 0,
         "level": 9,
         "size": "medium",
@@ -4118,7 +4288,9 @@
       "type": "monsters",
       "attributes": {
         "name": "Wax Golem",
-        "hp": 28,
+        "sourceEdition": "3.0",
+        "sourcePage": 91,
+        "hp": 22,
         "level": 1,
         "size": "medium",
         "armor": "none",
@@ -4130,23 +4302,23 @@
         "abilities": [
           {
             "name": "Sticky",
-            "description": "Grapples target on hit. Can Grapple any number of creatures. When crit: release 1 creature (attacker's choice)."
+            "description": "Can Grapple any number of creatures. When crit: release 1 creature (attacker’s choice)."
           }
         ],
         "actions": [
           {
             "name": "Wax Grip",
             "damage": {
-              "roll": "1d4"
+              "roll": "1d10"
             },
-            "description": "(escape DC 10)."
+            "description": "On hit, [[Grappled]] (escape DC 10)."
           },
           {
             "name": "Crush",
             "damage": {
-              "roll": "1d12"
+              "roll": "2d10"
             },
-            "description": "(A Grappled creature)"
+            "description": "(a [[Grappled]] creature)"
           }
         ],
         "actionsInstructions": "Choose one:",
@@ -4162,6 +4334,8 @@
       "type": "monsters",
       "attributes": {
         "name": "Ooze Minion",
+        "sourceEdition": "3.0",
+        "sourcePage": 32,
         "hp": 1,
         "size": "small",
         "armor": "none",
@@ -4203,6 +4377,8 @@
       "id": "ae3a1404-4039-4360-ab71-bdb9b7956d0f",
       "attributes": {
         "name": "Elemental Fireling",
+        "sourceEdition": "3.0",
+        "sourcePage": 48,
         "hp": 1,
         "size": "medium",
         "armor": "none",

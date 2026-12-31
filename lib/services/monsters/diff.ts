@@ -79,6 +79,14 @@ export function compareMonsters(
 
   // Compare scalars
   if (uploaded.name !== existing.name) return "updated";
+  for (const field of ["sourceEdition", "sourcePage"] as const) {
+    if (
+      uploaded[field] !== undefined &&
+      uploaded[field] !== (existing[field] ?? null)
+    ) {
+      return "updated";
+    }
+  }
   if (uploaded.hp !== existing.hp) return "updated";
   if ((uploaded.hpPerHero ?? null) !== (existing.hpPerHero ?? null))
     return "updated";

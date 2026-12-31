@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { JSONAPIFamily, JSONAPIMonster } from "@/lib/api/monsters";
@@ -11,7 +12,7 @@ import { prefixDamage, showsActionDamage } from "@/lib/text";
 import { attackMetadataSchema } from "@/lib/types/attack";
 import { MonsterClassificationsSchema } from "./classifications";
 import { MonsterDamageInteractionsSchema } from "./damage-types";
-import type { CreateMonsterInput } from "./types";
+import type { OfficialMonsterInput } from "./types";
 
 export const OFFICIAL_USER_ID = "00000000-0000-0000-0000-000000000000";
 
@@ -36,7 +37,11 @@ export async function findOrCreateOfficialFamily(
   const db = await getDatabase();
 
   const existingFamily = await db
-    .select({ id: families.id })
+    .select({
+      id: families.id,
+      description: families.description,
+      abilities: families.abilities,
+    })
     .from(families)
     .where(
       and(eq(families.name, name), eq(families.creatorId, OFFICIAL_USER_ID))
@@ -49,15 +54,21 @@ export async function findOrCreateOfficialFamily(
   }));
 
   if (existingFamily.length > 0) {
-    await db
-      .update(families)
-      .set({
-        description: description ?? null,
-        abilities: abilitiesData,
-        updatedAt: new Date().toISOString(),
-      })
-      .where(eq(families.id, existingFamily[0].id));
-    return existingFamily[0].id;
+    const existing = existingFamily[0];
+    if (
+      existing.description !== (description ?? null) ||
+      !isDeepStrictEqual(existing.abilities, abilitiesData)
+    ) {
+      await db
+        .update(families)
+        .set({
+          description: description ?? null,
+          abilities: abilitiesData,
+          updatedAt: new Date().toISOString(),
+        })
+        .where(eq(families.id, existing.id));
+    }
+    return existing.id;
   }
 
   const newFamilyId = crypto.randomUUID();
@@ -99,7 +110,9 @@ function savesObjectToArray(saves: {
   return result;
 }
 
-export function parseJSONAPIMonster(data: JSONAPIMonster): CreateMonsterInput {
+export function parseJSONAPIMonster(
+  data: JSONAPIMonster
+): OfficialMonsterInput {
   const attrs = data.attributes;
 
   const speeds = {
@@ -151,15 +164,17 @@ export function parseJSONAPIMonster(data: JSONAPIMonster): CreateMonsterInput {
 
   return {
     name: attrs.name,
+    sourceEdition: attrs.sourceEdition,
+    sourcePage: attrs.sourcePage,
     hp: attrs.hp,
     hpPerHero: attrs.hpPerHero ?? null,
     level: String(attrs.level ?? ""),
     levelInt,
-    size: attrs.size as CreateMonsterInput["size"],
+    size: attrs.size as OfficialMonsterInput["size"],
     armor:
       attrs.armor === "none"
         ? ""
-        : (attrs.armor as CreateMonsterInput["armor"]),
+        : (attrs.armor as OfficialMonsterInput["armor"]),
     kind: attrs.kind,
     ...MonsterClassificationsSchema.parse(attrs),
     ...MonsterDamageInteractionsSchema.parse(attrs),
@@ -342,6 +357,8 @@ export function validateOfficialMonstersJSON(data: unknown): {
     for (const [field, schema] of [
       ["actions", z.array(importedActionSchema)],
       ["abilities", z.array(importedAbilitySchema)],
+      ["sourceEdition", z.string().regex(/\S/).nullish()],
+      ["sourcePage", z.int().positive().nullish()],
     ] satisfies Array<[string, z.ZodType]>) {
       const result = schema.safeParse(attrs[field]);
       if (!result.success) {

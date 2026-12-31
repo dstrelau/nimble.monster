@@ -1,4 +1,5 @@
 "use server";
+import { isDeepStrictEqual } from "node:util";
 import {
   and,
   asc,
@@ -7,6 +8,7 @@ import {
   eq,
   gt,
   inArray,
+  isNull,
   like,
   lt,
   ne,
@@ -15,7 +17,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { toAward, toUser } from "@/lib/db/converters";
-import { getDatabase } from "@/lib/db/drizzle";
+import { type Database, getDatabase } from "@/lib/db/drizzle";
 import { toAbilitiesFromRow, toActionsFromRow } from "@/lib/db/json";
 import {
   type AwardRow,
@@ -64,6 +66,7 @@ import type {
   Monster,
   MonsterMini,
   MonsterRole,
+  OfficialMonsterInput,
   UpdateHazardInput,
   UpdateMonsterInput,
 } from "./types";
@@ -172,6 +175,8 @@ const toMonsterFromFullData = (data: MonsterFullData): Monster => ({
     .sort((a, b) => a.name.localeCompare(b.name)),
   creator: toUser(data.creator),
   source: toSource(data.source),
+  sourceEdition: data.monster.sourceEdition ?? undefined,
+  sourcePage: data.monster.sourcePage ?? undefined,
   awards: data.awards.map(toAward),
   remixedFromId: data.monster.remixedFromId || null,
   remixedFrom: data.remixedFrom
@@ -785,22 +790,38 @@ export const findBestiaryEntriesByIds = async (
 
 const OFFICIAL_USER_ID = "00000000-0000-0000-0000-000000000000";
 
-export const findOfficialMonstersByNames = async (
-  names: string[]
-): Promise<Map<string, Monster>> => {
-  if (names.length === 0) return new Map();
-
-  const db = await getDatabase();
-
-  const monsterIdRows = await db
+const officialMonsterRows = (
+  db: Database,
+  names: string[],
+  sourceId?: string | SQL
+) =>
+  db
     .select({ id: monsters.id, name: monsters.name })
     .from(monsters)
     .where(
       and(
+        inArray(monsters.name, names),
         eq(monsters.creatorId, OFFICIAL_USER_ID),
-        inArray(monsters.name, names)
+        eq(monsters.hazard, false),
+        sourceId
+          ? or(eq(monsters.sourceId, sourceId), isNull(monsters.sourceId))
+          : undefined
       )
-    );
+    )
+    // Prefer this book's entry over a legacy entry without a source.
+    .orderBy(asc(isNull(monsters.sourceId)), asc(monsters.id));
+
+export const findOfficialMonstersByNames = async (
+  names: string[],
+  sourceName?: string
+): Promise<Map<string, Monster>> => {
+  if (names.length === 0) return new Map();
+
+  const db = await getDatabase();
+  const sourceId = sourceName
+    ? sql`(${db.select({ id: sources.id }).from(sources).where(eq(sources.name, sourceName)).limit(1)})`
+    : undefined;
+  const monsterIdRows = await officialMonsterRows(db, names, sourceId);
 
   if (monsterIdRows.length === 0) return new Map();
 
@@ -810,7 +831,7 @@ export const findOfficialMonstersByNames = async (
   const result = new Map<string, Monster>();
   for (const row of monsterIdRows) {
     const data = monsterDataMap.get(row.id);
-    if (data) {
+    if (data && !result.has(row.name)) {
       result.set(row.name, toMonsterFromFullData(data));
     }
   }
@@ -1279,7 +1300,7 @@ export const createHazard = async (
 };
 
 export const upsertOfficialMonster = async (
-  input: CreateMonsterInput & { sourceId?: string },
+  input: OfficialMonsterInput,
   id?: string
 ): Promise<Monster> => {
   if (id !== undefined && !isValidUUID(id))
@@ -1325,13 +1346,9 @@ export const upsertOfficialMonster = async (
 
   const hazard = false;
 
-  const existingMonster = await db
-    .select({ id: monsters.id })
-    .from(monsters)
-    .where(
-      and(eq(monsters.name, name), eq(monsters.creatorId, OFFICIAL_USER_ID))
-    )
-    .limit(1);
+  const existingMonster = await officialMonsterRows(db, [name], sourceId).limit(
+    1
+  );
 
   const isTeam = !hazard && members.length > 0;
 
@@ -1384,12 +1401,13 @@ export const upsertOfficialMonster = async (
     paperforgeId: hazard ? null : paperforgeId,
     isOfficial: true,
     customArtwork: input.customArtwork,
-    sourceId: sourceId || null,
+    sourceId,
+    sourceEdition: input.sourceEdition,
+    sourcePage: input.sourcePage,
     remixedFromId: remixedFromId || null,
-    updatedAt: new Date().toISOString(),
   };
 
-  let monsterId =
+  const monsterId =
     existingMonster[0]?.id ?? id?.toLowerCase() ?? crypto.randomUUID();
   const previousArtwork = await db.transaction(async (tx) => {
     const [existing] = await tx
@@ -1407,6 +1425,17 @@ export const upsertOfficialMonster = async (
       input.customArtwork === undefined
         ? previous.customArtwork
         : input.customArtwork;
+    const values = { ...monsterValues, customArtwork };
+    // SQLite JSON drops undefined properties, including optional action fields.
+    if (
+      existingMonster.length > 0 &&
+      isDeepStrictEqual(existing, {
+        ...existing,
+        ...JSON.parse(JSON.stringify(values)),
+      })
+    ) {
+      return [];
+    }
     await validateMonsterArtwork(
       tx,
       OFFICIAL_USER_ID,
@@ -1414,17 +1443,17 @@ export const upsertOfficialMonster = async (
       previous
     );
     if (existingMonster.length > 0) {
-      monsterId = existingMonster[0].id;
       await tx
         .update(monsters)
-        .set({ ...monsterValues, customArtwork })
+        .set({ ...values, updatedAt: new Date().toISOString() })
         .where(eq(monsters.id, monsterId));
     } else {
       await tx.insert(monsters).values({
         id: monsterId,
-        ...monsterValues,
+        ...values,
         creatorId: OFFICIAL_USER_ID,
         createdAt: "2024-01-01 00:00:00",
+        updatedAt: new Date().toISOString(),
       });
     }
     return collectMonsterArtwork(previous);
