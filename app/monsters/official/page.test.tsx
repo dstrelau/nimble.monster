@@ -72,6 +72,14 @@ beforeAll(async () => {
     },
     {
       ...fixture,
+      name: "Acidpod",
+      level: "1",
+      levelInt: 1,
+      sourceEdition: null,
+      sourcePage: null,
+    },
+    {
+      ...fixture,
       name: "Wax Golem",
       level: "1",
       levelInt: 1,
@@ -135,7 +143,7 @@ it("shows book toggles only once multiple books have public official monsters", 
   expect(
     screen.queryByRole("button", { name: "Draft" })
   ).not.toBeInTheDocument();
-  expect(screen.getAllByRole("link")).toHaveLength(6);
+  expect(screen.getAllByRole("link")).toHaveLength(7);
   expect(screen.getByRole("link", { name: /^Worg/ })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /^Goblin/ })).not.toHaveTextContent(
     "GMG"
@@ -171,7 +179,7 @@ it("shows book toggles only once multiple books have public official monsters", 
   expect(screen.getByRole("link", { name: "Bandit" })).toBeInTheDocument();
 });
 
-it("groups by book and printed page, citing the edition of the indexed stat block", async () => {
+it("groups first-printing and unversioned GMG entries together while keeping printed pages", async () => {
   render(await OfficialMonstersPage(), {
     wrapper: withNuqsTestingAdapter({ searchParams: "?group=book" }),
   });
@@ -182,7 +190,7 @@ it("groups by book and printed page, citing the edition of the indexed stat bloc
       .map((heading) => heading.textContent)
   ).toEqual([
     "Game Master's Guide 3.0",
-    "Game Master's Guide 2.0.3",
+    "Nimble GMG",
     "Second Book",
     "No book listed",
   ]);
@@ -211,11 +219,13 @@ it("groups by book and printed page, citing the edition of the indexed stat bloc
       .getByRole("heading", { name: "Game Master's Guide 3.0" })
       .closest("section")
   ).toContainElement(waxGolem);
-  expect(
-    screen
-      .getByRole("heading", { name: "Game Master's Guide 2.0.3" })
-      .closest("section")
-  ).toContainElement(treant);
+  const firstPrinting = screen
+    .getByRole("heading", { name: "Nimble GMG" })
+    .closest("section");
+  expect(firstPrinting).toContainElement(treant);
+  expect(firstPrinting).toContainElement(
+    screen.getByRole("link", { name: /^Acidpod/ })
+  );
   expect(
     screen.getByRole("heading", { name: "Second Book" }).closest("section")
   ).toContainElement(screen.getByRole("link", { name: /^Bandit.*SB$/ }));
@@ -223,7 +233,7 @@ it("groups by book and printed page, citing the edition of the indexed stat bloc
 
 it.each([
   ["?group=environment", "Environment", ["Underground", "None"]],
-  ["?group=invalid", "A–Z", ["B", "G", "T", "W"]],
+  ["?group=invalid", "A–Z", ["A", "B", "G", "T", "W"]],
 ])(
   "renders the label and headings before hydration for %s",
   async (searchParams, label, groups) => {

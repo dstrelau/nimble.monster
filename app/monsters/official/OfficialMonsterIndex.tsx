@@ -187,7 +187,10 @@ function BookGroups({ entries, renderRow }: BookGroupsProps) {
   const books = new Map<string, BookGroup>();
   for (const entry of entries) {
     const { sourceEdition, sourcePage, source } = entry;
-    const edition = source ? (sourceEdition ?? "") : "";
+    // 2.0.3 was the first-printing PDF's filename version, not a separate book.
+    const isFirstPrinting =
+      source?.name === "Nimble GMG" && sourceEdition === "2.0.3";
+    const edition = source && !isFirstPrinting ? (sourceEdition ?? "") : "";
     const key = source ? `${source.id}:${edition}` : "";
     const name =
       source?.name === "Nimble GMG" && edition
