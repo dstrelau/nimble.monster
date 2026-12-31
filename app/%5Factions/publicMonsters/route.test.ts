@@ -69,6 +69,7 @@ beforeAll(async () => {
     {
       id: "b",
       creatorId: "other",
+      isOfficial: true,
       name: "Alpha",
       level: "3",
       levelInt: 3,
@@ -134,6 +135,16 @@ beforeEach(() => {
   auth.mockResolvedValue({ user: { id: "owner" } });
 });
 afterAll(() => client.close());
+
+it("filters public monsters by official status independently of book credits", async () => {
+  const official = await request("source=official");
+  expect((await official.json()).data).toMatchObject([{ id: "b" }]);
+  const homebrew = await request("source=homebrew&sort=name");
+  expect((await homebrew.json()).data).toMatchObject([
+    { id: "a" },
+    { id: "c" },
+  ]);
+});
 
 it("scopes private pagination to the session, never query authority or hazards", async () => {
   const query = new URLSearchParams({

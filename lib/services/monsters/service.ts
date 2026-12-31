@@ -50,10 +50,13 @@ export class MonstersService {
   async paginatePublicMonsters(
     params: PaginateMonstersParams
   ): Promise<PaginatePublicMonstersResponse> {
-    const parsedParams = PaginateMonstersSchema.parse(params);
+    const { source, ...parsedParams } = PaginateMonstersSchema.parse(params);
     return repository.paginateMonsters({
       includePrivate: false,
       ...parsedParams,
+      ...(source === "official" || source === "homebrew"
+        ? { isOfficial: source === "official" }
+        : { source }),
     });
   }
 

@@ -8,6 +8,7 @@ import {
   TriangleAlert,
   User,
   Users,
+  X,
 } from "lucide-react";
 import { FilterBar } from "@/components/shared/FilterBar";
 import { SortSelect } from "@/components/shared/SortSelect";
@@ -46,8 +47,7 @@ interface SimpleFilterBarProps {
   level: number | null;
   onLevelChange: (level: number | null) => void;
   beforeFilters?: React.ReactNode;
-  /** Collapse creator/type/source/role/level/sort into a single popover menu. */
-  compact?: boolean;
+  layout?: "inline" | "compact" | "public";
   hazardsOnly?: boolean;
   /** Omit the Hazards option from the type filter, for lists of creatures only. */
   hideHazardType?: boolean;
@@ -68,6 +68,12 @@ const TYPE_OPTIONS: {
     label: "Hazards",
     icon: <TriangleAlert size={4} />,
   },
+];
+
+const PUBLIC_SOURCE_OPTIONS = [
+  { value: "all", label: "All Sources" },
+  { value: "official", label: "Official" },
+  { value: "homebrew", label: "Homebrew" },
 ];
 
 const SORT_OPTIONS: { value: PaginateMonstersSortOption; label: string }[] = [
@@ -94,20 +100,29 @@ export const MonsterFilterBar: React.FC<SimpleFilterBarProps> = ({
   level,
   onLevelChange,
   beforeFilters,
-  compact = false,
+  layout = "inline",
   hazardsOnly = false,
   hideHazardType = false,
 }) => {
+  const compact = layout !== "inline";
+  const publicGrid = layout === "public";
+  const selectedSource = PUBLIC_SOURCE_OPTIONS.find(
+    ({ value }) => value === (source ?? "all")
+  );
   const filterControls = (
     <>
       {!hazardsOnly && (
         <Select value={typeFilter} onValueChange={onTypeFilterChange}>
-          <SelectTrigger className={compact ? "w-full" : "min-w-36"}>
+          <SelectTrigger
+            aria-label="Type"
+            className={compact ? "w-full" : "min-w-36"}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {TYPE_OPTIONS.filter(
-              ({ value }) => !(hideHazardType && value === "hazard")
+              ({ value }) =>
+                !((hideHazardType || publicGrid) && value === "hazard")
             ).map(({ label, value, icon }) => (
               <SelectItem key={value} value={value}>
                 {icon}
@@ -117,11 +132,32 @@ export const MonsterFilterBar: React.FC<SimpleFilterBarProps> = ({
           </SelectContent>
         </Select>
       )}
-      <SourceFilter
-        source={source}
-        onSourceChange={onSourceChange}
-        entityType="monsters"
-      />
+      {publicGrid ? (
+        <Select
+          value={source ?? "all"}
+          onValueChange={(value) =>
+            onSourceChange(value === "all" ? null : value)
+          }
+        >
+          <SelectTrigger aria-label="Source">
+            {/* Previously shared links can still select a book. */}
+            <SelectValue>{selectedSource ? undefined : source}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {PUBLIC_SOURCE_OPTIONS.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : (
+        <SourceFilter
+          source={source}
+          onSourceChange={onSourceChange}
+          entityType="monsters"
+        />
+      )}
       {!hazardsOnly && (
         <Select
           value={role ?? "none"}
@@ -129,7 +165,10 @@ export const MonsterFilterBar: React.FC<SimpleFilterBarProps> = ({
             onRoleChange(v === "none" ? null : (v as MonsterRole))
           }
         >
-          <SelectTrigger className={compact ? "w-full" : "min-w-36"}>
+          <SelectTrigger
+            aria-label="Role"
+            className={compact ? "w-full" : "min-w-36"}
+          >
             <SelectValue placeholder="Role" />
           </SelectTrigger>
           <SelectContent>
@@ -146,7 +185,10 @@ export const MonsterFilterBar: React.FC<SimpleFilterBarProps> = ({
         value={level?.toString() ?? "none"}
         onValueChange={(v) => onLevelChange(v === "none" ? null : Number(v))}
       >
-        <SelectTrigger className={compact ? "w-full" : "min-w-36"}>
+        <SelectTrigger
+          aria-label="Level"
+          className={compact ? "w-full" : "min-w-36"}
+        >
           <SelectValue placeholder="Level" />
         </SelectTrigger>
         <SelectContent>
@@ -182,46 +224,101 @@ export const MonsterFilterBar: React.FC<SimpleFilterBarProps> = ({
     );
   }
 
-  const activeFilterCount = [
-    typeFilter !== "all",
-    source !== null,
-    role !== null,
-    level !== null,
-  ].filter(Boolean).length;
+  const filters = [
+    typeFilter !== "all" && {
+      key: "type",
+      label: TYPE_OPTIONS.find((o) => o.value === typeFilter)?.label,
+      clear: () => onTypeFilterChange("all"),
+    },
+    source !== null && {
+      key: "source",
+      label: selectedSource?.label ?? source,
+      clear: () => onSourceChange(null),
+    },
+    role !== null && {
+      key: "role",
+      label: MONSTER_ROLES.find((o) => o.value === role)?.label,
+      clear: () => onRoleChange(null),
+    },
+    level !== null && {
+      key: "level",
+      label: `Level ${MONSTER_LEVELS.find((o) => o.value === level)?.label ?? level}`,
+      clear: () => onLevelChange(null),
+    },
+  ].filter((f) => f !== false);
+  const activeFilterCount = filters.length;
 
   return (
-    <FilterBar searchTerm={searchTerm} onSearch={(v) => onSearch(v ? v : null)}>
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline" size="icon" className="relative shrink-0">
-            <SlidersHorizontal />
-            {activeFilterCount > 0 && (
-              <span className="-top-1.5 -right-1.5 absolute flex size-4 items-center justify-center rounded-full bg-flame text-[10px] text-white">
-                {activeFilterCount}
-              </span>
-            )}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="end" className="flex w-56 flex-col gap-2">
-          {beforeFilters}
-          {filterControls}
-        </PopoverContent>
-      </Popover>
-      <Select value={sortOption} onValueChange={onSortChange}>
-        <SelectTrigger
-          aria-label="Sort"
-          className="size-9 shrink-0 justify-center p-0 [&>svg:last-child]:hidden"
-        >
-          <ArrowDownUp />
-        </SelectTrigger>
-        <SelectContent align="end">
-          {SORT_OPTIONS.map(({ label, value }) => (
-            <SelectItem key={value} value={value}>
+    <>
+      <FilterBar
+        searchTerm={searchTerm}
+        onSearch={(v) => onSearch(v ? v : null)}
+      >
+        <div className={publicGrid ? "flex flex-wrap gap-4" : "contents"}>
+          <Popover>
+            <PopoverTrigger asChild>
+              {publicGrid ? (
+                <Button variant="outline">
+                  <SlidersHorizontal />
+                  Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="relative shrink-0"
+                >
+                  <SlidersHorizontal />
+                  {activeFilterCount > 0 && (
+                    <span className="-top-1.5 -right-1.5 absolute flex size-4 items-center justify-center rounded-full bg-flame text-[10px] text-white">
+                      {activeFilterCount}
+                    </span>
+                  )}
+                </Button>
+              )}
+            </PopoverTrigger>
+            <PopoverContent align="end" className="flex w-56 flex-col gap-2">
+              {beforeFilters}
+              {filterControls}
+            </PopoverContent>
+          </Popover>
+          {publicGrid ? (
+            sortControl
+          ) : (
+            <Select value={sortOption} onValueChange={onSortChange}>
+              <SelectTrigger
+                aria-label="Sort"
+                className="size-9 shrink-0 justify-center p-0 [&>svg:last-child]:hidden"
+              >
+                <ArrowDownUp />
+              </SelectTrigger>
+              <SelectContent align="end">
+                {SORT_OPTIONS.map(({ label, value }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
+      </FilterBar>
+      {publicGrid && filters.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {filters.map(({ key, label, clear }) => (
+            <Button
+              key={key}
+              variant="secondary"
+              size="sm"
+              aria-label={`Remove ${label} filter`}
+              onClick={clear}
+            >
               {label}
-            </SelectItem>
+              <X />
+            </Button>
           ))}
-        </SelectContent>
-      </Select>
-    </FilterBar>
+        </div>
+      )}
+    </>
   );
 };

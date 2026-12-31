@@ -434,6 +434,7 @@ export const listPublicMonsterMinis = async (): Promise<MonsterMini[]> => {
 
 type PaginatedBestiaryParams = PaginateMonstersParams & {
   includePrivate?: boolean;
+  isOfficial?: boolean;
 };
 
 const paginateBestiaryEntries = async ({
@@ -444,6 +445,7 @@ const paginateBestiaryEntries = async ({
   type = "all",
   creatorId,
   excludeCreatorId,
+  isOfficial,
   source,
   role,
   level,
@@ -473,6 +475,10 @@ const paginateBestiaryEntries = async ({
 
   if (excludeCreatorId) {
     whereConditions.push(ne(monsters.creatorId, excludeCreatorId));
+  }
+
+  if (isOfficial !== undefined) {
+    whereConditions.push(eq(monsters.isOfficial, isOfficial));
   }
 
   if (source) {

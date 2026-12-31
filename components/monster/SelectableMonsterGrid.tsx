@@ -264,7 +264,7 @@ export function SelectableMonsterGrid({
         onRoleChange={setRole}
         level={level}
         onLevelChange={setLevel}
-        compact={compact}
+        layout={compact ? "compact" : "inline"}
         hazardsOnly={entityType === "hazards"}
         hideHazardType={entityType === "monsters"}
         beforeFilters={

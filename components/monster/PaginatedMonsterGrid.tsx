@@ -153,7 +153,7 @@ export const PaginatedMonsterGrid: React.FC<PaginatedMonsterGridProps> = (
         sortOption={sortQuery}
         onSearch={setSearchQuery}
         onSortChange={setSortQuery}
-        typeFilter={typeQuery}
+        typeFilter={props.kind === "monsters" ? creatureType : typeQuery}
         onTypeFilterChange={setTypeQuery}
         source={sourceQuery}
         onSourceChange={setSourceQuery}
@@ -162,6 +162,7 @@ export const PaginatedMonsterGrid: React.FC<PaginatedMonsterGridProps> = (
         level={levelQuery}
         onLevelChange={setLevelQuery}
         hazardsOnly={hazardsOnly}
+        layout={props.kind === "monsters" && !hazardsOnly ? "public" : "inline"}
       />
 
       {!filteredMonsters || filteredMonsters?.length === 0 ? (
