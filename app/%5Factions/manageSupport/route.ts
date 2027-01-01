@@ -18,8 +18,6 @@ const schema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("settings"),
     showFunding: z.boolean(),
-    campaignStart: date.nullable(),
-    campaignEnd: date.nullable(),
   }),
   z.object({
     action: z.literal("snapshot"),
@@ -28,9 +26,6 @@ const schema = z.discriminatedUnion("action", [
     recurringCents: cents,
     oneTimeCents: cents,
     monthlySupporters: z.number().int().min(0).max(1_000_000),
-    expenses: z
-      .array(z.object({ name: z.string().trim().min(1).max(80), cents }))
-      .max(20),
   }),
   z.object({
     action: z.literal("grant"),
@@ -65,24 +60,9 @@ export const POST = internalAction("application/json", async (request) => {
   const input = parsed.data;
   let error: string | undefined;
   switch (input.action) {
-    case "settings": {
-      const { showFunding, campaignStart, campaignEnd } = input;
-      if (campaignStart || campaignEnd) {
-        const days =
-          campaignStart && campaignEnd
-            ? (Date.parse(campaignEnd) - Date.parse(campaignStart)) / 86_400_000
-            : 0;
-        if (days <= 0 || days > 14)
-          return NextResponse.json(
-            {
-              error: "Choose a start and end date no more than 14 days apart.",
-            },
-            { status: 400 }
-          );
-      }
-      await saveSupportSettings({ showFunding, campaignStart, campaignEnd });
+    case "settings":
+      await saveSupportSettings(input.showFunding);
       break;
-    }
     case "snapshot": {
       const { action: _action, ...snapshot } = input;
       await saveFundingSnapshot(snapshot);

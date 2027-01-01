@@ -16,7 +16,7 @@ import type {
   MonsterEnvironment,
 } from "@/lib/services/monsters/classifications";
 import type { DamageType } from "@/lib/services/monsters/damage-types";
-import type { Expense, LifetimeSupporterLevel } from "@/lib/support";
+import type { LifetimeSupporterLevel } from "@/lib/support";
 import type { Ability, Action } from "@/lib/types";
 
 // Enum value types (stored as text in SQLite)
@@ -104,18 +104,20 @@ export const users = sqliteTable("users", {
 export const supportSettings = sqliteTable("support_settings", {
   id: integer("id").primaryKey(),
   showFunding: integer("show_funding", { mode: "boolean" }).notNull(),
+  // Retain old campaign dates without exposing them in the app.
   campaignStart: text("campaign_start"),
   campaignEnd: text("campaign_end"),
 });
 
-// Snapshots use UTC calendar months and keep expense history independent of payments.
+// Snapshots use UTC calendar months and are independent of payments.
 export const fundingSnapshots = sqliteTable("funding_snapshots", {
   month: text("month").primaryKey(),
   goalCents: integer("goal_cents").notNull(),
   recurringCents: integer("recurring_cents").notNull(),
   monthlySupporters: integer("monthly_supporters").notNull(),
   oneTimeCents: integer("one_time_cents").notNull(),
-  expenses: text("expenses", { mode: "json" }).$type<Expense[]>().notNull(),
+  // Retain previously recorded expenses without exposing them in the app.
+  expenses: text("expenses", { mode: "json" }).notNull(),
   updatedAt: text("updated_at").notNull(),
 });
 

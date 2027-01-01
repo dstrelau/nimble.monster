@@ -3,10 +3,12 @@
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
 import { manageSupport } from "@/app/%5Factions/manageSupport/contract";
+import { UserSearchCombobox } from "@/components/admin/UserSearchCombobox";
 import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
+import { Field, FieldError, FieldTitle } from "@/components/ui/field";
 import { call } from "@/lib/contract";
 import { parseDollars } from "@/lib/support";
+import type { User } from "@/lib/types";
 
 interface SupportFormProps {
   action: "settings" | "snapshot" | "grant" | "manual" | "reconcile";
@@ -18,6 +20,7 @@ export function SupportForm({ action, label, children }: SupportFormProps) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [grantUser, setGrantUser] = useState<User>();
   const router = useRouter();
 
   function submit(data: FormData) {
@@ -40,29 +43,9 @@ export function SupportForm({ action, label, children }: SupportFormProps) {
             await call(manageSupport, {
               action,
               showFunding: data.has("showFunding"),
-              campaignStart: text("campaignStart") || null,
-              campaignEnd: text("campaignEnd") || null,
             });
             break;
-          case "snapshot": {
-            const lines = text("expenses")
-              .split("\n")
-              .filter((line) => line.trim());
-            const expenses = lines.map((line) => {
-              const colon = line.lastIndexOf(":");
-              if (colon <= 0)
-                throw new Error(
-                  "Enter each expense as a name and amount separated by a colon."
-                );
-              return {
-                name: line.slice(0, colon).trim(),
-                cents: money(line.slice(colon + 1)),
-              };
-            });
-            if (
-              new Set(expenses.map(({ name }) => name)).size !== expenses.length
-            )
-              throw new Error("Use a different name for each expense.");
+          case "snapshot":
             await call(manageSupport, {
               action,
               month: text("month"),
@@ -70,15 +53,14 @@ export function SupportForm({ action, label, children }: SupportFormProps) {
               recurringCents: money(text("recurring")),
               oneTimeCents: money(text("oneTime")),
               monthlySupporters: Number(text("monthlySupporters")),
-              expenses,
             });
             break;
-          }
           case "grant": {
+            if (!grantUser) return;
             const selected = text("level");
             await call(manageSupport, {
               action,
-              username: text("username"),
+              username: grantUser.username,
               level:
                 selected === "supporter" || selected === "legendary"
                   ? selected
@@ -121,10 +103,30 @@ export function SupportForm({ action, label, children }: SupportFormProps) {
         submit(new FormData(event.currentTarget));
       }}
     >
+      {action === "grant" && (
+        <Field>
+          <FieldTitle>Nexus username</FieldTitle>
+          <UserSearchCombobox
+            selectedUser={grantUser}
+            filterUser={(user) => Boolean(user.username)}
+            onSelect={(user) => {
+              setGrantUser(user);
+              setMessage("");
+              setError("");
+            }}
+            placeholder="Select user"
+            ariaLabel="Nexus username"
+            className="w-full"
+          />
+        </Field>
+      )}
       {children}
       {error && <FieldError role="alert">{error}</FieldError>}
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={pending}>
+        <Button
+          type="submit"
+          disabled={pending || (action === "grant" && !grantUser)}
+        >
           {label}
         </Button>
         <p role="status" className="text-sm text-muted-foreground">

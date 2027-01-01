@@ -1,10 +1,8 @@
 "use client";
 
-import { useDebouncedValue } from "@tanstack/react-pacer";
 import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
-import { searchCreators } from "@/app/%5Factions/searchCreators/contract";
+import { useState, useTransition } from "react";
 import { UserAvatar } from "@/components/layout/UserAvatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,9 +13,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Combobox } from "@/components/ui/combobox";
-import { call } from "@/lib/contract";
 import type { User } from "@/lib/types";
+import { UserSearchCombobox } from "./UserSearchCombobox";
 
 interface UserAccessCardProps {
   /** Names the flag or permission in the title and control labels. */
@@ -39,25 +36,6 @@ export function UserAccessCard({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [rawQuery, setRawQuery] = useState("");
-  const [query] = useDebouncedValue(rawQuery, { wait: 250 });
-  const [results, setResults] = useState<User[]>([]);
-
-  useEffect(() => {
-    if (!query.trim()) {
-      setResults([]);
-      return;
-    }
-    const controller = new AbortController();
-    call(searchCreators, { query: query.trim() }, { signal: controller.signal })
-      .then((found) => {
-        if (!controller.signal.aborted) setResults(found);
-      })
-      .catch(() => {
-        // Keep existing results; changing the search retries the read.
-      });
-    return () => controller.abort();
-  }, [query]);
 
   const enabledIds = new Set(users.map((user) => user.id));
 
@@ -83,31 +61,10 @@ export function UserAccessCard({
           </CardTitle>
           {description && <CardDescription>{description}</CardDescription>}
         </div>
-        <Combobox
-          groups={[
-            {
-              items: results
-                .filter((user) => !enabledIds.has(user.id))
-                .map((user) => ({
-                  id: user.id,
-                  label: user.displayName,
-                  user,
-                })),
-            },
-          ]}
-          value={undefined}
-          onSelect={(item) => save(item.id, true)}
-          onSearch={setRawQuery}
-          renderItem={({ user }) => (
-            <span className="flex min-w-0 items-center gap-2">
-              <UserAvatar user={user} size={20} />
-              <span className="truncate">{user.displayName}</span>
-              <span className="text-muted-foreground">@{user.username}</span>
-            </span>
-          )}
+        <UserSearchCombobox
+          filterUser={(user) => !enabledIds.has(user.id)}
+          onSelect={(user) => save(user.id, true)}
           placeholder="Add user"
-          searchPlaceholder="Search users..."
-          emptyMessage={query.trim() ? "No users found." : "Type to search."}
           ariaLabel={`Add user to ${name}`}
           className="w-64 shrink-0"
           align="end"

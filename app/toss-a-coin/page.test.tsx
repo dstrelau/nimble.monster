@@ -32,7 +32,6 @@ it.each([
     recurringCents: 8500,
     oneTimeCents: example.oneTimeCents,
     monthlySupporters: 17,
-    expenses: [{ name: "Hosting", cents: 15000 }],
     updatedAt: "2026-12-31T00:00:00.000Z",
   });
 
@@ -40,7 +39,6 @@ it.each([
 
   const funding = within(screen.getByRole("region", { name: "December 2026" }));
   expect(funding.getAllByText("December 2026")).toHaveLength(1);
-  expect(screen.queryByText("Hosting")).not.toBeInTheDocument();
   expect(funding.getByText(example.total, { exact: false })).toHaveTextContent(
     `${example.total} of $150 monthly goal`
   );

@@ -14,11 +14,7 @@ import { COOKIE_NOTICE_COOKIE } from "@/lib/cookie-notice";
 import { getNavCounts } from "@/lib/db/nav";
 import { hasDismissedCookieNotice } from "@/lib/db/user";
 import { getEnabledFeatureFlags } from "@/lib/services/featureFlags";
-import {
-  getLatestFundingSnapshot,
-  getSupporterAccount,
-  getSupportSettings,
-} from "@/lib/services/support";
+import { getSupporterAccount } from "@/lib/services/support";
 import { cn } from "@/lib/utils";
 import { Providers } from "./providers";
 
@@ -47,26 +43,6 @@ export const metadata: Metadata = {
     ? new URL(process.env.NEXT_PUBLIC_APP_URL)
     : undefined,
 };
-
-async function SupportPromotion({ signedIn }: { signedIn: boolean }) {
-  const settings = await getSupportSettings();
-  const { campaignStart, campaignEnd } = settings;
-  const today = new Date().toISOString().slice(0, 10);
-  const campaign =
-    campaignStart &&
-    campaignEnd &&
-    campaignStart <= today &&
-    today < campaignEnd &&
-    !(await cookies()).has(`nexus-support-${campaignStart}`)
-      ? {
-          start: campaignStart,
-          hasFunding:
-            settings.showFunding && (await getLatestFundingSnapshot()) !== null,
-        }
-      : undefined;
-
-  return <SupportNotices campaign={campaign} showPublishPrompt={signedIn} />;
-}
 
 export default async function RootLayout({
   children,
@@ -131,9 +107,7 @@ export default async function RootLayout({
           {!cookieNoticeDismissed && (
             <CookieNotice signedIn={Boolean(userId)} />
           )}
-          {!supportAccount?.level && (
-            <SupportPromotion signedIn={Boolean(userId)} />
-          )}
+          {userId && !supportAccount?.level && <SupportNotices />}
           <main className="mx-auto w-full max-w-7xl px-4 py-6">{children}</main>
           <Footer />
           <StaleDeploymentBanner />

@@ -1,7 +1,17 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  isNotNull,
+  isNull,
+  or,
+  sql,
+} from "drizzle-orm";
 import { toUser } from "@/lib/db/converters";
 import { type Database, getDatabase } from "@/lib/db/drizzle";
 import {
@@ -21,33 +31,37 @@ import {
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 type Payment = typeof supportPayments.$inferInsert;
+const { expenses: _legacyExpenses, ...fundingSnapshotColumns } =
+  getTableColumns(fundingSnapshots);
 
 export async function getSupportSettings() {
-  const [row] = await getDatabase().select().from(supportSettings).limit(1);
-  return row ?? { showFunding: false, campaignStart: null, campaignEnd: null };
+  const [row] = await getDatabase()
+    .select({ showFunding: supportSettings.showFunding })
+    .from(supportSettings)
+    .limit(1);
+  return row ?? { showFunding: false };
 }
 
-export async function saveSupportSettings(
-  settings: Omit<typeof supportSettings.$inferInsert, "id">
-) {
+export async function saveSupportSettings(showFunding: boolean) {
   await getDatabase()
     .insert(supportSettings)
-    .values({ id: 1, ...settings })
-    .onConflictDoUpdate({ target: supportSettings.id, set: settings });
+    .values({ id: 1, showFunding })
+    .onConflictDoUpdate({ target: supportSettings.id, set: { showFunding } });
 }
 
 export async function getFundingHistory() {
   return getDatabase()
-    .select()
+    .select(fundingSnapshotColumns)
     .from(fundingSnapshots)
     .orderBy(desc(fundingSnapshots.month));
 }
 
-export async function getLatestFundingSnapshot(): Promise<
-  typeof fundingSnapshots.$inferSelect | null
-> {
+export async function getLatestFundingSnapshot(): Promise<Omit<
+  typeof fundingSnapshots.$inferSelect,
+  "expenses"
+> | null> {
   const [snapshot] = await getDatabase()
-    .select()
+    .select(fundingSnapshotColumns)
     .from(fundingSnapshots)
     .orderBy(desc(fundingSnapshots.month))
     .limit(1);
@@ -55,12 +69,13 @@ export async function getLatestFundingSnapshot(): Promise<
 }
 
 export async function saveFundingSnapshot(
-  snapshot: Omit<typeof fundingSnapshots.$inferInsert, "updatedAt">
+  snapshot: Omit<typeof fundingSnapshots.$inferInsert, "expenses" | "updatedAt">
 ) {
   const values = { ...snapshot, updatedAt: new Date().toISOString() };
   await getDatabase()
     .insert(fundingSnapshots)
-    .values(values)
+    // Only new rows need a placeholder for the legacy NOT NULL column.
+    .values({ ...values, expenses: [] })
     .onConflictDoUpdate({ target: fundingSnapshots.month, set: values });
 }
 

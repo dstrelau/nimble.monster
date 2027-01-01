@@ -43,11 +43,6 @@ export function getSupporterStyle(style?: SupporterStyle) {
   return { level, monthlyInk };
 }
 
-export interface Expense {
-  name: string;
-  cents: number;
-}
-
 const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",

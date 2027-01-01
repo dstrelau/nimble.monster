@@ -1,13 +1,8 @@
 import { defineRoute } from "@/lib/contract";
-import type { Expense, LifetimeSupporterLevel } from "@/lib/support";
+import type { LifetimeSupporterLevel } from "@/lib/support";
 
 export type ManageSupportInput =
-  | {
-      action: "settings";
-      showFunding: boolean;
-      campaignStart: string | null;
-      campaignEnd: string | null;
-    }
+  | { action: "settings"; showFunding: boolean }
   | {
       action: "snapshot";
       month: string;
@@ -15,7 +10,6 @@ export type ManageSupportInput =
       recurringCents: number;
       monthlySupporters: number;
       oneTimeCents: number;
-      expenses: Expense[];
     }
   | { action: "grant"; username: string; level: LifetimeSupporterLevel | null }
   | {

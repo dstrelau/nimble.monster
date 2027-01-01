@@ -21,7 +21,7 @@ authenticated event types other than donations and subscriptions. It returns
 an empty `400` for invalid data, `401` for a mismatched token, `413` for a
 body larger than 32 KiB, `415` for an unsupported content type, and `503` if
 the integration has no token configured. Existing JSON:API resources are
-unchanged. See [Community Support operations](SUPPORT.md) for setup.
+unchanged.
 
 Nexus records tips and renewals as unmatched. The callback ignores the Ko-fi
 email, sender name, and payment message. Only a Nexus admin can link an

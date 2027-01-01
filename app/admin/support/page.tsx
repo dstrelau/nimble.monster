@@ -12,7 +12,6 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { isAdmin } from "@/lib/auth";
 import {
   findSupportPayments,
@@ -50,9 +49,6 @@ export default async function SupportAdminPage({
       ? query.month
       : currentMonth;
   const snapshot = history.find((entry) => entry.month === month);
-  const expenses = snapshot?.expenses
-    .map(({ name, cents }) => `${name}: ${(cents / 100).toFixed(2)}`)
-    .join("\n");
 
   return (
     <div className="space-y-6">
@@ -145,21 +141,6 @@ export default async function SupportAdminPage({
                   />
                 </Field>
               </div>
-              <Field>
-                <FieldLabel htmlFor="snapshot-expenses">
-                  Monthly expenses (USD)
-                </FieldLabel>
-                <Textarea
-                  id="snapshot-expenses"
-                  name="expenses"
-                  rows={4}
-                  defaultValue={expenses}
-                  aria-describedby="snapshot-expenses-help"
-                />
-                <FieldDescription id="snapshot-expenses-help">
-                  One category per line in the format “Hosting: 30.00”.
-                </FieldDescription>
-              </Field>
             </SupportForm>
             {history.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-3 text-sm">
@@ -178,11 +159,7 @@ export default async function SupportAdminPage({
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Funding display and campaign</CardTitle>
-            <CardDescription>
-              The banner runs for up to two weeks. Dates use UTC and the banner
-              stops at the start of the end date.
-            </CardDescription>
+            <CardTitle>Funding display</CardTitle>
           </CardHeader>
           <CardContent>
             <SupportForm action="settings" label="Save display settings">
@@ -196,30 +173,6 @@ export default async function SupportAdminPage({
                   Show latest funding figures
                 </FieldLabel>
               </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field>
-                  <FieldLabel htmlFor="campaign-start">
-                    Campaign start date
-                  </FieldLabel>
-                  <Input
-                    id="campaign-start"
-                    name="campaignStart"
-                    type="date"
-                    defaultValue={settings.campaignStart ?? ""}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="campaign-end">
-                    Campaign end date
-                  </FieldLabel>
-                  <Input
-                    id="campaign-end"
-                    name="campaignEnd"
-                    type="date"
-                    defaultValue={settings.campaignEnd ?? ""}
-                  />
-                </Field>
-              </div>
             </SupportForm>
           </CardContent>
         </Card>
@@ -235,16 +188,6 @@ export default async function SupportAdminPage({
           </CardHeader>
           <CardContent>
             <SupportForm action="grant" label="Save historical recognition">
-              <Field>
-                <FieldLabel htmlFor="grant-account">Nexus username</FieldLabel>
-                <Input
-                  id="grant-account"
-                  name="username"
-                  autoComplete="off"
-                  maxLength={100}
-                  required
-                />
-              </Field>
               <Field>
                 <FieldLabel htmlFor="grant-level">Designation</FieldLabel>
                 <select

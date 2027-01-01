@@ -19,6 +19,8 @@ import * as schema from "@/lib/db/schema";
 import { getUserById } from "@/lib/db/user";
 import {
   findSupportPayments,
+  getFundingHistory,
+  getSupportSettings,
   listPublicSupporters,
 } from "@/lib/services/support";
 import { toJsonApiUser } from "@/lib/services/users/converters";
@@ -104,6 +106,51 @@ function payment(messageId: string, overrides: Record<string, unknown> = {}) {
     }),
   });
 }
+
+it("saves funding figures without campaign dates or expenses and retains old records", async () => {
+  mocks.isAdmin.mockResolvedValue(true);
+  const campaign = { campaignStart: "2027-01-12", campaignEnd: "2027-01-22" };
+  const expenses = [{ name: "Hosting", cents: 3200 }];
+  const totals = {
+    goalCents: 15000,
+    recurringCents: 8500,
+    oneTimeCents: 4500,
+    monthlySupporters: 9,
+  };
+  await db
+    .insert(schema.supportSettings)
+    .values({ id: 1, showFunding: false, ...campaign });
+  await db.insert(schema.fundingSnapshots).values({
+    ...totals,
+    goalCents: 12000,
+    month: "2027-01",
+    expenses,
+    updatedAt: "2027-01-01T00:00:00Z",
+  });
+
+  expect(
+    await manage(internal({ action: "settings", showFunding: true }))
+  ).toMatchObject({ status: 200 });
+  expect(await getSupportSettings()).toEqual({ showFunding: true });
+  for (const month of ["2027-01", "2027-02"]) {
+    expect(
+      await manage(internal({ action: "snapshot", month, ...totals }))
+    ).toMatchObject({ status: 200 });
+  }
+  const history = await getFundingHistory();
+  expect(
+    history.map(({ updatedAt: _updatedAt, ...figures }) => figures)
+  ).toEqual([
+    { month: "2027-02", ...totals },
+    { month: "2027-01", ...totals },
+  ]);
+  const [settings] = await db.select().from(schema.supportSettings);
+  expect(settings).toMatchObject(campaign);
+  const stored = await db.select().from(schema.fundingSnapshots);
+  expect(stored.find(({ month }) => month === "2027-01")?.expenses).toEqual(
+    expenses
+  );
+});
 
 it("fails closed without a token and rejects invalid or unrelated payments", async () => {
   vi.stubEnv("KOFI_WEBHOOK_TOKEN", "");
