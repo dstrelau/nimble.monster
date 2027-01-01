@@ -8,39 +8,13 @@ export const LEGENDARY_THRESHOLD_CENTS = 10_000;
 
 export const SUPPORTER_TITLES = {
   supporter: "Supporter",
-  monthly: "Monthly Supporter",
   legendary: "Legendary Supporter",
 };
 
 export type SupporterLevel = keyof typeof SUPPORTER_TITLES;
-export type LifetimeSupporterLevel = Exclude<SupporterLevel, "monthly">;
 
 export interface SupporterStyle {
   supporterBadge?: SupporterLevel;
-  supporterMonthly?: boolean;
-}
-
-export function hasMonthlySupport(paidAt: string | null | undefined) {
-  const now = Date.now();
-  if (!paidAt) return false;
-  const date = new Date(paidAt);
-  if (date.getTime() > now) return false;
-  const day = date.getUTCDate();
-  date.setUTCMonth(date.getUTCMonth() + 1, 1);
-  const lastDay = new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)
-  );
-  date.setUTCDate(Math.min(day, lastDay.getUTCDate()));
-  return date.getTime() > now;
-}
-
-export function getSupporterStyle(style?: SupporterStyle) {
-  const monthlyInk = style?.supporterMonthly ?? false;
-  const level =
-    monthlyInk && style?.supporterBadge !== "legendary"
-      ? "monthly"
-      : style?.supporterBadge;
-  return { level, monthlyInk };
 }
 
 const usd = new Intl.NumberFormat("en-US", {

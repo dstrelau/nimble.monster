@@ -23,16 +23,13 @@ vi.mock("@/lib/services/support", () => ({
 afterEach(cleanup);
 
 it.each([
-  { oneTimeCents: 4500, gifts: "$45", total: "$130", percent: 87, met: false },
-  { oneTimeCents: 8000, gifts: "$80", total: "$165", percent: 110, met: true },
-])("counts $gifts in one-time gifts toward the goal", async (example) => {
+  { receivedCents: 14999, total: "$149.99", percent: 99, met: false },
+  { receivedCents: 16550, total: "$165.50", percent: 110, met: true },
+])("shows $total received as one total toward the goal", async (example) => {
   vi.mocked(getLatestFundingSnapshot).mockResolvedValue({
     month: "2026-12",
     goalCents: 15000,
-    recurringCents: 8500,
-    oneTimeCents: example.oneTimeCents,
-    monthlySupporters: 17,
-    updatedAt: "2026-12-31T00:00:00.000Z",
+    receivedCents: example.receivedCents,
   });
 
   render(await TossACoinPage());
@@ -42,9 +39,11 @@ it.each([
   expect(funding.getByText(example.total, { exact: false })).toHaveTextContent(
     `${example.total} of $150 monthly goal`
   );
-  const [monthly, once] = funding.getAllByRole("listitem");
-  expect(monthly).toHaveTextContent("Monthly commitments $85");
-  expect(once).toHaveTextContent(`One-time gifts ${example.gifts}`);
+  expect(funding.getByRole("progressbar")).toHaveAttribute(
+    "aria-valuetext",
+    `${example.total} of $150`
+  );
+  expect(funding.queryByText(/commitments|one-time|supporters/i)).toBeNull();
   expect(
     funding.getByText(`${example.percent}% funded`, { exact: false })
   ).toBeInTheDocument();
@@ -90,8 +89,7 @@ it("groups supporters by public tier and gives the rest named avatar links", asy
       id: "2",
       username: "briar",
       displayName: "Briar",
-      supporterBadge: "monthly",
-      supporterMonthly: true,
+      supporterBadge: "supporter",
     },
     { ...user, id: "3", username: "fern", displayName: "Fern" },
     {
@@ -100,7 +98,6 @@ it("groups supporters by public tier and gives the rest named avatar links", asy
       username: "yarrow",
       displayName: "Yarrow",
       supporterBadge: "legendary",
-      supporterMonthly: true,
     },
   ]);
 
@@ -109,18 +106,12 @@ it("groups supporters by public tier and gives the rest named avatar links", asy
   const thanks = within(
     screen.getByRole("region", { name: "Thank you, supporters!" })
   );
-  const tiers = [
-    "Legendary Supporters",
-    "Monthly Supporters",
-    "Other Supporters",
-  ];
   expect(
     thanks.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)
-  ).toEqual(tiers);
+  ).toEqual(["Legendary Supporters", "Other Supporters"]);
   for (const [tier, names] of [
     ["Legendary Supporters", ["yarrow"]],
-    ["Monthly Supporters", ["briar"]],
-    ["Other Supporters", ["ash", "fern"]],
+    ["Other Supporters", ["ash", "briar", "fern"]],
   ] as const) {
     const group = within(thanks.getByRole("list", { name: tier }));
     expect(
@@ -128,15 +119,12 @@ it("groups supporters by public tier and gives the rest named avatar links", asy
     ).toEqual(names.map((name) => `/u/${name}`));
   }
   expect(thanks.getByText("yarrow")).toBeVisible();
-  expect(thanks.getByText("briar")).toBeVisible();
   expect(thanks.queryByText("ash")).not.toBeInTheDocument();
-  expect(thanks.getByRole("link", { name: "ash" })).toHaveAttribute(
-    "href",
-    "/u/ash"
+  expect(thanks.getByRole("link", { name: "ash" })).toHaveTextContent(
+    ", Supporter"
   );
-  expect(thanks.getByRole("link", { name: "fern" })).toHaveAttribute(
-    "href",
-    "/u/fern"
+  expect(thanks.getByRole("link", { name: "fern" })).not.toHaveTextContent(
+    "Supporter"
   );
 });
 

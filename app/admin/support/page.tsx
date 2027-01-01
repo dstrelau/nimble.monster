@@ -63,9 +63,8 @@ export default async function SupportAdminPage({
           <CardHeader>
             <CardTitle>Monthly funding snapshot</CardTitle>
             <CardDescription>
-              The public goal counts active monthly commitments plus one-time
-              gifts received that month. Enter verified USD totals and count
-              each monthly supporter once.
+              Enter the verified total for the month in USD. Count one-time
+              gifts and monthly renewals only after you receive the payment.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -98,45 +97,16 @@ export default async function SupportAdminPage({
                   />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="snapshot-recurring">
-                    Active monthly support (USD)
+                  <FieldLabel htmlFor="snapshot-received">
+                    Contributions received (USD)
                   </FieldLabel>
                   <Input
-                    id="snapshot-recurring"
-                    name="recurring"
+                    id="snapshot-received"
+                    name="received"
                     type="number"
                     step="0.01"
                     min="0"
-                    defaultValue={
-                      snapshot ? snapshot.recurringCents / 100 : undefined
-                    }
-                    required
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="snapshot-count">
-                    Monthly supporters
-                  </FieldLabel>
-                  <Input
-                    id="snapshot-count"
-                    name="monthlySupporters"
-                    type="number"
-                    min="0"
-                    defaultValue={snapshot?.monthlySupporters}
-                    required
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="snapshot-once">
-                    One-time support that month (USD)
-                  </FieldLabel>
-                  <Input
-                    id="snapshot-once"
-                    name="oneTime"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    defaultValue={snapshot ? snapshot.oneTimeCents / 100 : 0}
+                    defaultValue={snapshot ? snapshot.receivedCents / 100 : 0}
                     required
                   />
                 </Field>
@@ -181,9 +151,8 @@ export default async function SupportAdminPage({
             <CardTitle>Historical recognition</CardTitle>
             <CardDescription>
               Grant Supporter for any verified gift or Legendary Supporter for
-              more than $100 USD in lifetime gifts. To recognize current monthly
-              support, link or record a recurring payment instead. Nexus honors
-              each supporter’s visibility settings.
+              more than $100 USD in lifetime gifts. Nexus honors each
+              supporter’s visibility settings.
             </CardDescription>
           </CardHeader>
           <CardContent>

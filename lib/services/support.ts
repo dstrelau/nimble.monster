@@ -1,17 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  getTableColumns,
-  isNotNull,
-  isNull,
-  or,
-  sql,
-} from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { toUser } from "@/lib/db/converters";
 import { type Database, getDatabase } from "@/lib/db/drizzle";
 import {
@@ -23,16 +13,17 @@ import {
 } from "@/lib/db/schema";
 import {
   DISCORD_USER_ID_PATTERN,
-  getSupporterStyle,
-  hasMonthlySupport,
   LEGENDARY_THRESHOLD_CENTS,
-  type LifetimeSupporterLevel,
+  type SupporterLevel,
 } from "@/lib/support";
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 type Payment = typeof supportPayments.$inferInsert;
-const { expenses: _legacyExpenses, ...fundingSnapshotColumns } =
-  getTableColumns(fundingSnapshots);
+const fundingSnapshotColumns = {
+  month: fundingSnapshots.month,
+  goalCents: fundingSnapshots.goalCents,
+  receivedCents: fundingSnapshots.receivedCents,
+};
 
 export async function getSupportSettings() {
   const [row] = await getDatabase()
@@ -56,50 +47,45 @@ export async function getFundingHistory() {
     .orderBy(desc(fundingSnapshots.month));
 }
 
-export async function getLatestFundingSnapshot(): Promise<Omit<
-  typeof fundingSnapshots.$inferSelect,
-  "expenses"
-> | null> {
-  const [snapshot] = await getDatabase()
+export async function getLatestFundingSnapshot() {
+  const snapshot = await getDatabase()
     .select(fundingSnapshotColumns)
     .from(fundingSnapshots)
     .orderBy(desc(fundingSnapshots.month))
-    .limit(1);
+    .limit(1)
+    .get();
   return snapshot ?? null;
 }
 
 export async function saveFundingSnapshot(
-  snapshot: Omit<typeof fundingSnapshots.$inferInsert, "expenses" | "updatedAt">
+  snapshot: Pick<
+    typeof fundingSnapshots.$inferSelect,
+    "month" | "goalCents" | "receivedCents"
+  >
 ) {
   const values = { ...snapshot, updatedAt: new Date().toISOString() };
   await getDatabase()
     .insert(fundingSnapshots)
-    // Only new rows need a placeholder for the legacy NOT NULL column.
-    .values({ ...values, expenses: [] })
+    .values({
+      ...values,
+      recurringCents: 0,
+      monthlySupporters: 0,
+      oneTimeCents: 0,
+      expenses: [],
+    })
     .onConflictDoUpdate({ target: fundingSnapshots.month, set: values });
 }
 
 export async function getSupporterAccount(userId: string) {
-  const [account] = await getDatabase()
+  return getDatabase()
     .select({
-      supporterBadge: users.supporterLevel,
-      monthlyPaidAt: users.supporterMonthlyPaidAt,
+      level: users.supporterLevel,
       hideBadge: users.hideSupporterBadge,
       hideFromSupporters: users.hideFromSupporters,
     })
     .from(users)
-    .where(eq(users.id, userId));
-  if (!account) return;
-  const { level, monthlyInk } = getSupporterStyle({
-    supporterBadge: account.supporterBadge ?? undefined,
-    supporterMonthly: hasMonthlySupport(account.monthlyPaidAt),
-  });
-  return {
-    level,
-    monthlyInk,
-    hideBadge: account.hideBadge,
-    hideFromSupporters: account.hideFromSupporters,
-  };
+    .where(eq(users.id, userId))
+    .get();
 }
 
 export async function setSupporterVisibility(
@@ -137,9 +123,6 @@ async function refreshSupporterLevel(tx: Transaction, userId: string) {
       hasContribution: sql<
         number | null
       >`max(${supportPayments.amountCents} > ${supportPayments.refundedCents})`,
-      monthlyPaidAt: sql<
-        string | null
-      >`max(case when ${supportPayments.recurring} and ${supportPayments.amountCents} > ${supportPayments.refundedCents} then ${supportPayments.paidAt} end)`,
     })
     .from(supportPayments)
     .where(eq(supportPayments.userId, userId));
@@ -157,10 +140,7 @@ async function refreshSupporterLevel(tx: Transaction, userId: string) {
 
   await tx
     .update(users)
-    .set({
-      supporterLevel: level,
-      supporterMonthlyPaidAt: totals.monthlyPaidAt,
-    })
+    .set({ supporterLevel: level })
     .where(eq(users.id, userId));
 }
 
@@ -192,7 +172,7 @@ export async function findSupportPayments(reference: string) {
 
 export async function setHistoricalSupporter(
   username: string,
-  level: LifetimeSupporterLevel | null
+  level: SupporterLevel | null
 ) {
   return getDatabase().transaction(async (tx) => {
     const user = await findSupportAccount(tx, username);

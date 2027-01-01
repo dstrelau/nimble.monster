@@ -1,5 +1,4 @@
 import { toItemMini } from "@/lib/services/items/converters";
-import { getSupporterStyle, hasMonthlySupport } from "@/lib/support";
 import type {
   Award,
   ClassMini,
@@ -48,10 +47,7 @@ interface FamilyWithCreator {
 // Generic type for user row
 interface UserRow
   extends Partial<
-    Pick<
-      StoredUserRow,
-      "supporterLevel" | "supporterMonthlyPaidAt" | "hideSupporterBadge"
-    >
+    Pick<StoredUserRow, "supporterLevel" | "hideSupporterBadge">
   > {
   id: string;
   discordId: string | null;
@@ -297,29 +293,20 @@ export const toCompanion = (c: CompanionRow): Companion => {
   };
 };
 
-export const toUser = (u: UserRow): User => {
-  const { level, monthlyInk } = getSupporterStyle({
-    supporterBadge: u.supporterLevel ?? undefined,
-    supporterMonthly: hasMonthlySupport(u.supporterMonthlyPaidAt),
-  });
-  return {
-    id: u.id,
-    discordId: u.discordId ?? "",
-    username: u.username ?? "",
-    displayName: u.displayName || u.username || "",
-    imageUrl:
-      u.imageUrl ||
-      (u.avatar
-        ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`
-        : "https://cdn.discordapp.com/embed/avatars/0.png"),
-    ...(u.hideSupporterBadge === false && level
-      ? { supporterBadge: level }
-      : {}),
-    ...(u.hideSupporterBadge === false && monthlyInk
-      ? { supporterMonthly: true }
-      : {}),
-  };
-};
+export const toUser = (u: UserRow): User => ({
+  id: u.id,
+  discordId: u.discordId ?? "",
+  username: u.username ?? "",
+  displayName: u.displayName || u.username || "",
+  imageUrl:
+    u.imageUrl ||
+    (u.avatar
+      ? `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`
+      : "https://cdn.discordapp.com/embed/avatars/0.png"),
+  ...(u.hideSupporterBadge === false && u.supporterLevel
+    ? { supporterBadge: u.supporterLevel }
+    : {}),
+});
 
 export const toClassMini = (c: {
   id: string;

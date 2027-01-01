@@ -16,7 +16,7 @@ import type {
   MonsterEnvironment,
 } from "@/lib/services/monsters/classifications";
 import type { DamageType } from "@/lib/services/monsters/damage-types";
-import type { LifetimeSupporterLevel } from "@/lib/support";
+import type { SupporterLevel } from "@/lib/support";
 import type { Ability, Action } from "@/lib/types";
 
 // Enum value types (stored as text in SQLite)
@@ -89,8 +89,7 @@ export const users = sqliteTable("users", {
   cookieNoticeDismissed: integer("cookie_notice_dismissed", { mode: "boolean" })
     .notNull()
     .default(false),
-  supporterLevel: text("supporter_level").$type<LifetimeSupporterLevel>(),
-  supporterMonthlyPaidAt: text("supporter_monthly_paid_at"),
+  supporterLevel: text("supporter_level").$type<SupporterLevel>(),
   hideSupporterBadge: integer("hide_supporter_badge", { mode: "boolean" })
     .notNull()
     .default(false),
@@ -113,10 +112,11 @@ export const supportSettings = sqliteTable("support_settings", {
 export const fundingSnapshots = sqliteTable("funding_snapshots", {
   month: text("month").primaryKey(),
   goalCents: integer("goal_cents").notNull(),
+  receivedCents: integer("received_cents").notNull().default(0),
+  // Retain the original figures without using them in the tracker.
   recurringCents: integer("recurring_cents").notNull(),
   monthlySupporters: integer("monthly_supporters").notNull(),
   oneTimeCents: integer("one_time_cents").notNull(),
-  // Retain previously recorded expenses without exposing them in the app.
   expenses: text("expenses", { mode: "json" }).notNull(),
   updatedAt: text("updated_at").notNull(),
 });
@@ -125,7 +125,7 @@ export const supporterGrants = sqliteTable("supporter_grants", {
   userId: text("user_id")
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade", onUpdate: "cascade" }),
-  level: text("level").$type<LifetimeSupporterLevel>().notNull(),
+  level: text("level").$type<SupporterLevel>().notNull(),
 });
 
 export const supportPayments = sqliteTable(

@@ -50,9 +50,7 @@ export function SupportForm({ action, label, children }: SupportFormProps) {
               action,
               month: text("month"),
               goalCents: money(text("goal")),
-              recurringCents: money(text("recurring")),
-              oneTimeCents: money(text("oneTime")),
-              monthlySupporters: Number(text("monthlySupporters")),
+              receivedCents: money(text("received")),
             });
             break;
           case "grant": {

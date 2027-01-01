@@ -67,14 +67,22 @@ it("server-renders the guest avatar", () => {
   );
 });
 
-it("announces public recognition only when the avatar takes the place of a name", () => {
+it("shows supporter ink with or without a name and only announces the tier for a standalone avatar", () => {
   const legendary: User = { ...user, supporterBadge: "legendary" };
-  const { rerender } = render(<UserAvatar user={legendary} size={24} />);
+  const { container, rerender } = render(
+    <UserAvatar user={{ ...user, supporterBadge: "supporter" }} size={24} />
+  );
+  expect(container.querySelector("svg")).toBeInTheDocument();
+  expect(screen.queryByText(/Supporter/)).not.toBeInTheDocument();
+
+  rerender(<UserAvatar user={legendary} size={24} />);
+  expect(container.querySelectorAll("svg")).toHaveLength(1);
   expect(screen.queryByText(/Legendary Supporter/)).not.toBeInTheDocument();
 
   rerender(<UserAvatar user={legendary} size={24} recognition="avatar-only" />);
   expect(screen.getByText(/Legendary Supporter/)).toBeInTheDocument();
 
   rerender(<UserAvatar user={user} size={24} recognition="avatar-only" />);
+  expect(container.querySelector("svg")).toBeNull();
   expect(screen.queryByText(/Legendary Supporter/)).not.toBeInTheDocument();
 });

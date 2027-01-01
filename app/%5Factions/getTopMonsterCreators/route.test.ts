@@ -18,7 +18,7 @@ beforeAll(async () => {
     image_url text, refresh_token text, role text, name text, email text,
     email_verified integer, banner_dismissed integer, cookie_notice_dismissed integer NOT NULL DEFAULT 0,
     created_at text, updated_at text,
-    supporter_level text, supporter_monthly_paid_at text,
+    supporter_level text,
     hide_supporter_badge integer DEFAULT 0, hide_from_supporters integer DEFAULT 0
   )`);
   await client.execute(

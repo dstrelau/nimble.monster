@@ -95,10 +95,7 @@ export default async function RootLayout({
             initialCounts={navCounts}
             supporter={
               supportAccount?.level && !supportAccount.hideBadge
-                ? {
-                    supporterBadge: supportAccount.level,
-                    supporterMonthly: supportAccount.monthlyInk,
-                  }
+                ? { supporterBadge: supportAccount.level }
                 : undefined
             }
           />

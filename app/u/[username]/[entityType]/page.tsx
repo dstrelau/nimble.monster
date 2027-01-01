@@ -35,7 +35,7 @@ import { monstersService } from "@/lib/services/monsters";
 import { MonsterRoleOptions } from "@/lib/services/monsters/types";
 import { sourcesQueryOptions } from "@/lib/services/sources";
 import { listAllSources } from "@/lib/services/sources/repository";
-import { getSupporterStyle, SUPPORTER_TITLES } from "@/lib/support";
+import { SUPPORTER_TITLES } from "@/lib/support";
 import { MY_LIBRARY_ITEMS } from "@/lib/types/entity-links";
 import { SITE_NAME } from "@/lib/utils/branding";
 
@@ -286,7 +286,7 @@ export default async function UserProfileEntityPage({
   if (!user) notFound();
 
   const queryClient = getQueryClient();
-  const { level: supporterLevel } = getSupporterStyle(user);
+  const { supporterBadge: supporterLevel } = user;
   const [counts, content] = await Promise.all([
     db.getPublicLibraryCounts(user.id),
     loadProfileEntityContent(entityType, user.id, rawSearchParams, queryClient),
@@ -313,7 +313,7 @@ export default async function UserProfileEntityPage({
             />
           </h1>
           {supporterLevel && (
-            <p className="mt-1.5 font-serif text-[0.9375rem] italic text-[#ad411b] dark:text-[#ed9162]">
+            <p className="mt-1.5 font-serif text-[0.9375rem] italic text-supporter-ink">
               {SUPPORTER_TITLES[supporterLevel]}
             </p>
           )}

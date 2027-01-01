@@ -23,9 +23,7 @@ const schema = z.discriminatedUnion("action", [
     action: z.literal("snapshot"),
     month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
     goalCents: cents.min(1),
-    recurringCents: cents,
-    oneTimeCents: cents,
-    monthlySupporters: z.number().int().min(0).max(1_000_000),
+    receivedCents: cents,
   }),
   z.object({
     action: z.literal("grant"),

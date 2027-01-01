@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { UserAvatar } from "@/components/layout/UserAvatar";
+import { SupporterName } from "@/components/support/SupporterName";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -82,7 +83,7 @@ export function UserAccessCard({
               >
                 <span className="flex min-w-0 items-center gap-2 truncate">
                   <UserAvatar user={user} size={20} />
-                  {user.displayName}{" "}
+                  <SupporterName name={user.displayName} supporter={user} />
                   <span className="text-muted-foreground">
                     @{user.username}
                   </span>

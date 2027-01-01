@@ -149,7 +149,10 @@ export function CreatorCombobox({
               {currentUser && (
                 <CommandItem onSelect={() => handleSelect(currentUser)}>
                   <UserAvatar user={currentUser} size={20} />
-                  {currentUser.displayName}
+                  <SupporterName
+                    name={currentUser.displayName}
+                    supporter={currentUser}
+                  />
                   <Check
                     className={cn(
                       "ml-auto",

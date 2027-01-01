@@ -15,12 +15,11 @@ import {
 } from "@/lib/services/support";
 import {
   formatDollars,
-  getSupporterStyle,
   SUPPORTER_RECOGNITION_PATH,
   SUPPORTER_TITLES,
   type SupporterLevel,
 } from "@/lib/support";
-import { cn } from "@/lib/utils";
+import { UNKNOWN_USER } from "@/lib/types";
 import { SITE_EMAIL } from "@/lib/utils/branding";
 import { getUserUrl } from "@/lib/utils/url";
 import { KoFiDialog } from "./KoFiDialog";
@@ -70,7 +69,6 @@ const otherWays = [
 
 const supporterTiers = [
   { level: "legendary", title: "Legendary Supporters" },
-  { level: "monthly", title: "Monthly Supporters" },
   { level: "supporter", title: "Other Supporters" },
 ] as const;
 
@@ -86,24 +84,9 @@ function Funding({
   snapshot: Awaited<ReturnType<typeof getLatestFundingSnapshot>>;
 }) {
   if (!snapshot) return null;
-  const { goalCents, recurringCents, monthlySupporters, oneTimeCents, month } =
-    snapshot;
-  const totalCents = recurringCents + oneTimeCents;
-  const percentage = (totalCents / goalCents) * 100;
-  const funded = totalCents >= goalCents;
-  const barMax = Math.max(goalCents, totalCents);
-  const contributions = [
-    {
-      label: "Monthly commitments",
-      cents: recurringCents,
-      color: "bg-emerald-600 dark:bg-emerald-400",
-    },
-    {
-      label: "One-time gifts",
-      cents: oneTimeCents,
-      color: "bg-sky-600 dark:bg-sky-400",
-    },
-  ];
+  const { goalCents, receivedCents, month } = snapshot;
+  const percentage = (receivedCents / goalCents) * 100;
+  const funded = receivedCents >= goalCents;
   return (
     <section
       id="funding"
@@ -118,49 +101,32 @@ function Funding({
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="font-slab text-2xl font-bold tabular-nums">
-            {formatDollars(totalCents)}{" "}
+            {formatDollars(receivedCents)}{" "}
             <span className="text-base font-medium text-muted-foreground">
               of {formatDollars(goalCents)} monthly goal
             </span>
           </p>
           <progress
             aria-label="Monthly funding progress"
-            aria-valuetext={`${formatDollars(totalCents)} of ${formatDollars(goalCents)}`}
-            value={Math.min(totalCents, goalCents)}
+            aria-valuetext={`${formatDollars(receivedCents)} of ${formatDollars(goalCents)}`}
+            value={Math.min(receivedCents, goalCents)}
             max={goalCents}
             className="sr-only"
           />
           <div
             aria-hidden="true"
-            className="flex h-2.5 overflow-hidden rounded-full bg-muted"
+            className="h-2.5 overflow-hidden rounded-full bg-muted"
           >
-            {contributions.map(({ label, cents, color }) => (
-              <div
-                key={label}
-                className={color}
-                style={{ width: `${(cents / barMax) * 100}%` }}
-              />
-            ))}
+            <div
+              className="h-full bg-emerald-600 dark:bg-emerald-400"
+              style={{ width: `${Math.min(percentage, 100)}%` }}
+            />
           </div>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            {contributions.map(({ label, cents, color }) => (
-              <li key={label} className="flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={cn("size-2.5 rounded-full", color)}
-                />
-                <span>
-                  {label} <strong>{formatDollars(cents)}</strong>
-                </span>
-              </li>
-            ))}
-          </ul>
           <p className="text-sm">
             {funded
               ? Math.round(percentage)
               : Math.min(99, Math.round(percentage))}
-            % funded · {monthlySupporters} monthly{" "}
-            {monthlySupporters === 1 ? "supporter" : "supporters"}
+            % funded
           </p>
           {funded && (
             <p className="text-sm">
@@ -185,12 +151,10 @@ export default async function TossACoinPage() {
   const discordId = session?.user.discordId;
   const supportersByTier: Record<SupporterLevel, typeof supporters> = {
     legendary: [],
-    monthly: [],
     supporter: [],
   };
   for (const user of supporters) {
-    const { level } = getSupporterStyle(user);
-    supportersByTier[level ?? "supporter"].push(user);
+    supportersByTier[user.supporterBadge ?? "supporter"].push(user);
   }
 
   return (
@@ -240,9 +204,9 @@ export default async function TossACoinPage() {
             Supporter Style
           </h2>
           <p className="max-w-xl">
-            A gift of any amount earns Supporter recognition. Monthly Supporters
-            can show special ink on their username or avatar. Give more than
-            $100 USD over your lifetime to earn the Legendary Supporter mark.
+            A gift of any amount earns Supporter ink on your username and
+            avatar. Give more than $100 USD over your lifetime to earn the
+            Legendary Supporter mark.
           </p>
           <Link
             href={
@@ -257,21 +221,33 @@ export default async function TossACoinPage() {
         </div>
         <ul
           aria-label="Examples of supporter recognition"
-          className="grid grid-cols-3 gap-3 rounded-md border border-border bg-card px-4 py-3"
+          className="grid grid-cols-2 gap-3 rounded-md border border-border bg-card px-4 py-3"
         >
-          {(["supporter", "monthly", "legendary"] as const).map((level) => (
-            <li key={level}>
-              <SupporterName
-                name="HexInk"
-                example={level}
-                className="text-lg font-bold"
-                announceTier={false}
-              />
-              <p className="mt-1 font-serif text-sm italic text-[#ad411b] dark:text-[#ed9162]">
-                {SUPPORTER_TITLES[level]}
-              </p>
-            </li>
-          ))}
+          {(["supporter", "legendary"] as const).map((level) => {
+            const example = {
+              ...UNKNOWN_USER,
+              displayName: "HexInk",
+              supporterBadge: level,
+            };
+            return (
+              <li key={level}>
+                <div className="flex items-center gap-2">
+                  <span aria-hidden="true" className="inline-flex">
+                    <UserAvatar user={example} size={24} />
+                  </span>
+                  <SupporterName
+                    name={example.displayName}
+                    supporter={example}
+                    className="text-lg font-bold"
+                    announceTier={false}
+                  />
+                </div>
+                <p className="mt-1 font-serif text-sm italic text-supporter-ink">
+                  {SUPPORTER_TITLES[level]}
+                </p>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
@@ -313,6 +289,7 @@ export default async function TossACoinPage() {
                             user={user}
                             size={36}
                             className="ring-1 ring-border-strong"
+                            recognition="avatar-only"
                           />
                         </Link>
                       ) : (

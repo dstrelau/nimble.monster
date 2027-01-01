@@ -154,6 +154,7 @@
     --input: #e2d7c1;
     --border-strong: #d8cdb4;
     --accent-text-strong: #8f3a0a;
+    --supporter-ink: #ad411b;
 
     --color-header: #e9dfc7;
     --color-header-foreground: #241f18;
@@ -201,6 +202,7 @@
         --input: #33291d;
         --border-strong: #4a3d2c;
         --accent-text-strong: #f0b483;
+        --supporter-ink: #ed9162;
     }
 }
 
@@ -230,6 +232,7 @@
     --color-ring: var(--primary);
     --color-border-strong: var(--border-strong);
     --color-accent-text-strong: var(--accent-text-strong);
+    --color-supporter-ink: var(--supporter-ink);
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);

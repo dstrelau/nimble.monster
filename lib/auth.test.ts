@@ -216,7 +216,7 @@ describe("NextAuth configuration", () => {
           refresh_token text, display_name text, image_url text, role text,
           name text, email text, email_verified integer, banner_dismissed integer,
           cookie_notice_dismissed integer NOT NULL DEFAULT 0, created_at text, updated_at text,
-          supporter_level text, supporter_monthly_paid_at text,
+          supporter_level text,
           hide_supporter_badge integer NOT NULL DEFAULT 0, hide_from_supporters integer NOT NULL DEFAULT 0
         );
         INSERT INTO users(id, discord_id) VALUES ('first', '100'), ('other', '200');

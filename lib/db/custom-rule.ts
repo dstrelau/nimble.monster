@@ -157,7 +157,6 @@ const customRuleCreatorColumns = {
   imageUrl: users.imageUrl,
   avatar: users.avatar,
   supporterLevel: users.supporterLevel,
-  supporterMonthlyPaidAt: users.supporterMonthlyPaidAt,
   hideSupporterBadge: users.hideSupporterBadge,
 };
 

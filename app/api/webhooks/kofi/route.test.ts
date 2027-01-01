@@ -111,20 +111,20 @@ it("saves funding figures without campaign dates or expenses and retains old rec
   mocks.isAdmin.mockResolvedValue(true);
   const campaign = { campaignStart: "2027-01-12", campaignEnd: "2027-01-22" };
   const expenses = [{ name: "Hosting", cents: 3200 }];
-  const totals = {
-    goalCents: 15000,
+  const totals = { goalCents: 15000, receivedCents: 9375 };
+  const legacy = {
     recurringCents: 8500,
     oneTimeCents: 4500,
     monthlySupporters: 9,
+    expenses,
   };
   await db
     .insert(schema.supportSettings)
     .values({ id: 1, showFunding: false, ...campaign });
   await db.insert(schema.fundingSnapshots).values({
-    ...totals,
+    ...legacy,
     goalCents: 12000,
     month: "2027-01",
-    expenses,
     updatedAt: "2027-01-01T00:00:00Z",
   });
 
@@ -137,19 +137,14 @@ it("saves funding figures without campaign dates or expenses and retains old rec
       await manage(internal({ action: "snapshot", month, ...totals }))
     ).toMatchObject({ status: 200 });
   }
-  const history = await getFundingHistory();
-  expect(
-    history.map(({ updatedAt: _updatedAt, ...figures }) => figures)
-  ).toEqual([
+  expect(await getFundingHistory()).toEqual([
     { month: "2027-02", ...totals },
     { month: "2027-01", ...totals },
   ]);
   const [settings] = await db.select().from(schema.supportSettings);
   expect(settings).toMatchObject(campaign);
   const stored = await db.select().from(schema.fundingSnapshots);
-  expect(stored.find(({ month }) => month === "2027-01")?.expenses).toEqual(
-    expenses
-  );
+  expect(stored.find(({ month }) => month === "2027-01")).toMatchObject(legacy);
 });
 
 it("fails closed without a token and rejects invalid or unrelated payments", async () => {
@@ -236,7 +231,7 @@ it("imports once without personal details and only lets admins link a gift by Di
   expect(await getUserById(other.id)).not.toHaveProperty("supporterBadge");
 });
 
-it("extends monthly recognition only when an admin links a renewal and counts refunds against the lifetime tier", async () => {
+it("counts linked renewals and one-time gifts toward the same lifetime tier, net of refunds", async () => {
   mocks.isAdmin.mockResolvedValue(true);
   const reconcile = (id: string, refundedCents = 0) =>
     manage(
@@ -259,54 +254,25 @@ it("extends monthly recognition only when an admin links a renewal and counts re
       })
     )
   ).toMatchObject({ status: 200 });
-  expect(await getUserById(payer.id)).not.toHaveProperty("supporterMonthly");
   expect(await reconcile("second")).toMatchObject({ status: 200 });
-  expect(await getUserById(payer.id)).toMatchObject({
-    supporterBadge: "monthly",
-    supporterMonthly: true,
-  });
+  expect(await getUserById(payer.id)).toHaveProperty(
+    "supporterBadge",
+    "supporter"
+  );
 
   expect(await POST(payment("third", { amount: "0.01" }))).toMatchObject({
     status: 200,
   });
   expect(await reconcile("third")).toMatchObject({ status: 200 });
-  expect(await getUserById(payer.id)).toMatchObject({
-    supporterBadge: "legendary",
-    supporterMonthly: true,
-  });
+  expect(await getUserById(payer.id)).toHaveProperty(
+    "supporterBadge",
+    "legendary"
+  );
   expect(await reconcile("third", 1)).toMatchObject({ status: 200 });
   expect(await getUserById(payer.id)).toHaveProperty(
     "supporterBadge",
-    "monthly"
-  );
-
-  vi.setSystemTime(new Date("2027-02-01T00:00:00Z"));
-  expect(
-    await POST(
-      payment("renewal", {
-        type: "Subscription",
-        is_subscription_payment: true,
-        timestamp: "2027-01-31T20:10:00Z",
-        currency: "EUR",
-      })
-    )
-  ).toMatchObject({ status: 200 });
-  expect(await getUserById(payer.id)).toHaveProperty(
-    "supporterBadge",
     "supporter"
   );
-  expect(await reconcile("renewal")).toMatchObject({ status: 200 });
-  vi.setSystemTime(new Date("2027-02-28T20:09:59Z"));
-  expect(await getUserById(payer.id)).toHaveProperty(
-    "supporterBadge",
-    "monthly"
-  );
-  vi.setSystemTime(new Date("2027-02-28T20:10:00Z"));
-  expect(await getUserById(payer.id)).toHaveProperty(
-    "supporterBadge",
-    "supporter"
-  );
-  expect(await getUserById(payer.id)).not.toHaveProperty("supporterMonthly");
 });
 
 it("recognizes a linked non-USD gift and keeps visibility choices independent of historical grants", async () => {
