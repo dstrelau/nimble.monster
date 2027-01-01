@@ -242,11 +242,15 @@ it.each([
   expect(second.hasMore).toBe(false);
 });
 
-it("retains exact-limit, empty and existing post-query content-filter behavior", async () => {
-  // Existing SQL takes limit+1 before filtering empty collections; retain it.
-  const filtered = await (await request("limit=2&sort=name")).json();
-  expect(filtered.data.map((c: { id: string }) => c.id)).toEqual(["a", "b"]);
-  expect(filtered.hasMore).toBe(false);
+it("counts only collections with public content toward pages", async () => {
+  const query = "limit=2&sort=-createdAt";
+  const first = await (await request(query)).json();
+  const second = await (await request(`${query}&pageParam=1`)).json();
+  expect(first.data.map((c: { id: string }) => c.id)).toEqual(["b", "c"]);
+  expect(first.hasMore).toBe(true);
+  expect(second.data.map((c: { id: string }) => c.id)).toEqual(["a"]);
+  expect(second.hasMore).toBe(false);
+
   expect(await (await request("limit=3&sort=createdAt")).json()).toMatchObject({
     hasMore: false,
   });

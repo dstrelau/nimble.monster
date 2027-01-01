@@ -101,7 +101,6 @@ import type {
   SubclassMini,
   User,
 } from "@/lib/types";
-import type { CursorData } from "@/lib/utils/cursor";
 import { decodeCursor, encodeCursor } from "@/lib/utils/cursor";
 import { isValidUUID } from "@/lib/utils/validation";
 import { type ItemRemixSource, loadItemRemixSources } from "../items/loader";
@@ -688,6 +687,66 @@ const toItemFromFullData = (data: ItemFullData): Item => ({
   },
 });
 
+function hasPublicCollectionContent(db: ReturnType<typeof getDatabase>) {
+  const publicMemberships = (
+    link: SQLiteTable & { collectionId: SQLiteColumn },
+    linkEntityId: SQLiteColumn,
+    entity: SQLiteTable & { id: SQLiteColumn; visibility: SQLiteColumn }
+  ) =>
+    db
+      .select({ collectionId: link.collectionId })
+      .from(link)
+      .innerJoin(entity, eq(entity.id, linkEntityId))
+      .where(eq(entity.visibility, "public"));
+
+  return inArray(
+    collections.id,
+    unionAll(
+      publicMemberships(
+        monstersCollections,
+        monstersCollections.monsterId,
+        monsters
+      ),
+      publicMemberships(itemsCollections, itemsCollections.itemId, items),
+      publicMemberships(
+        companionsCollections,
+        companionsCollections.companionId,
+        companions
+      ),
+      publicMemberships(
+        ancestriesCollections,
+        ancestriesCollections.ancestryId,
+        ancestries
+      ),
+      publicMemberships(
+        backgroundsCollections,
+        backgroundsCollections.backgroundId,
+        backgrounds
+      ),
+      publicMemberships(
+        subclassesCollections,
+        subclassesCollections.subclassId,
+        subclasses
+      ),
+      publicMemberships(
+        spellSchoolsCollections,
+        spellSchoolsCollections.spellSchoolId,
+        spellSchools
+      ),
+      publicMemberships(
+        customRulesCollections,
+        customRulesCollections.customRuleId,
+        customRules
+      ),
+      publicMemberships(
+        randomTablesCollections,
+        randomTablesCollections.randomTableId,
+        randomTables
+      )
+    )
+  );
+}
+
 export const listPublicCollections = async ({
   cursor,
   limit = 100,
@@ -703,56 +762,36 @@ export const listPublicCollections = async ({
 
   const db = await getDatabase();
 
-  // Build where conditions
-  const whereConditions = [eq(collections.visibility, "public")];
+  // Match the cursor's sort value even when a collection has no creation date.
+  const orderColumn =
+    sortField === "name"
+      ? sql<string>`${collections.name}`
+      : sql<string>`coalesce(${collections.createdAt}, '')`;
+  const whereConditions = [
+    eq(collections.visibility, "public"),
+    hasPublicCollectionContent(db),
+  ];
 
   if (cursorData) {
     const op = isDesc ? lt : gt;
-    if (sortField === "name") {
-      const condition = or(
-        op(collections.name, cursorData.value as string),
-        and(
-          eq(collections.name, cursorData.value as string),
-          gt(collections.id, cursorData.id)
-        )
-      );
-      if (condition) whereConditions.push(condition);
-    } else if (sortField === "createdAt") {
-      const condition = or(
-        op(collections.createdAt, cursorData.value as string),
-        and(
-          eq(collections.createdAt, cursorData.value as string),
-          gt(collections.id, cursorData.id)
-        )
-      );
-      if (condition) whereConditions.push(condition);
-    }
+    const condition = or(
+      op(orderColumn, cursorData.value),
+      and(eq(orderColumn, cursorData.value), gt(collections.id, cursorData.id))
+    );
+    if (condition) whereConditions.push(condition);
   }
 
-  // Build order by
-  const orderBy =
-    sortField === "name"
-      ? [
-          isDesc ? desc(collections.name) : asc(collections.name),
-          asc(collections.id),
-        ]
-      : [
-          isDesc ? desc(collections.createdAt) : asc(collections.createdAt),
-          asc(collections.id),
-        ];
-
-  // Query collections with creators
   const collectionRows = await db
     .select()
     .from(collections)
     .innerJoin(users, eq(collections.creatorId, users.id))
     .where(and(...whereConditions))
-    .orderBy(...orderBy)
+    .orderBy(isDesc ? desc(orderColumn) : asc(orderColumn), asc(collections.id))
     .limit(limit + 1);
 
-  const collectionIds = collectionRows
-    .slice(0, limit)
-    .map((r) => r.collections.id);
+  const hasMore = collectionRows.length > limit;
+  const resultRows = collectionRows.slice(0, limit);
+  const collectionIds = resultRows.map((r) => r.collections.id);
 
   if (collectionIds.length === 0) {
     return { collections: [], nextCursor: null };
@@ -806,25 +845,6 @@ export const listPublicCollections = async ({
     itemsByCollection.set(row.collectionId, existing);
   }
 
-  // Filter to collections that have content
-  const filteredRows = collectionRows.filter((r) => {
-    const cid = r.collections.id;
-    return (
-      (monstersByCollection.get(cid)?.length ?? 0) > 0 ||
-      (itemsByCollection.get(cid)?.length ?? 0) > 0 ||
-      (entityMinis.companionsByCollection.get(cid)?.length ?? 0) > 0 ||
-      (entityMinis.ancestriesByCollection.get(cid)?.length ?? 0) > 0 ||
-      (entityMinis.backgroundsByCollection.get(cid)?.length ?? 0) > 0 ||
-      (entityMinis.subclassesByCollection.get(cid)?.length ?? 0) > 0 ||
-      (entityMinis.schoolsByCollection.get(cid)?.length ?? 0) > 0 ||
-      (entityMinis.customRulesByCollection.get(cid)?.length ?? 0) > 0 ||
-      (entityMinis.randomTablesByCollection.get(cid)?.length ?? 0) > 0
-    );
-  });
-
-  const hasMore = filteredRows.length > limit;
-  const resultRows = hasMore ? filteredRows.slice(0, limit) : filteredRows;
-
   // Build results
   const results: CollectionOverview[] = resultRows.map((row) => {
     const cid = row.collections.id;
@@ -862,19 +882,17 @@ export const listPublicCollections = async ({
     };
   });
 
-  // Build next cursor
   let nextCursor: string | null = null;
-  if (hasMore && resultRows.length > 0) {
+  if (hasMore) {
     const lastRow = resultRows[resultRows.length - 1];
-    const cursorData: CursorData = {
-      sort: sort as "name" | "-name" | "createdAt" | "-createdAt",
+    nextCursor = encodeCursor({
+      sort,
       value:
         sortField === "name"
           ? lastRow.collections.name
-          : (lastRow.collections.createdAt ?? new Date().toISOString()),
+          : (lastRow.collections.createdAt ?? ""),
       id: lastRow.collections.id,
-    };
-    nextCursor = encodeCursor(cursorData);
+    });
   }
 
   return { collections: results, nextCursor };
@@ -923,6 +941,8 @@ export const searchPublicCollections = async ({
         )
       );
     }
+  } else {
+    whereConditions.push(hasPublicCollectionContent(db));
   }
 
   if (ids) whereConditions.push(inArray(collections.id, ids));
@@ -1023,62 +1043,43 @@ export const searchPublicCollections = async ({
     itemsByCollection.set(row.collectionId, existing);
   }
 
-  // Filter and map results
-  return collectionRows
-    .filter((r) => {
-      const cid = r.collections.id;
-      return (
-        !!featuredCollection ||
-        (monstersByCollection.get(cid)?.length ?? 0) > 0 ||
-        (itemsByCollection.get(cid)?.length ?? 0) > 0 ||
-        (entityMinis.companionsByCollection.get(cid)?.length ?? 0) > 0 ||
-        (entityMinis.ancestriesByCollection.get(cid)?.length ?? 0) > 0 ||
-        (entityMinis.backgroundsByCollection.get(cid)?.length ?? 0) > 0 ||
-        (entityMinis.subclassesByCollection.get(cid)?.length ?? 0) > 0 ||
-        (entityMinis.schoolsByCollection.get(cid)?.length ?? 0) > 0 ||
-        (entityMinis.customRulesByCollection.get(cid)?.length ?? 0) > 0 ||
-        (entityMinis.randomTablesByCollection.get(cid)?.length ?? 0) > 0
-      );
-    })
-    .map((row) => {
-      const cid = row.collections.id;
-      const collectionMonsters = monstersByCollection.get(cid) || [];
-      const collectionItems = itemsByCollection.get(cid) || [];
-      const legendaryCount = collectionMonsters.filter(
-        (m) => m.legendary
-      ).length;
+  return collectionRows.map((row) => {
+    const cid = row.collections.id;
+    const collectionMonsters = monstersByCollection.get(cid) || [];
+    const collectionItems = itemsByCollection.get(cid) || [];
+    const legendaryCount = collectionMonsters.filter((m) => m.legendary).length;
 
-      return {
-        id: cid,
-        likeCount: row.collections.likeCount,
-        creator: toUser(row.users),
-        description: row.collections.description ?? undefined,
-        legendaryCount,
-        monsters: collectionMonsters
-          .map(toBestiaryEntryMini)
-          .sort((a, b) => a.name.localeCompare(b.name)),
-        name: row.collections.name,
-        standardCount: collectionMonsters.length - legendaryCount,
-        visibility:
-          row.collections.visibility === "private" ? "private" : "public",
-        createdAt: row.collections.createdAt
-          ? new Date(row.collections.createdAt)
-          : undefined,
-        items: collectionItems
-          .map(toItemMiniFromRow)
-          .sort((a, b) => a.name.localeCompare(b.name)),
-        itemCount: collectionItems.length,
-        companions: entityMinis.companionsByCollection.get(cid) ?? [],
-        ancestries: entityMinis.ancestriesByCollection.get(cid) ?? [],
-        backgrounds: entityMinis.backgroundsByCollection.get(cid) ?? [],
-        subclasses: entityMinis.subclassesByCollection.get(cid) ?? [],
-        classes: entityMinis.classesByCollection.get(cid) ?? [],
-        customRules: entityMinis.customRulesByCollection.get(cid) ?? [],
-        randomTables: entityMinis.randomTablesByCollection.get(cid) ?? [],
-        spellSchools: entityMinis.schoolsByCollection.get(cid) ?? [],
-        contributors: contributors && (contributors.get(cid) ?? []),
-      };
-    });
+    return {
+      id: cid,
+      likeCount: row.collections.likeCount,
+      creator: toUser(row.users),
+      description: row.collections.description ?? undefined,
+      legendaryCount,
+      monsters: collectionMonsters
+        .map(toBestiaryEntryMini)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      name: row.collections.name,
+      standardCount: collectionMonsters.length - legendaryCount,
+      visibility:
+        row.collections.visibility === "private" ? "private" : "public",
+      createdAt: row.collections.createdAt
+        ? new Date(row.collections.createdAt)
+        : undefined,
+      items: collectionItems
+        .map(toItemMiniFromRow)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      itemCount: collectionItems.length,
+      companions: entityMinis.companionsByCollection.get(cid) ?? [],
+      ancestries: entityMinis.ancestriesByCollection.get(cid) ?? [],
+      backgrounds: entityMinis.backgroundsByCollection.get(cid) ?? [],
+      subclasses: entityMinis.subclassesByCollection.get(cid) ?? [],
+      classes: entityMinis.classesByCollection.get(cid) ?? [],
+      customRules: entityMinis.customRulesByCollection.get(cid) ?? [],
+      randomTables: entityMinis.randomTablesByCollection.get(cid) ?? [],
+      spellSchools: entityMinis.schoolsByCollection.get(cid) ?? [],
+      contributors: contributors && (contributors.get(cid) ?? []),
+    };
+  });
 };
 
 export const MONSTERY_MONDAY = "monstery monday";

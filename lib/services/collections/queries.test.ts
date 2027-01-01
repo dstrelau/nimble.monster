@@ -11,6 +11,7 @@ import {
   getMonsteryMondayBannerStats,
   getMonsteryMondayOverview,
   hasMonsteryMondayCollections,
+  listPublicCollections,
   MONSTERY_MONDAY,
   searchPublicCollections,
 } from "./queries";
@@ -121,6 +122,53 @@ describe("searchPublicCollections contributors", () => {
     const [unfeatured] = await searchPublicCollections(params);
     expect(unfeatured.contributors).toBeUndefined();
   });
+
+  it.each([
+    { sort: "name", expectedFirstPage: [uuid(601), collectionId] },
+    { sort: "-createdAt", expectedFirstPage: [collectionId, uuid(601)] },
+  ] as const)(
+    "paginates public collections with $sort sorting",
+    async ({ sort, expectedFirstPage }) => {
+      const [firstId, hiddenId, lastId] = [601, 602, 603].map(uuid);
+      const db = getDatabase();
+      await db.insert(schema.collections).values([
+        {
+          id: firstId,
+          creatorId: curator,
+          name: "A good read",
+          createdAt: null,
+        },
+        {
+          id: hiddenId,
+          creatorId: curator,
+          name: "B private read",
+          createdAt: "2099-01-01",
+        },
+        {
+          id: lastId,
+          creatorId: curator,
+          name: "Z good read",
+          createdAt: null,
+        },
+      ]);
+      await db.insert(schema.randomTablesCollections).values([
+        { collectionId: firstId, randomTableId: uuid(500) },
+        { collectionId: hiddenId, randomTableId: uuid(501) },
+        { collectionId: lastId, randomTableId: uuid(500) },
+      ]);
+
+      const first = await listPublicCollections({ limit: 2, sort });
+      expect(first.collections.map(({ id }) => id)).toEqual(expectedFirstPage);
+      expect(first.nextCursor).toEqual(expect.any(String));
+      const second = await listPublicCollections({
+        limit: 2,
+        sort,
+        cursor: first.nextCursor ?? undefined,
+      });
+      expect(second.collections.map(({ id }) => id)).toEqual([lastId]);
+      expect(second.nextCursor).toBeNull();
+    }
+  );
 
   it("counts public reference tables in the Monstery Monday overview", async () => {
     const { counts } = await getMonsteryMondayOverview();

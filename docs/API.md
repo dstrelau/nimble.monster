@@ -678,7 +678,7 @@ canonical identifier.
 
 ### GET /api/collections
 
-List public collections with pagination and sorting.
+List public collections with public content, with pagination and sorting. Collections without public content do not count toward the page limit.
 
 **Query Parameters:**
 - `cursor` (string, optional): Pagination cursor for next page
