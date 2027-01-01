@@ -48,27 +48,40 @@ beforeEach(async () => {
   mocks.getDatabase.mockReturnValue(db);
   await client.execute("DROP TABLE IF EXISTS users");
   await client.execute(
-    "CREATE TABLE users (id TEXT PRIMARY KEY, banner_dismissed INTEGER DEFAULT 0)"
+    `CREATE TABLE users (id TEXT PRIMARY KEY, banner_dismissed INTEGER DEFAULT 0,
+      cookie_notice_dismissed INTEGER NOT NULL DEFAULT 0)`
   );
   await client.execute("INSERT INTO users(id) VALUES ('owner'), ('other')");
 });
 afterAll(() => client.close());
 
-it("persists only the session owner's dismissal and is idempotent", async () => {
-  for (let i = 0; i < 2; i++) {
-    const response = await POST(
-      request({ userId: "other", bannerDismissed: false })
-    );
-    expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toContain("application/json");
-    expect(response.headers.has("access-control-allow-origin")).toBe(false);
-    expect(await response.json()).toEqual({ success: true });
-    expect(await preferences()).toEqual([
-      { id: "other", banner_dismissed: 0 },
-      { id: "owner", banner_dismissed: 1 },
-    ]);
+it.each([
+  { input: {}, banner: 1, cookies: 0 },
+  { input: { notice: "cookies" }, banner: 0, cookies: 1 },
+])(
+  "persists the chosen dismissal only for the session owner ($input)",
+  async ({ input, banner, cookies }) => {
+    for (let i = 0; i < 2; i++) {
+      const response = await POST(
+        request({ ...input, userId: "other", bannerDismissed: false })
+      );
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toContain(
+        "application/json"
+      );
+      expect(response.headers.has("access-control-allow-origin")).toBe(false);
+      expect(await response.json()).toEqual({ success: true });
+      expect(await preferences()).toEqual([
+        { id: "other", banner_dismissed: 0, cookie_notice_dismissed: 0 },
+        {
+          id: "owner",
+          banner_dismissed: banner,
+          cookie_notice_dismissed: cookies,
+        },
+      ]);
+    }
   }
-});
+);
 
 it.each([null, { user: { id: "" } }])("requires a session", async (session) => {
   mocks.auth.mockResolvedValue(session);
@@ -77,7 +90,7 @@ it.each([null, { user: { id: "" } }])("requires a session", async (session) => {
   expect(await preferences()).toEqual(before);
 });
 
-it.each(["{broken", null, [], false, 12])(
+it.each(["{broken", null, [], false, 12, { notice: "unknown" }])(
   "rejects invalid bodies",
   async (body) => {
     const before = await preferences();

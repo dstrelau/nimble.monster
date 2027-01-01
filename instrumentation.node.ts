@@ -19,12 +19,12 @@ if (process.env.SYNC_OFFICIAL_BESTIARY === "1") {
   await checkpoint();
 }
 
-import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import * as tracing from "@opentelemetry/sdk-trace";
 import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
+import { DiagnosticTraceExporter } from "@/lib/diagnostic-trace-exporter";
 
 const HONEYCOMB_API_KEY = process.env.HONEYCOMB_API_KEY ?? "";
 
@@ -38,38 +38,9 @@ console.log(
   `OpenTelemetry exporting to: ${useHoneycomb ? "Honeycomb.io" : "localhost:4318"}`
 );
 
-const traceExporter = new OTLPTraceExporter({
+const traceExporter = new DiagnosticTraceExporter({
   url: traceEndpoint,
   headers: { "x-honeycomb-team": HONEYCOMB_API_KEY },
-});
-
-const CAPTURED_REQUEST_HEADERS = [
-  "host",
-  "origin",
-  "referer",
-  "content-type",
-  "content-length",
-  "next-action",
-  "accept",
-  "accept-language",
-] as const;
-
-const httpInstrumentation = new HttpInstrumentation({
-  requestHook: (span, request) => {
-    for (const name of CAPTURED_REQUEST_HEADERS) {
-      let value: string | undefined;
-      if ("headers" in request && request.headers) {
-        const raw = request.headers[name];
-        if (raw) value = Array.isArray(raw) ? raw.join(", ") : raw;
-      } else if ("getHeader" in request) {
-        const raw = request.getHeader(name);
-        if (raw) value = Array.isArray(raw) ? raw.join(", ") : String(raw);
-      }
-      if (value) {
-        span.setAttribute(`http.request.header.${name}`, value);
-      }
-    }
-  },
 });
 
 // OpenTelemetry's current HTTP semantic conventions provide `url.path` to the
@@ -89,12 +60,13 @@ const dropBuildIdSampler: tracing.Sampler = {
 };
 
 const sdk = new NodeSDK({
+  autoDetectResources: false,
   resource: resourceFromAttributes({
     [ATTR_SERVICE_NAME]: "nimble.monster",
   }),
   sampler: new tracing.ParentBasedSampler({ root: dropBuildIdSampler }),
   traceExporter,
-  instrumentations: [httpInstrumentation],
+  instrumentations: [new HttpInstrumentation()],
 });
 
 const shutdownHandler = async () => {

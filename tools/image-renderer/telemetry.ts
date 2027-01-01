@@ -8,23 +8,24 @@ import {
   type Context,
   type Span,
 } from "@opentelemetry/api";
-import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import { SimpleSpanProcessor } from "@opentelemetry/sdk-trace";
 import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
+import { DiagnosticTraceExporter } from "../../lib/diagnostic-trace-exporter";
 
 const honeycombApiKey = process.env.HONEYCOMB_API_KEY;
 if (!honeycombApiKey) {
   throw new Error("Image renderer environment is missing HONEYCOMB_API_KEY");
 }
 
-const traceExporter = new OTLPTraceExporter({
+const traceExporter = new DiagnosticTraceExporter({
   url: "https://api.honeycomb.io/v1/traces",
   headers: { "x-honeycomb-team": honeycombApiKey },
 });
 const spanProcessor = new SimpleSpanProcessor({ exporter: traceExporter });
 const sdk = new NodeSDK({
+  autoDetectResources: false,
   resource: resourceFromAttributes({
     [ATTR_SERVICE_NAME]: "nimble.image-renderer",
   }),

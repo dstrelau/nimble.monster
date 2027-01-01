@@ -414,6 +414,13 @@
       "when": 1798673948856,
       "tag": "0058_monster_source_citations",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "6",
+      "when": 1798772238869,
+      "tag": "0059_cookie_notice_dismissal",
+      "breakpoints": true
     }
   ]
 }

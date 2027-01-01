@@ -85,6 +85,9 @@ export const users = sqliteTable("users", {
   bannerDismissed: integer("banner_dismissed", { mode: "boolean" }).default(
     false
   ),
+  cookieNoticeDismissed: integer("cookie_notice_dismissed", { mode: "boolean" })
+    .notNull()
+    .default(false),
   createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`),
 });

@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `cookie_notice_dismissed` integer DEFAULT false NOT NULL;

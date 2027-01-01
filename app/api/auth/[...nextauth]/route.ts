@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 import { encode } from "next-auth/jwt";
-import { handlers } from "@/lib/auth";
+import { carryCookieNoticeDismissal, handlers } from "@/lib/auth";
 import { getDatabase } from "@/lib/db/drizzle";
 import { users } from "@/lib/db/schema";
 
@@ -53,6 +53,7 @@ async function GET(request: NextRequest) {
       salt: sessionCookieName,
     });
 
+    await carryCookieNoticeDismissal(user.id);
     const cookieStore = await cookies();
     cookieStore.set(sessionCookieName, token, {
       httpOnly: true,

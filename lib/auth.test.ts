@@ -1,7 +1,19 @@
+import { createClient } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
 import { NextRequest } from "next/server";
 import NextAuth, { type NextAuthConfig, type Profile } from "next-auth";
 import type { JWT } from "next-auth/jwt";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { COOKIE_NOTICE_COOKIE } from "./cookie-notice";
+
+const requestContext = vi.hoisted(() => ({ cookies: vi.fn(), db: vi.fn() }));
+
+vi.mock("next/headers", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/headers")>()),
+  cookies: requestContext.cookies,
+  headers: async () => new Headers({ "x-forwarded-proto": "https" }),
+}));
+vi.mock("./db/drizzle", () => ({ getDatabase: requestContext.db }));
 
 vi.mock("next-auth", () => ({
   default: vi.fn((_config: NextAuthConfig) => ({})),
@@ -188,6 +200,73 @@ describe("NextAuth configuration", () => {
     expect(discord).toMatchObject({
       options: { issuer: "https://discord.com" },
     });
+  });
+
+  it("carries a guest dismissal to the first Discord account on sign-in only", async () => {
+    await import("./auth");
+    const config = vi.mocked(NextAuth).mock.calls[0]?.[0];
+    const jwt = typeof config === "object" && config.callbacks?.jwt;
+    if (!jwt) throw new Error("Expected the configured JWT callback");
+
+    const client = createClient({ url: ":memory:" });
+    try {
+      await client.executeMultiple(`
+        CREATE TABLE users (
+          id text PRIMARY KEY, discord_id text, username text, avatar text,
+          refresh_token text, display_name text, image_url text, role text,
+          name text, email text, email_verified integer, banner_dismissed integer,
+          cookie_notice_dismissed integer NOT NULL DEFAULT 0, created_at text, updated_at text
+        );
+        INSERT INTO users(id, discord_id) VALUES ('first', '100'), ('other', '200');
+      `);
+      requestContext.db.mockReturnValue(drizzle(client));
+      const expires = new Date(Math.floor(Date.now() / 1000) * 1000 + 60_000);
+      let guestCookie = String(expires.getTime());
+      const store = {
+        get: () => ({ value: guestCookie }),
+        set: vi.fn((_name, value: string) => {
+          guestCookie = value;
+        }),
+      };
+      requestContext.cookies.mockResolvedValue(store);
+      const dismissals = async () =>
+        (
+          await client.execute(
+            "SELECT id, cookie_notice_dismissed FROM users ORDER BY id"
+          )
+        ).rows.map((row) => row.cookie_notice_dismissed);
+      const signIn = (id: string) =>
+        jwt({
+          token: { displayName: "" },
+          user: {},
+          profile: { id },
+          trigger: "signIn",
+          account: { type: "oidc", provider: "discord", providerAccountId: id },
+        });
+
+      await jwt({
+        token: { displayName: "", userId: "first", discordId: "100" },
+        user: {},
+        account: null,
+      });
+      expect(await dismissals()).toEqual([0, 0]);
+
+      expect((await signIn("100"))?.userId).toBe("first");
+      expect(await dismissals()).toEqual([1, 0]);
+      expect(store.set).toHaveBeenCalledWith(COOKIE_NOTICE_COOKIE, "saved", {
+        expires,
+        path: "/",
+        sameSite: "lax",
+        secure: true,
+      });
+
+      expect((await signIn("200"))?.userId).toBe("other");
+      expect(await dismissals()).toEqual([1, 0]);
+    } finally {
+      client.close();
+      requestContext.db.mockReset();
+      requestContext.cookies.mockReset();
+    }
   });
 
   describe("signIn callback", () => {

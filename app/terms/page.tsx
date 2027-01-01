@@ -93,13 +93,14 @@ export default function TermsPage() {
         comply with the Nimble 3rd Party Creator License when creating content.
       </p>
 
-      <h2>7. Privacy and Data Collection</h2>
+      <h2 id="privacy">7. Privacy and Data Collection</h2>
       <p>
         We collect information necessary to provide the Service, including
         Discord authentication data. We may collect usage analytics to improve
         the Service. We do not sell or share personal information with third
         parties except as necessary to operate the Service.
       </p>
+      <p>We use cookies to sign you in and keep you signed in.</p>
 
       <h2>8. Limitation of Liability</h2>
       <p>

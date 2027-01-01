@@ -1,7 +1,7 @@
 import { defineRoute } from "@/lib/contract";
 
 export const dismissBanner = defineRoute<
-  Record<string, never>,
+  { notice?: "cookies" },
   { success: true }
 >({
   method: "POST",

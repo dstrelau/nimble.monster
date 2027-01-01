@@ -1,14 +1,17 @@
 import "@/app/ui/global.css";
 import type { Metadata } from "next";
 import { Roboto_Flex, Roboto_Serif, Roboto_Slab } from "next/font/google";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { CookieNotice } from "@/components/layout/CookieNotice";
 import { Footer } from "@/components/layout/Footer";
 import { FreeBanner } from "@/components/layout/FreeBanner";
 import { GlobalSearchDialog } from "@/components/layout/GlobalSearchDialog";
 import Header from "@/components/layout/Header";
 import { StaleDeploymentBanner } from "@/components/layout/StaleDeploymentBanner";
 import { auth } from "@/lib/auth";
+import { COOKIE_NOTICE_COOKIE } from "@/lib/cookie-notice";
 import { getNavCounts } from "@/lib/db/nav";
+import { hasDismissedCookieNotice } from "@/lib/db/user";
 import { getEnabledFeatureFlags } from "@/lib/services/featureFlags";
 import { cn } from "@/lib/utils";
 import { Providers } from "./providers";
@@ -44,8 +47,18 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [session, navCounts] = await Promise.all([auth(), getNavCounts()]);
-  const enabledFeatures = await getEnabledFeatureFlags(session?.user.id);
+  const [session, navCounts, cookieStore] = await Promise.all([
+    auth(),
+    getNavCounts(),
+    cookies(),
+  ]);
+  const userId = session?.user.id;
+  const [enabledFeatures, cookieNoticeDismissed] = await Promise.all([
+    getEnabledFeatureFlags(userId),
+    userId
+      ? hasDismissedCookieNotice(userId)
+      : cookieStore.has(COOKIE_NOTICE_COOKIE),
+  ]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="en" suppressHydrationWarning>
@@ -60,13 +73,6 @@ export default async function RootLayout({
               'try{if(localStorage.getItem("nimble-nexus-banner-dismissed")==="true")document.documentElement.setAttribute("data-free-banner-dismissed","true")}catch{}',
           }}
         />
-        {process.env.NODE_ENV === "production" && (
-          <script
-            src="https://ampcode.com/w/pw_hXmsP1whp7ghXhvArmoZiQ644dc86P9VZlnyW_RSkjA.js"
-            async
-            nonce={nonce}
-          />
-        )}
       </head>
       <body
         className={cn(
@@ -84,6 +90,9 @@ export default async function RootLayout({
           <Header initialCounts={navCounts} />
           <GlobalSearchDialog />
           {process.env.HIDE_FREE_BANNER !== "true" && <FreeBanner />}
+          {!cookieNoticeDismissed && (
+            <CookieNotice signedIn={Boolean(userId)} />
+          )}
           <main className="mx-auto w-full max-w-7xl px-4 py-6">{children}</main>
           <Footer />
           <StaleDeploymentBanner />

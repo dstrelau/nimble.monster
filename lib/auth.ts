@@ -1,11 +1,17 @@
 import { trace } from "@opentelemetry/api";
 import { eq } from "drizzle-orm";
+import { cookies, headers } from "next/headers";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Discord from "next-auth/providers/discord";
 import "next-auth/jwt";
+import {
+  COOKIE_NOTICE_COOKIE,
+  COOKIE_NOTICE_MAX_AGE_SECONDS,
+} from "./cookie-notice";
 import { getDatabase } from "./db/drizzle";
 import { users } from "./db/schema";
+import { dismissCookieNotice } from "./db/user";
 import { recordError } from "./telemetry";
 import type { User } from "./types";
 
@@ -144,6 +150,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             token.imageUrl = user.imageUrl ?? undefined;
             token.role = user.role;
             token.bannerDismissed = user.bannerDismissed ?? false;
+            if (params.trigger === "signIn" || params.trigger === "signUp") {
+              await carryCookieNoticeDismissal(user.id);
+            }
           }
         } catch {}
       } else if (token.discordId) {
@@ -182,6 +191,35 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
   },
 });
+
+export async function carryCookieNoticeDismissal(userId: string) {
+  try {
+    const cookieStore = await cookies();
+    const value = cookieStore.get(COOKIE_NOTICE_COOKIE)?.value;
+    const now = Date.now();
+    const limit = now + COOKIE_NOTICE_MAX_AGE_SECONDS * 1000;
+    // The original guest cookie in the preview had no expiry in its value.
+    const expiresAt = value === "1" ? limit : Number(value);
+    if (!Number.isSafeInteger(expiresAt) || expiresAt <= now) return;
+
+    const secure =
+      (await headers()).get("x-forwarded-proto") === "https" ||
+      process.env.AUTH_URL?.startsWith("https://") === true;
+    await dismissCookieNotice(userId);
+    // Keep the guest notice hidden until the original expiry, but don't carry
+    // this dismissal to the next account that uses a shared browser.
+    cookieStore.set(COOKIE_NOTICE_COOKIE, "saved", {
+      expires: new Date(Math.min(expiresAt, limit)),
+      path: "/",
+      sameSite: "lax",
+      secure,
+    });
+  } catch (error) {
+    // Keep sign-in available and leave the guest cookie pending if saving fails.
+    const span = trace.getActiveSpan();
+    if (span) recordError(span, error);
+  }
+}
 
 export async function isAdmin() {
   const session = await auth();

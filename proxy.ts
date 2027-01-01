@@ -64,14 +64,14 @@ function contentSecurityPolicy(nonce: string): string {
   const isDev = process.env.NODE_ENV === "development";
   return [
     "default-src 'self'",
-    // 'strict-dynamic' lets nonced scripts (Next.js chunks, the Amp feedback
-    // widget) load further scripts, and ignores host allowlists.
+    // 'strict-dynamic' lets nonced Next.js scripts load further scripts and
+    // ignores host allowlists.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://cdn.discordapp.com https://*.fly.storage.tigris.dev",
     "font-src 'self' data:",
-    "connect-src 'self' https://ampcode.com",
-    "frame-src https://ampcode.com",
+    "connect-src 'self'",
+    "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     // Discord sign-in posts to /api/auth and redirects to discord.com.

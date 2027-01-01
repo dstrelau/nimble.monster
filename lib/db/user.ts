@@ -30,6 +30,24 @@ export const getUserById = async (id: string): Promise<User | null> => {
   return toUser(user);
 };
 
+export async function hasDismissedCookieNotice(
+  userId: string
+): Promise<boolean> {
+  const row = await getDatabase()
+    .select({ dismissed: users.cookieNoticeDismissed })
+    .from(users)
+    .where(eq(users.id, userId))
+    .get();
+  return row?.dismissed ?? false;
+}
+
+export async function dismissCookieNotice(userId: string): Promise<void> {
+  await getDatabase()
+    .update(users)
+    .set({ cookieNoticeDismissed: true })
+    .where(eq(users.id, userId));
+}
+
 export const getUserPublicMonstersCount = async (
   username: string
 ): Promise<number> => {

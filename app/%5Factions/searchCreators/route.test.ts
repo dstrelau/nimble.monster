@@ -18,7 +18,8 @@ beforeAll(async () => {
   await client.execute(`CREATE TABLE users (
     id text, discord_id text, username text, display_name text, avatar text,
     image_url text, refresh_token text, role text, name text, email text,
-    email_verified integer, banner_dismissed integer, created_at text, updated_at text
+    email_verified integer, banner_dismissed integer, cookie_notice_dismissed integer NOT NULL DEFAULT 0,
+    created_at text, updated_at text
   )`);
 });
 beforeEach(async () => {

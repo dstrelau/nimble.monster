@@ -128,6 +128,13 @@ describe("proxy", () => {
     expect(res?.status).toBe(200);
   });
 
+  it("does not allow the Amp widget in the browser policy", async () => {
+    const res = await proxy(makeRequest("GET", "/"));
+    const policy = res?.headers.get("content-security-policy-report-only");
+    expect(policy).toContain("connect-src 'self'; frame-src 'none'");
+    expect(policy).not.toContain("ampcode.com");
+  });
+
   it.each(["AhrefsBot/7.0", "Amazonbot/0.1", "bingbot/2.0"])(
     "blocks %s from dynamic entity images",
     async (userAgent) => {
