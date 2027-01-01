@@ -23,6 +23,7 @@ import { CollectionCard } from "@/components/collection/CollectionCard";
 import { ConditionValidationIcon } from "@/components/condition/ConditionValidationIcon";
 import { Goblin } from "@/components/icons/goblin";
 import { SelectableMonsterGrid } from "@/components/monster/SelectableMonsterGrid";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -374,6 +375,10 @@ export function CreateEditCollection({
         monsteryMonday: featured,
         monsteryMondaySequence: featured ? sequence : undefined,
       });
+      acknowledgePublication(
+        isCreating ? undefined : collection.visibility,
+        data.visibility
+      );
       router.push(getCollectionUrl(result));
     } catch (error) {
       form.setError("root", {

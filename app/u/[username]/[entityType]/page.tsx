@@ -18,6 +18,7 @@ import ProfileEntityContent from "@/app/u/[username]/ProfileEntityContent";
 import { MonsteryMondayBanner } from "@/components/home/MonsteryMondayBanner";
 import { MyLibrarySidebar } from "@/components/layout/MyLibrarySidebar";
 import { UserAvatar } from "@/components/layout/UserAvatar";
+import { SupporterName } from "@/components/support/SupporterName";
 import * as db from "@/lib/db";
 import { officialConditionsQueryOptions } from "@/lib/hooks/useConditions";
 import { getQueryClient } from "@/lib/queryClient";
@@ -34,6 +35,7 @@ import { monstersService } from "@/lib/services/monsters";
 import { MonsterRoleOptions } from "@/lib/services/monsters/types";
 import { sourcesQueryOptions } from "@/lib/services/sources";
 import { listAllSources } from "@/lib/services/sources/repository";
+import { getSupporterStyle, SUPPORTER_TITLES } from "@/lib/support";
 import { MY_LIBRARY_ITEMS } from "@/lib/types/entity-links";
 import { SITE_NAME } from "@/lib/utils/branding";
 
@@ -284,6 +286,7 @@ export default async function UserProfileEntityPage({
   if (!user) notFound();
 
   const queryClient = getQueryClient();
+  const { level: supporterLevel } = getSupporterStyle(user);
   const [counts, content] = await Promise.all([
     db.getPublicLibraryCounts(user.id),
     loadProfileEntityContent(entityType, user.id, rawSearchParams, queryClient),
@@ -301,7 +304,20 @@ export default async function UserProfileEntityPage({
     <div className="space-y-6">
       <div className="flex items-center">
         <UserAvatar user={user} size={56} className="mr-4" />
-        <h1 className="text-3xl font-bold">{user.displayName}</h1>
+        <div className="min-w-0">
+          <h1 className="break-words text-3xl font-bold">
+            <SupporterName
+              name={user.displayName}
+              supporter={user}
+              announceTier={false}
+            />
+          </h1>
+          {supporterLevel && (
+            <p className="mt-1.5 font-serif text-[0.9375rem] italic text-[#ad411b] dark:text-[#ed9162]">
+              {SUPPORTER_TITLES[supporterLevel]}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">

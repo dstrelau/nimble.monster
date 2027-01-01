@@ -12,6 +12,7 @@ import { ConditionValidationIcon } from "@/components/condition/ConditionValidat
 import { Card as MonsterCard } from "@/components/monster/Card";
 import { SelectableMonsterGrid } from "@/components/monster/SelectableMonsterGrid";
 import { VisibilityToggle } from "@/components/shared/VisibilityToggle";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -332,6 +333,10 @@ export function CreateEditEncounter({
           heroesPerMonster: entry.heroesPerMonster ?? 1,
         })),
       });
+      acknowledgePublication(
+        isCreating ? undefined : encounter.visibility,
+        data.visibility
+      );
       router.push(getEncounterUrl(result));
     } catch (error) {
       form.setError("root", {

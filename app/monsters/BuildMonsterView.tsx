@@ -51,6 +51,7 @@ import {
   IconFormSelect,
 } from "@/components/shared/Form";
 import { VisibilityToggle } from "@/components/shared/VisibilityToggle";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -1561,7 +1562,8 @@ const BuildMonster: React.FC<BuildMonsterProps> = ({
         },
       });
     },
-    onSuccess: async (newMonster) => {
+    onSuccess: async (newMonster, saved) => {
+      acknowledgePublication(existingMonster?.visibility, saved.visibility);
       if (draftsEnabled) await deleteDraftOnSave();
       queryClient.invalidateQueries({ queryKey: ["monsters"] });
       queryClient.invalidateQueries({ queryKey: ["hazards"] });

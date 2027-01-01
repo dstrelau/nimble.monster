@@ -8,11 +8,17 @@ import { FreeBanner } from "@/components/layout/FreeBanner";
 import { GlobalSearchDialog } from "@/components/layout/GlobalSearchDialog";
 import Header from "@/components/layout/Header";
 import { StaleDeploymentBanner } from "@/components/layout/StaleDeploymentBanner";
+import { SupportNotices } from "@/components/support/SupportNotices";
 import { auth } from "@/lib/auth";
 import { COOKIE_NOTICE_COOKIE } from "@/lib/cookie-notice";
 import { getNavCounts } from "@/lib/db/nav";
 import { hasDismissedCookieNotice } from "@/lib/db/user";
 import { getEnabledFeatureFlags } from "@/lib/services/featureFlags";
+import {
+  getLatestFundingSnapshot,
+  getSupporterAccount,
+  getSupportSettings,
+} from "@/lib/services/support";
 import { cn } from "@/lib/utils";
 import { Providers } from "./providers";
 
@@ -42,6 +48,26 @@ export const metadata: Metadata = {
     : undefined,
 };
 
+async function SupportPromotion({ signedIn }: { signedIn: boolean }) {
+  const settings = await getSupportSettings();
+  const { campaignStart, campaignEnd } = settings;
+  const today = new Date().toISOString().slice(0, 10);
+  const campaign =
+    campaignStart &&
+    campaignEnd &&
+    campaignStart <= today &&
+    today < campaignEnd &&
+    !(await cookies()).has(`nexus-support-${campaignStart}`)
+      ? {
+          start: campaignStart,
+          hasFunding:
+            settings.showFunding && (await getLatestFundingSnapshot()) !== null,
+        }
+      : undefined;
+
+  return <SupportNotices campaign={campaign} showPublishPrompt={signedIn} />;
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -53,12 +79,14 @@ export default async function RootLayout({
     cookies(),
   ]);
   const userId = session?.user.id;
-  const [enabledFeatures, cookieNoticeDismissed] = await Promise.all([
-    getEnabledFeatureFlags(userId),
-    userId
-      ? hasDismissedCookieNotice(userId)
-      : cookieStore.has(COOKIE_NOTICE_COOKIE),
-  ]);
+  const [enabledFeatures, cookieNoticeDismissed, supportAccount] =
+    await Promise.all([
+      getEnabledFeatureFlags(userId),
+      userId
+        ? hasDismissedCookieNotice(userId)
+        : cookieStore.has(COOKIE_NOTICE_COOKIE),
+      userId ? getSupporterAccount(userId) : undefined,
+    ]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="en" suppressHydrationWarning>
@@ -87,11 +115,24 @@ export default async function RootLayout({
           enabledFeatures={enabledFeatures}
           nonce={nonce}
         >
-          <Header initialCounts={navCounts} />
+          <Header
+            initialCounts={navCounts}
+            supporter={
+              supportAccount?.level && !supportAccount.hideBadge
+                ? {
+                    supporterBadge: supportAccount.level,
+                    supporterMonthly: supportAccount.monthlyInk,
+                  }
+                : undefined
+            }
+          />
           <GlobalSearchDialog />
           {process.env.HIDE_FREE_BANNER !== "true" && <FreeBanner />}
           {!cookieNoticeDismissed && (
             <CookieNotice signedIn={Boolean(userId)} />
+          )}
+          {!supportAccount?.level && (
+            <SupportPromotion signedIn={Boolean(userId)} />
           )}
           <main className="mx-auto w-full max-w-7xl px-4 py-6">{children}</main>
           <Footer />

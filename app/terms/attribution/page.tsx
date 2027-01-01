@@ -1,4 +1,5 @@
 import { Link } from "@/components/layout/Link";
+import { TOSS_A_COIN_PATH } from "@/lib/support";
 
 export default function TermsPage() {
   return (
@@ -36,6 +37,19 @@ export default function TermsPage() {
       </p>
       <h2>Daniel F. Walthall</h2>
       <p>Some artwork copyright Daniel F. Walthall, used with permission.</p>
+      <p>
+        The illustrations on the{" "}
+        <Link href={TOSS_A_COIN_PATH}>Toss a Coin page</Link> adapt artwork from
+        Daniel F. Walthall’s{" "}
+        <Link href="https://www.drivethrurpg.com/product/181517">
+          Free Fantasy Stock Art
+        </Link>
+        , available under the{" "}
+        <Link href="https://creativecommons.org/licenses/by/4.0/">
+          CC BY 4.0 license
+        </Link>
+        . The illustrations were cropped and converted to two-tone masks.
+      </p>
       <h2>Game Icons</h2>
       <p>
         Icons from https://game-icons.net licensed under CC 3.0 and/or CC0 by

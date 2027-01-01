@@ -16,6 +16,7 @@ import type {
   MonsterEnvironment,
 } from "@/lib/services/monsters/classifications";
 import type { DamageType } from "@/lib/services/monsters/damage-types";
+import type { Expense, LifetimeSupporterLevel } from "@/lib/support";
 import type { Ability, Action } from "@/lib/types";
 
 // Enum value types (stored as text in SQLite)
@@ -88,9 +89,66 @@ export const users = sqliteTable("users", {
   cookieNoticeDismissed: integer("cookie_notice_dismissed", { mode: "boolean" })
     .notNull()
     .default(false),
+  supporterLevel: text("supporter_level").$type<LifetimeSupporterLevel>(),
+  supporterMonthlyPaidAt: text("supporter_monthly_paid_at"),
+  hideSupporterBadge: integer("hide_supporter_badge", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  hideFromSupporters: integer("hide_from_supporters", { mode: "boolean" })
+    .notNull()
+    .default(false),
   createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`),
 });
+
+export const supportSettings = sqliteTable("support_settings", {
+  id: integer("id").primaryKey(),
+  showFunding: integer("show_funding", { mode: "boolean" }).notNull(),
+  campaignStart: text("campaign_start"),
+  campaignEnd: text("campaign_end"),
+});
+
+// Snapshots use UTC calendar months and keep expense history independent of payments.
+export const fundingSnapshots = sqliteTable("funding_snapshots", {
+  month: text("month").primaryKey(),
+  goalCents: integer("goal_cents").notNull(),
+  recurringCents: integer("recurring_cents").notNull(),
+  monthlySupporters: integer("monthly_supporters").notNull(),
+  oneTimeCents: integer("one_time_cents").notNull(),
+  expenses: text("expenses", { mode: "json" }).$type<Expense[]>().notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
+export const supporterGrants = sqliteTable("supporter_grants", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade", onUpdate: "cascade" }),
+  level: text("level").$type<LifetimeSupporterLevel>().notNull(),
+});
+
+export const supportPayments = sqliteTable(
+  "support_payments",
+  {
+    id: text("id").primaryKey(),
+    source: text("source", {
+      enum: ["kofi", "manual"],
+    }).notNull(),
+    reference: text("reference").notNull(),
+    userId: text("user_id").references(() => users.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    amountCents: integer("amount_cents").notNull(),
+    refundedCents: integer("refunded_cents").notNull().default(0),
+    currency: text("currency").notNull(),
+    recurring: integer("recurring", { mode: "boolean" }).notNull(),
+    paidAt: text("paid_at").notNull(),
+  },
+  (table) => [
+    unique().on(table.source, table.reference),
+    index("idx_support_payments_user").on(table.userId),
+  ]
+);
 
 // Per-user runtime feature flags. Unknown or missing flags are disabled.
 export const userFeatureFlags = sqliteTable(

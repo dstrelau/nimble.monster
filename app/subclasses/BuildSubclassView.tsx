@@ -24,6 +24,7 @@ import { EditableLevelAbilities } from "@/components/shared/EditableLevelAbiliti
 import { ExampleLoader } from "@/components/shared/ExampleLoader";
 import { VisibilityToggle } from "@/components/shared/VisibilityToggle";
 import { Card } from "@/components/subclass/Card";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -432,6 +433,10 @@ export default function BuildSubclassView({
         : await call(createSubclass, payload);
 
       await deleteDraftOnSave();
+      acknowledgePublication(
+        isEditing ? subclass.visibility : undefined,
+        data.visibility
+      );
       router.push(getSubclassUrl(result));
       router.refresh();
     } catch (error) {

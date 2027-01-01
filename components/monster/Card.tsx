@@ -23,6 +23,7 @@ import {
 import { MoreInfoSection } from "@/components/shared/MoreInfoSection";
 import { SelectableCardFrame } from "@/components/shared/SelectableCardFrame";
 import { CardContentWithGap } from "@/components/shared/StyledComponents";
+import { SupporterName } from "@/components/support/SupporterName";
 import { Card as ShadcnCard } from "@/components/ui/card";
 import { useConditions } from "@/lib/hooks/useConditions";
 import { PAPERFORGE_ENTRIES } from "@/lib/paperforge-catalog";
@@ -290,14 +291,17 @@ export const Card = ({
                 <span> by </span>
                 <Link
                   href={getUserUrl(monster.remixedFrom.creator)}
-                  className="font-medium inline-flex items-baseline gap-0.5"
+                  className="font-medium inline-flex min-w-0 items-baseline gap-0.5"
                 >
                   <UserAvatar
                     user={monster.remixedFrom.creator}
                     size={14}
                     className="inline"
                   />
-                  <span>{monster.remixedFrom.creator.displayName}</span>
+                  <SupporterName
+                    name={monster.remixedFrom.creator.displayName}
+                    supporter={monster.remixedFrom.creator}
+                  />
                 </Link>
               </>
             )}

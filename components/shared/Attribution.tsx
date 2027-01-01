@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import { Link } from "@/components/layout/Link";
 import { UserAvatar } from "@/components/layout/UserAvatar";
+import { SupporterName } from "@/components/support/SupporterName";
 import type { User } from "@/lib/types";
 import { getUserUrl } from "@/lib/utils/url";
 
@@ -40,14 +41,22 @@ export const Attribution = ({
   const settings = SIZE_SETTINGS[size];
   const content = (
     <>
-      <UserAvatar user={user} size={settings.avatarSize} />
+      <UserAvatar
+        user={user}
+        size={settings.avatarSize}
+        recognition={showUsername ? undefined : "avatar-only"}
+      />
       {showUsername && (
-        <span className={settings.textClass}>{user.displayName}</span>
+        <SupporterName
+          name={user.displayName}
+          supporter={user}
+          className={settings.textClass}
+        />
       )}
     </>
   );
   const sharedClassName = clsx(
-    "entity-attribution flex items-center",
+    "entity-attribution flex min-w-0 items-center",
     settings.gap,
     className
   );

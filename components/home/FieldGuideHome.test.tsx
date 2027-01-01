@@ -1,20 +1,12 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { FieldGuideHome } from "./FieldGuideHome";
-
-const stats = vi.hoisted(() => ({ monsters: 0, items: 0, creators: 0 }));
 
 vi.mock("@/lib/services/discover", () => ({
   listDiscoverEntries: async () => [],
 }));
-vi.mock("@/lib/services/collections/queries", () => ({
-  getMonsteryMondayBannerStats: async () => ({ ...stats }),
-}));
 
-afterEach(() => {
-  cleanup();
-  Object.assign(stats, { monsters: 0, items: 0, creators: 0 });
-});
+afterEach(cleanup);
 
 it("offers real destinations even without previews", async () => {
   render(await FieldGuideHome({ signedIn: false }));
@@ -30,25 +22,17 @@ it("offers real destinations even without previews", async () => {
   expect(
     screen.queryByRole("link", { name: "Create" })
   ).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Explore" })).toHaveAttribute(
+  const banner = within(
+    screen.getByRole("region", { name: "Help keep Nexus free" })
+  );
+  expect(banner.getByRole("link", { name: "Toss a Coin" })).toHaveAttribute(
     "href",
-    "/monstery-monday"
+    "/toss-a-coin"
   );
 });
 
-it("rounds the banner's archive totals down", async () => {
-  Object.assign(stats, { monsters: 599, items: 147, creators: 43 });
+it("takes signed-in visitors to their library to create", async () => {
   render(await FieldGuideHome({ signedIn: true }));
-  // Every number rounds down: 599 is not yet "over 600".
-  expect(
-    screen.getByText(
-      "Over 590 themed monsters, 140 items, and more from 40 creators."
-    )
-  ).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Explore" })).toHaveAttribute(
-    "href",
-    "/monstery-monday"
-  );
   expect(screen.getByRole("link", { name: "Create" })).toHaveAttribute(
     "href",
     "/my/library"

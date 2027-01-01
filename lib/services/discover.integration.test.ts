@@ -10,6 +10,7 @@ const clientHolder = vi.hoisted((): { client: Client | null } => ({
   client: null,
 }));
 
+vi.mock("next/cache", () => ({ cacheTag: vi.fn() }));
 vi.mock("@/lib/db/client", () => ({
   getClient: () => {
     if (!clientHolder.client) throw new Error("Test client is not initialized");

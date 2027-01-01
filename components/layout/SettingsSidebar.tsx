@@ -1,11 +1,16 @@
 "use client";
 
-import { FlaskConical, Settings } from "lucide-react";
+import { FlaskConical, Heart, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const SETTINGS_SECTIONS = [
+  {
+    href: "/my/settings/supporter-recognition",
+    label: "Supporter Recognition",
+    icon: Heart,
+  },
   {
     href: "/my/settings/experiments",
     label: "Experimental Features",

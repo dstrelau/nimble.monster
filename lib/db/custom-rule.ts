@@ -147,14 +147,7 @@ export function diffRuleLinks(
 
 // --- Query layer ---
 
-interface CustomRuleCreatorRow {
-  id: string;
-  discordId: string | null;
-  username: string | null;
-  displayName: string | null;
-  imageUrl: string | null;
-  avatar: string | null;
-}
+type CustomRuleCreatorRow = Parameters<typeof toUser>[0];
 
 const customRuleCreatorColumns = {
   id: users.id,
@@ -163,6 +156,9 @@ const customRuleCreatorColumns = {
   displayName: users.displayName,
   imageUrl: users.imageUrl,
   avatar: users.avatar,
+  supporterLevel: users.supporterLevel,
+  supporterMonthlyPaidAt: users.supporterMonthlyPaidAt,
+  hideSupporterBadge: users.hideSupporterBadge,
 };
 
 interface CustomRuleFullData {

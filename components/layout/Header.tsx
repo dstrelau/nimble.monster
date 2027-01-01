@@ -22,6 +22,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { call } from "@/lib/contract";
 import type { AllNavCounts } from "@/lib/db/nav";
+import type { SupporterStyle } from "@/lib/support";
 import {
   ENTITY_TYPE_ICONS,
   SITE_NAVIGATION_GROUPS,
@@ -33,6 +34,7 @@ const loadNavCounts = ({ signal }: { signal?: AbortSignal } = {}) =>
 
 interface HeaderProps {
   initialCounts: AllNavCounts;
+  supporter?: SupporterStyle;
 }
 
 const HEADER_ITEM_CONFIG: Record<
@@ -78,7 +80,7 @@ const NAV_GROUPS: {
   ],
 }));
 
-const Header = ({ initialCounts }: HeaderProps) => {
+const Header = ({ initialCounts, supporter }: HeaderProps) => {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -153,6 +155,7 @@ const Header = ({ initialCounts }: HeaderProps) => {
 
         <UserNavItem
           open={accountMenuOpen}
+          supporter={supporter}
           onOpenChange={(open) => {
             setAccountMenuOpen(open);
             if (open) setMobileMenuOpen(false);

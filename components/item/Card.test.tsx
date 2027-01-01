@@ -117,7 +117,26 @@ describe("Item Card", () => {
         getItemUrl(original)
       );
       expect(
-        getByRole("link", { name: /Original Author/ })
+        getByRole("link", { name: /Original Author$/ })
+      ).toBeInTheDocument();
+    });
+
+    it("includes the original creator's opted-in tier in the accessible credit", () => {
+      const { getByRole } = render(
+        <Card
+          item={{
+            ...remix,
+            remixedFrom: {
+              ...original,
+              creator: { ...original.creator, supporterBadge: "legendary" },
+            },
+          }}
+          creator={creator}
+          hideActions
+        />
+      );
+      expect(
+        getByRole("link", { name: /Original Author.*Legendary Supporter/ })
       ).toBeInTheDocument();
     });
 

@@ -42,6 +42,7 @@ import { SubtablesView } from "@/components/random-table/SubtablesView";
 import { Attribution } from "@/components/shared/Attribution";
 import { ExampleLoader } from "@/components/shared/ExampleLoader";
 import { VisibilityToggle } from "@/components/shared/VisibilityToggle";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -237,7 +238,11 @@ export function AdventureForm({
       adventureId
         ? call(updateAdventure, { id: adventureId, adventure: input })
         : call(createAdventure, input),
-    onSuccess: (adventure) => {
+    onSuccess: (adventure, input) => {
+      acknowledgePublication(
+        adventureId ? initialValue.visibility : undefined,
+        input.visibility
+      );
       router.push(getAdventureUrl(adventure));
     },
     onError: (saveError) => {

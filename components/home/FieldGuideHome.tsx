@@ -10,12 +10,11 @@ import {
 import Link from "next/link";
 import { DiscoverCarousel } from "@/components/home/DiscoverCarousel";
 import { InkArt, inkArtMaskUrls } from "@/components/home/InkArt";
-import { MonsteryMondayBanner } from "@/components/home/MonsteryMondayBanner";
 import { DiscordLoginButton } from "@/components/layout/DiscordLoginButton";
 import { GlobalSearchTrigger } from "@/components/layout/GlobalSearchDialog";
 import { Button } from "@/components/ui/button";
-import { getMonsteryMondayBannerStats } from "@/lib/services/collections/queries";
 import { listDiscoverEntries } from "@/lib/services/discover";
+import { TOSS_A_COIN_PATH } from "@/lib/support";
 
 // Things to do before and during a session; the header menus cover browsing.
 const PREP_GROUPS = [
@@ -86,10 +85,7 @@ interface FieldGuideHomeProps {
 }
 
 export async function FieldGuideHome({ signedIn }: FieldGuideHomeProps) {
-  const [discoverEntries, monsteryMonday] = await Promise.all([
-    listDiscoverEntries(),
-    getMonsteryMondayBannerStats(),
-  ]);
+  const discoverEntries = await listDiscoverEntries();
 
   return (
     <div className="space-y-8 pb-2 md:space-y-10">
@@ -106,7 +102,30 @@ export async function FieldGuideHome({ signedIn }: FieldGuideHomeProps) {
           />
         ))
       )}
-      <MonsteryMondayBanner {...monsteryMonday} />
+      <section
+        aria-labelledby="toss-a-coin-banner-heading"
+        className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 rounded-lg border border-primary/30 bg-primary/10 px-5 py-4 sm:gap-x-6 md:grid-cols-[auto_minmax(0,1fr)_auto]"
+      >
+        <InkArt name="ink-flask" decorative className="h-14 sm:h-20" />
+        <div>
+          <h2
+            id="toss-a-coin-banner-heading"
+            className="font-slab text-2xl font-bold text-card-foreground md:text-3xl"
+          >
+            Help keep Nexus free
+          </h2>
+          <p className="mt-1">
+            Contributions help cover hosting and development.
+          </p>
+        </div>
+        <div className="col-start-2 md:col-start-auto">
+          <Button size="lg" asChild>
+            <Link href={TOSS_A_COIN_PATH}>
+              Toss a Coin <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
+      </section>
       <section
         aria-labelledby="field-guide-heading"
         className="grid items-center gap-6 md:grid-cols-2 md:gap-4"

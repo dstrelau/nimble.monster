@@ -14,6 +14,7 @@ import { ModeToggle } from "@/components/layout/ModeToggle";
 import { SubNavItem } from "@/components/layout/NavMenu";
 import { NavTriggerButton } from "@/components/layout/NavTriggerButton";
 import { UserAvatar } from "@/components/layout/UserAvatar";
+import { SupporterName } from "@/components/support/SupporterName";
 import { Button } from "@/components/ui/button";
 import {
   NavigationMenu,
@@ -24,6 +25,7 @@ import {
 } from "@/components/ui/navigation-menu";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { SupporterStyle } from "@/lib/support";
 import type { User } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { getUserUrl } from "@/lib/utils/url";
@@ -52,9 +54,14 @@ const AccountNavItem = ({
 interface UserNavItemProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  supporter?: SupporterStyle;
 }
 
-export function UserNavItem({ open, onOpenChange }: UserNavItemProps) {
+export function UserNavItem({
+  open,
+  onOpenChange,
+  supporter,
+}: UserNavItemProps) {
   const { data: session, status } = useSession();
   const currentUser = session?.user;
   const pathname = usePathname();
@@ -124,12 +131,16 @@ export function UserNavItem({ open, onOpenChange }: UserNavItemProps) {
             )}
           >
             <UserAvatar
-              user={currentUser}
+              user={{ ...currentUser, ...supporter }}
               size="md"
               className="ring-1 ring-border-strong"
+              recognition="mobile"
             />
             <span className="font-slab font-bold hidden md:block">
-              {currentUser.displayName}
+              <SupporterName
+                name={currentUser.displayName}
+                supporter={supporter}
+              />
             </span>
           </NavigationMenuTrigger>
           <NavigationMenuContent className="absolute left-auto right-0 w-72 p-0">

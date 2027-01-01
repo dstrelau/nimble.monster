@@ -34,6 +34,7 @@ import { DiscordLoginButton } from "@/components/layout/DiscordLoginButton";
 import { EditableLevelAbilities } from "@/components/shared/EditableLevelAbilities";
 import { ExampleLoader } from "@/components/shared/ExampleLoader";
 import { VisibilityToggle } from "@/components/shared/VisibilityToggle";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -339,6 +340,10 @@ export default function BuildClassView({ classEntity }: BuildClassViewProps) {
         : await call(createClass, payload);
 
       await deleteDraftOnSave();
+      acknowledgePublication(
+        isEditing ? classEntity.visibility : undefined,
+        data.visibility
+      );
       router.push(getClassUrl(result));
       router.refresh();
     } catch (error) {

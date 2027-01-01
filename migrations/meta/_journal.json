@@ -421,6 +421,13 @@
       "when": 1798772238869,
       "tag": "0059_cookie_notice_dismissal",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "6",
+      "when": 1798780253602,
+      "tag": "0060_community_support",
+      "breakpoints": true
     }
   ]
 }

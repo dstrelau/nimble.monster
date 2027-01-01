@@ -7,7 +7,7 @@ export default function TermsPage() {
   return (
     <div className="prose prose-neutral dark:prose-invert">
       <p className="last-updated">
-        <strong>Last Updated:</strong> 2025-09-23
+        <strong>Last Updated:</strong> 2027-01-01
       </p>
 
       <h2>1. Acceptance of Terms</h2>
@@ -101,6 +101,18 @@ export default function TermsPage() {
         parties except as necessary to operate the Service.
       </p>
       <p>We use cookies to sign you in and keep you signed in.</p>
+      <p>
+        Ko-fi handles payments. Nexus keeps payment references, dates, amounts,
+        and refund information. If you ask for recognition, an admin uses the
+        Discord ID or payment confirmation you share to link the payment. We
+        don’t store Ko-fi checkout emails, payment messages, or card details.
+        Recognition and supporters list entries are public by default. You can
+        hide either in{" "}
+        <Link href="/my/settings/supporter-recognition">
+          Supporter Recognition settings
+        </Link>
+        .
+      </p>
 
       <h2>8. Limitation of Liability</h2>
       <p>

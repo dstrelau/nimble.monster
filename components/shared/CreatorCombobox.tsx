@@ -8,6 +8,7 @@ import { getTopItemCreators } from "@/app/%5Factions/getTopItemCreators/contract
 import { getTopMonsterCreators } from "@/app/%5Factions/getTopMonsterCreators/contract";
 import { searchCreators } from "@/app/%5Factions/searchCreators/contract";
 import { UserAvatar } from "@/components/layout/UserAvatar";
+import { SupporterName } from "@/components/support/SupporterName";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -115,7 +116,10 @@ export function CreatorCombobox({
           {displayUser ? (
             <>
               <UserAvatar user={displayUser} size={20} />
-              {displayUser.displayName}
+              <SupporterName
+                name={displayUser.displayName}
+                supporter={displayUser}
+              />
             </>
           ) : (
             "All Creators"
@@ -157,7 +161,7 @@ export function CreatorCombobox({
               {filteredUsers.map((user) => (
                 <CommandItem key={user.id} onSelect={() => handleSelect(user)}>
                   <UserAvatar user={user} size={20} />
-                  {user.displayName}
+                  <SupporterName name={user.displayName} supporter={user} />
                   <Check
                     className={cn(
                       "ml-auto",

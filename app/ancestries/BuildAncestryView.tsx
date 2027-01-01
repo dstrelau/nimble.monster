@@ -17,6 +17,7 @@ import { ConditionValidationIcon } from "@/components/condition/ConditionValidat
 import { DiscordLoginButton } from "@/components/layout/DiscordLoginButton";
 import { BuildView } from "@/components/shared/BuildView";
 import { VisibilityToggle } from "@/components/shared/VisibilityToggle";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -138,6 +139,10 @@ export default function BuildAncestryView({
         queryClient.invalidateQueries({ queryKey: ["ancestries"] }),
         queryClient.invalidateQueries({ queryKey: ["my-ancestries"] }),
       ]);
+      acknowledgePublication(
+        ancestry?.id ? ancestry.visibility : undefined,
+        data.visibility
+      );
       router.push(getAncestryUrl(result));
       router.refresh();
     } catch (error) {

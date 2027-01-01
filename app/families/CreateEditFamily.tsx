@@ -7,6 +7,7 @@ import { createFamily, updateFamily } from "@/app/%5Factions/_family/contract";
 import { FamilySchema } from "@/app/%5Factions/_family/input";
 import { FamilyForm, type FamilyFormData } from "@/app/families/FamilyForm";
 import { FamilyHeader } from "@/app/families/FamilyHeader";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import { Button } from "@/components/ui/button";
 import { call } from "@/lib/contract";
 import type { FamilyOverview } from "@/lib/types";
@@ -65,6 +66,7 @@ export function CreateEditFamily({
         const result = isCreating
           ? await call(createFamily, input)
           : await call(updateFamily, { id: family.id, input });
+        if (isCreating) acknowledgePublication(undefined, "public");
         router.push(getFamilyUrl(result));
         router.refresh();
       } catch (error) {

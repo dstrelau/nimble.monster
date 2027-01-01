@@ -7,6 +7,7 @@ import { useFieldArray, useForm, useFormContext } from "react-hook-form";
 import { saveRandomTable } from "@/app/%5Factions/_random-tables/contract";
 import { ConditionValidationIcon } from "@/components/condition/ConditionValidationIcon";
 import { VisibilityToggle } from "@/components/shared/VisibilityToggle";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -297,6 +298,10 @@ export function CreateEditRandomTable({
         ...data,
         id: isCreating ? undefined : randomTable.id,
       });
+      acknowledgePublication(
+        isCreating ? undefined : randomTable.visibility,
+        data.visibility
+      );
       router.push(getRandomTableUrl(result));
     } catch (error) {
       form.setError("root", {

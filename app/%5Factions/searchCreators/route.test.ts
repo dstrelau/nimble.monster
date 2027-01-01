@@ -19,7 +19,9 @@ beforeAll(async () => {
     id text, discord_id text, username text, display_name text, avatar text,
     image_url text, refresh_token text, role text, name text, email text,
     email_verified integer, banner_dismissed integer, cookie_notice_dismissed integer NOT NULL DEFAULT 0,
-    created_at text, updated_at text
+    created_at text, updated_at text,
+    supporter_level text, supporter_monthly_paid_at text,
+    hide_supporter_badge integer DEFAULT 0, hide_from_supporters integer DEFAULT 0
   )`);
 });
 beforeEach(async () => {
@@ -48,6 +50,11 @@ it("matches display names or usernames, orders and caps at 20 without exposing p
   await client.execute(
     "INSERT INTO users(id,username,display_name) VALUES('name','unrelated','A Needle'),('no','unrelated','Other')"
   );
+  await client.execute({
+    sql: `UPDATE users SET supporter_level = 'legendary', hide_supporter_badge = (id = 'name'),
+      supporter_monthly_paid_at = ? WHERE id IN ('u0','name')`,
+    args: [new Date().toISOString()],
+  });
   const response = await GET(
     request("query=NEEDLE&limit=100&ownerId=no&role=admin")
   );
@@ -69,6 +76,9 @@ it("matches display names or usernames, orders and caps at 20 without exposing p
       username: `needle${index}`,
       displayName: `Creator ${String(index).padStart(2, "0")}`,
       imageUrl: `https://example.test/${index}.png`,
+      ...(index === 0
+        ? { supporterBadge: "legendary", supporterMonthly: true }
+        : {}),
     })),
   ]);
 });

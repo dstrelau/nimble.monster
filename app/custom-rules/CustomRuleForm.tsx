@@ -12,6 +12,7 @@ import {
 } from "@/app/%5Factions/_customRule/contract";
 import { ConditionValidationIcon } from "@/components/condition/ConditionValidationIcon";
 import { VisibilityToggle } from "@/components/shared/VisibilityToggle";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import { Button } from "@/components/ui/button";
 import {
   Combobox,
@@ -142,6 +143,10 @@ export function CustomRuleForm({
       const result = isCreating
         ? await call(createCustomRule, payload)
         : await call(updateCustomRule, { id: rule.id, input: payload });
+      acknowledgePublication(
+        isCreating ? undefined : rule.visibility,
+        data.visibility
+      );
       router.push(getCustomRuleUrl(result));
       router.refresh();
     } catch (error) {

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cacheTag } from "next/cache";
 import {
   type AdventureOverview,
   findPublicAdventuresByIds,
@@ -164,6 +165,7 @@ export async function listDiscoverEntries(
   perGroup = 20
 ): Promise<DiscoverEntry[]> {
   "use cache";
+  cacheTag("supporter-recognition");
   const [official, community] = await Promise.all([
     pickIds("user_id = ?", "RANDOM()", perGroup),
     pickIds(

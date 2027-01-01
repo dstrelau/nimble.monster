@@ -11,6 +11,7 @@ import type {
   Monster,
   MonsterSize,
 } from "@/lib/services/monsters";
+import type { SupporterStyle } from "@/lib/support";
 import type { AttackMetadata } from "@/lib/types/attack";
 
 export const CollectionVisibility = {
@@ -253,7 +254,7 @@ export const UNKNOWN_USER: User = {
   imageUrl: "",
 };
 
-export interface User {
+export interface User extends SupporterStyle {
   id: string;
   discordId: string;
   username: string;

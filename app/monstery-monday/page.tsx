@@ -197,6 +197,7 @@ export default async function MonsteryMondayPage() {
                     user={creator}
                     size={34}
                     className="bg-muted ring-2 ring-background"
+                    recognition="avatar-only"
                   />
                 </Link>
               </li>

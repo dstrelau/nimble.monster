@@ -15,6 +15,7 @@ const adminLinks = [
   { href: "/admin/feature-flags", label: "Feature Flags" },
   { href: "/admin/permissions", label: "Permissions" },
   { href: "/admin/monstery-monday", label: "Monstery Monday" },
+  { href: "/admin/support", label: "Community Support" },
 ];
 
 export default async function AdminPage() {

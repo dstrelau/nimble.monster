@@ -7,6 +7,7 @@ import {
   ScrollText,
 } from "lucide-react";
 import Link from "next/link";
+import { TOSS_A_COIN_PATH } from "@/lib/support";
 import { SITE_EMAIL, SITE_NAME } from "@/lib/utils/branding";
 import { Nexus } from "../icons/Nexus";
 import { D20 } from "../icons/PolyhedralDice";
@@ -82,9 +83,17 @@ export const Footer = () => {
             Party Creator License and is not affiliated with Nimble Co.
           </p>
           <p>
-            Want to support development?{" "}
-            <Coins className="size-4 inline stroke-flame" />{" "}
-            <Link href="https://ko-fi.com/byteslicer">Toss a coin</Link>
+            <strong>
+              Built for the community. Supported by the community.
+            </strong>
+            <br />
+            <Link href={TOSS_A_COIN_PATH}>
+              Toss a Coin{" "}
+              <Coins
+                className="size-4 inline stroke-flame"
+                aria-hidden="true"
+              />
+            </Link>
           </p>
         </div>
         <div className="flex flex-wrap gap-8">

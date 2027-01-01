@@ -17,6 +17,7 @@ import { BuildView } from "@/components/shared/BuildView";
 import { ExampleLoader } from "@/components/shared/ExampleLoader";
 import { FormInput, FormSelect, FormTextarea } from "@/components/shared/Form";
 import { VisibilityToggle } from "@/components/shared/VisibilityToggle";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import { Button } from "@/components/ui/button";
 import { call } from "@/lib/contract";
 import { SIZES } from "@/lib/services/monsters";
@@ -197,6 +198,10 @@ const BuildCompanion: React.FC<BuildCompanionProps> = ({
 
       queryClient.invalidateQueries({ queryKey: ["companions"] });
       queryClient.invalidateQueries({ queryKey: ["companion", result.id] });
+      acknowledgePublication(
+        existingCompanion?.visibility,
+        formData.visibility
+      );
       router.push(getCompanionUrl(result));
       router.refresh();
     } catch (error) {

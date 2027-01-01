@@ -66,3 +66,15 @@ it("server-renders the guest avatar", () => {
     "https://cdn.discordapp.com/embed/avatars/0.png"
   );
 });
+
+it("announces public recognition only when the avatar takes the place of a name", () => {
+  const legendary: User = { ...user, supporterBadge: "legendary" };
+  const { rerender } = render(<UserAvatar user={legendary} size={24} />);
+  expect(screen.queryByText(/Legendary Supporter/)).not.toBeInTheDocument();
+
+  rerender(<UserAvatar user={legendary} size={24} recognition="avatar-only" />);
+  expect(screen.getByText(/Legendary Supporter/)).toBeInTheDocument();
+
+  rerender(<UserAvatar user={user} size={24} recognition="avatar-only" />);
+  expect(screen.queryByText(/Legendary Supporter/)).not.toBeInTheDocument();
+});

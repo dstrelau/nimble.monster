@@ -304,6 +304,7 @@ const Contributors = ({ users }: { users: User[] }) => {
               user={user}
               size={24}
               className="bg-muted ring-2 ring-card"
+              recognition="avatar-only"
             />
           </NextLink>
         </li>

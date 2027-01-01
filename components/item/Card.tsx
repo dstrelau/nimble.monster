@@ -20,6 +20,7 @@ import {
   shareMenuIconClassName,
   shareMenuItemClassName,
 } from "@/components/shared/ShareMenu";
+import { SupporterName } from "@/components/support/SupporterName";
 import {
   CardContent,
   CardDescription,
@@ -278,18 +279,21 @@ export const Card = ({
                 {item.remixedFrom.name}
               </Link>
               {creator.discordId !== item.remixedFrom.creator.discordId && (
-                <span className="inline-flex items-baseline gap-1">
+                <span className="inline-flex min-w-0 items-baseline gap-1">
                   by
                   <Link
                     href={getUserUrl(item.remixedFrom.creator)}
-                    className="font-medium inline-flex items-baseline gap-0.5"
+                    className="font-medium inline-flex min-w-0 items-baseline gap-0.5"
                   >
                     <UserAvatar
                       user={item.remixedFrom.creator}
                       size={14}
                       className="inline"
                     />
-                    <span>{item.remixedFrom.creator.displayName}</span>
+                    <SupporterName
+                      name={item.remixedFrom.creator.displayName}
+                      supporter={item.remixedFrom.creator}
+                    />
                   </Link>
                 </span>
               )}

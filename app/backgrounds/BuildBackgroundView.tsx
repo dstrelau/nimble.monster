@@ -15,6 +15,7 @@ import { Card } from "@/components/background/Card";
 import { ConditionValidationIcon } from "@/components/condition/ConditionValidationIcon";
 import { DiscordLoginButton } from "@/components/layout/DiscordLoginButton";
 import { BuildView } from "@/components/shared/BuildView";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -101,6 +102,7 @@ export default function BuildBackgroundView({
         queryClient.invalidateQueries({ queryKey: ["backgrounds"] }),
         queryClient.invalidateQueries({ queryKey: ["my-backgrounds"] }),
       ]);
+      if (!background?.id) acknowledgePublication(undefined, "public");
       router.push(getBackgroundUrl(result));
       router.refresh();
     } catch (error) {

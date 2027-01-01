@@ -22,6 +22,7 @@ import {
 import { BuildView } from "@/components/shared/BuildView";
 import { ExampleLoader } from "@/components/shared/ExampleLoader";
 import { VisibilityToggle } from "@/components/shared/VisibilityToggle";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -217,6 +218,7 @@ export default function BuildItemView({
         ? await call(updateItemRoute, { id: item.id, input: payload })
         : await call(createItemRoute, payload);
 
+      acknowledgePublication(item?.visibility, data.visibility);
       router.push(getItemUrl(result));
     } catch (error) {
       form.setError("root", {

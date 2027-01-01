@@ -21,6 +21,7 @@ import { DiscordLoginButton } from "@/components/layout/DiscordLoginButton";
 import { Card } from "@/components/school/Card";
 import { BuildView } from "@/components/shared/BuildView";
 import { VisibilityToggle } from "@/components/shared/VisibilityToggle";
+import { acknowledgePublication } from "@/components/support/SupportNotices";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -300,6 +301,7 @@ export default function BuildSchoolView({
         ? await call(updateSpellSchool, { id: existingSchool.id, input: data })
         : await call(createSpellSchool, data);
 
+      acknowledgePublication(existingSchool?.visibility, data.visibility);
       router.push(getSpellSchoolUrl(result));
       router.refresh();
     } catch (err) {
