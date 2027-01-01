@@ -15,8 +15,10 @@ import {
 } from "@/lib/services/support";
 import {
   formatDollars,
+  getSupporterStyle,
   SUPPORTER_RECOGNITION_PATH,
   SUPPORTER_TITLES,
+  type SupporterLevel,
 } from "@/lib/support";
 import { cn } from "@/lib/utils";
 import { SITE_EMAIL } from "@/lib/utils/branding";
@@ -65,6 +67,12 @@ const otherWays = [
     icon: GitHub,
   },
 ];
+
+const supporterTiers = [
+  { level: "legendary", title: "Legendary Supporters" },
+  { level: "monthly", title: "Monthly Supporters" },
+  { level: "supporter", title: "Other Supporters" },
+] as const;
 
 const monthLabel = new Intl.DateTimeFormat("en-US", {
   month: "long",
@@ -175,6 +183,15 @@ export default async function TossACoinPage() {
     ? await getLatestFundingSnapshot()
     : null;
   const discordId = session?.user.discordId;
+  const supportersByTier: Record<SupporterLevel, typeof supporters> = {
+    legendary: [],
+    monthly: [],
+    supporter: [],
+  };
+  for (const user of supporters) {
+    const { level } = getSupporterStyle(user);
+    supportersByTier[level ?? "supporter"].push(user);
+  }
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 pb-4 sm:space-y-12">
@@ -259,27 +276,64 @@ export default async function TossACoinPage() {
       </section>
 
       {supporters.length > 0 && (
-        <section aria-labelledby="thanks-heading" className="space-y-3">
+        <section aria-labelledby="thanks-heading" className="space-y-4">
           <h2 id="thanks-heading" className="font-slab text-2xl font-bold">
             Thank you, supporters!
           </h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {supporters.map((user) => (
-              <li key={user.id}>
-                <Link
-                  href={getUserUrl(user)}
-                  className="flex items-center gap-2 rounded-md border border-border p-3 font-medium hover:bg-muted"
+          {supporterTiers.map(({ level, title }) => {
+            const users = supportersByTier[level];
+            if (!users.length) return null;
+            const compact = level === "supporter";
+            const headingId = `supporters-${level}`;
+
+            return (
+              <div key={level} className="space-y-2">
+                <h3 id={headingId} className="font-slab text-lg font-semibold">
+                  {title}
+                </h3>
+                <ul
+                  aria-labelledby={headingId}
+                  className={
+                    compact
+                      ? "flex flex-wrap gap-1"
+                      : "grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                  }
                 >
-                  <UserAvatar user={user} size={32} />
-                  <SupporterName
-                    name={user.username}
-                    supporter={user}
-                    className="min-w-0 break-words"
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  {users.map((user) => (
+                    <li key={user.id}>
+                      {compact ? (
+                        <Link
+                          href={getUserUrl(user)}
+                          prefetch={false}
+                          aria-label={user.username}
+                          title={user.username}
+                          className="inline-flex rounded-full p-1 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                        >
+                          <UserAvatar
+                            user={user}
+                            size={36}
+                            className="ring-1 ring-border-strong"
+                          />
+                        </Link>
+                      ) : (
+                        <Link
+                          href={getUserUrl(user)}
+                          className="flex items-center gap-2 rounded-md p-3 font-medium hover:bg-muted"
+                        >
+                          <UserAvatar user={user} size={32} />
+                          <SupporterName
+                            name={user.username}
+                            supporter={user}
+                            className="min-w-0 break-words"
+                          />
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </section>
       )}
 

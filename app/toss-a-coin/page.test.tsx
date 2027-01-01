@@ -6,7 +6,10 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { getLatestFundingSnapshot } from "@/lib/services/support";
+import {
+  getLatestFundingSnapshot,
+  listPublicSupporters,
+} from "@/lib/services/support";
 import { KoFiDialog } from "./KoFiDialog";
 import TossACoinPage from "./page";
 
@@ -14,7 +17,7 @@ vi.mock("@/lib/auth", () => ({ auth: async () => null }));
 vi.mock("@/lib/services/support", () => ({
   getSupportSettings: async () => ({ showFunding: true }),
   getLatestFundingSnapshot: vi.fn(),
-  listPublicSupporters: async () => [],
+  listPublicSupporters: vi.fn(async () => []),
 }));
 
 afterEach(cleanup);
@@ -71,6 +74,72 @@ it("shows the answers to contribution questions without opening them", async () 
   const questions = within(screen.getByRole("region", { name: "Questions" }));
   expect(questions.getByText(/^Yes\. You can give without/)).toBeVisible();
   expect(questions.getByText(/^Extra contributions cover/)).toBeVisible();
+});
+
+it("groups supporters by public tier and gives the rest named avatar links", async () => {
+  vi.mocked(getLatestFundingSnapshot).mockResolvedValue(null);
+  const user = { discordId: "", imageUrl: "/avatar.png" };
+  vi.mocked(listPublicSupporters).mockResolvedValueOnce([
+    {
+      ...user,
+      id: "1",
+      username: "ash",
+      displayName: "Ash",
+      supporterBadge: "supporter",
+    },
+    {
+      ...user,
+      id: "2",
+      username: "briar",
+      displayName: "Briar",
+      supporterBadge: "monthly",
+      supporterMonthly: true,
+    },
+    { ...user, id: "3", username: "fern", displayName: "Fern" },
+    {
+      ...user,
+      id: "4",
+      username: "yarrow",
+      displayName: "Yarrow",
+      supporterBadge: "legendary",
+      supporterMonthly: true,
+    },
+  ]);
+
+  render(await TossACoinPage());
+
+  const thanks = within(
+    screen.getByRole("region", { name: "Thank you, supporters!" })
+  );
+  const tiers = [
+    "Legendary Supporters",
+    "Monthly Supporters",
+    "Other Supporters",
+  ];
+  expect(
+    thanks.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)
+  ).toEqual(tiers);
+  for (const [tier, names] of [
+    ["Legendary Supporters", ["yarrow"]],
+    ["Monthly Supporters", ["briar"]],
+    ["Other Supporters", ["ash", "fern"]],
+  ] as const) {
+    const group = within(thanks.getByRole("list", { name: tier }));
+    expect(
+      group.getAllByRole("link").map((link) => link.getAttribute("href"))
+    ).toEqual(names.map((name) => `/u/${name}`));
+  }
+  expect(thanks.getByText("yarrow")).toBeVisible();
+  expect(thanks.getByText("briar")).toBeVisible();
+  expect(thanks.queryByText("ash")).not.toBeInTheDocument();
+  expect(thanks.getByRole("link", { name: "ash" })).toHaveAttribute(
+    "href",
+    "/u/ash"
+  );
+  expect(thanks.getByRole("link", { name: "fern" })).toHaveAttribute(
+    "href",
+    "/u/fern"
+  );
 });
 
 it("offers both recognition options before guests can open Ko-fi", () => {
